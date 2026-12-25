@@ -38,11 +38,12 @@ pub fn serialize_state(state: &PersistedState) -> String {
 }
 
 /// Проверяет `next`: только локальный путь, начинается с одного `/` и не с `//`.
+/// Управляющие ASCII-символы и обратный слэш отклоняются.
 pub fn is_valid_next(next: &str) -> bool {
     let Some(rest) = next.strip_prefix('/') else {
         return false;
     };
-    !rest.starts_with('/') && !rest.starts_with('\\')
+    !rest.starts_with('/') && !next.chars().any(|c| c.is_ascii_control() || c == '\\')
 }
 
 /// Возвращает безопасный `next` или `None`, если путь отклонён.
@@ -1051,6 +1052,11 @@ pub(crate) mod tests {
                 "/\\host",
                 "///host",
                 "/\\",
+                "/\t/evil",
+                "/\n/evil",
+                "/\r/evil",
+                "/films/\u{0000}",
+                "/films?next=\\host",
             ] {
                 assert!(!is_valid_next(invalid), "должен отклоняться: {invalid}");
                 assert_eq!(validate_next(invalid), None);

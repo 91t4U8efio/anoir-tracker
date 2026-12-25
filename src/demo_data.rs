@@ -183,7 +183,7 @@ fn initial_films() -> Vec<Film> {
         ),
         film(
             "sunrise",
-            Some(80),
+            Some(76),
             "Перед рассветом",
             "Before Sunrise",
             1995,
