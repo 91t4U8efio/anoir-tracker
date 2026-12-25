@@ -541,6 +541,15 @@ impl DemoStore {
         });
     }
 
+    /// Убирает фильм из «Хочу посмотреть». `true` — запись была и удалена.
+    pub fn remove_from_watchlist(&self, film_id: &str) -> bool {
+        let mut removed = false;
+        self.update_data(|data| {
+            removed = crate::film::remove_from_watchlist(data, CURRENT_USER_ID, film_id);
+        });
+        removed
+    }
+
     /// Переключает фильм в «Хочу посмотреть».
     pub fn toggle_watchlist(&self, film_id: &str) {
         self.update_data(|data| {
@@ -995,6 +1004,50 @@ pub(crate) mod tests {
                 assert_eq!(store.notes().len(), 4, "raw: {raw}");
                 assert_eq!(store.watched().len(), 5, "raw: {raw}");
             }
+        });
+    }
+
+    #[test]
+    fn watched_and_watchlist_list_rules() {
+        untrack(|| {
+            let store = store();
+            // Фильм только с личной отметкой «Посмотрел» есть в watched(), но без заметки.
+            store.toggle_watched("before-midnight");
+            let ids: Vec<String> = store.watched().into_iter().map(|f| f.id).collect();
+            assert!(ids.contains(&"before-midnight".to_string()));
+            assert!(store.note_for_film("before-midnight").is_none());
+            assert!(!store.is_in_watchlist("before-midnight"));
+            assert!(!store
+                .watchlist()
+                .iter()
+                .any(|film| film.id == "before-midnight"));
+
+            // Снятие отметки убирает фильм, если других источников нет.
+            store.toggle_watched("before-midnight");
+            assert!(!store
+                .watched()
+                .iter()
+                .any(|film| film.id == "before-midnight"));
+
+            // Удаление заметки убирает семь из watched(), если нет других источников.
+            assert!(store.delete_note("note-seven"));
+            assert!(!store.watched().iter().any(|film| film.id == "seven"));
+            assert!(store.note_for_film("seven").is_none());
+
+            // После создания заметки фильм уходит из watchlist().
+            store.rate_film("death", 5.0);
+            assert!(!store.watchlist().iter().any(|film| film.id == "death"));
+            assert!(store.watched().iter().any(|film| film.id == "death"));
+
+            // Явное удаление из watchlist_items сохраняется в localStorage.
+            let storage = Arc::new(MemoryStorage::default());
+            let persisted = DemoStore::with_storage(storage.clone());
+            assert!(persisted.remove_from_watchlist("before-midnight"));
+            assert!(!persisted.is_in_watchlist("before-midnight"));
+            assert!(!persisted.remove_from_watchlist("before-midnight"));
+            let reloaded = DemoStore::with_storage(storage);
+            assert!(!reloaded.is_in_watchlist("before-midnight"));
+            assert_eq!(reloaded.watchlist().len(), 3);
         });
     }
 

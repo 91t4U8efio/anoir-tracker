@@ -180,6 +180,14 @@ pub fn toggle_watched(data: &mut DemoData, user_id: &str, film_id: &str) {
         .retain(|item| !(item.user_id == user_id && item.film_id == film_id));
 }
 
+/// Убирает фильм из «Хочу посмотреть». `true` — запись была и удалена.
+pub fn remove_from_watchlist(data: &mut DemoData, user_id: &str, film_id: &str) -> bool {
+    let before = data.watchlist_items.len();
+    data.watchlist_items
+        .retain(|item| !(item.user_id == user_id && item.film_id == film_id));
+    data.watchlist_items.len() != before
+}
+
 /// Переключает фильм в «Хочу посмотреть».
 pub fn toggle_watchlist(data: &mut DemoData, user_id: &str, film_id: &str) {
     if let Some(index) = data
