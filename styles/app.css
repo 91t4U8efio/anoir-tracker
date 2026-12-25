@@ -988,7 +988,7 @@ a:focus-visible, button:focus-visible {
   line-height: 1.02;
   text-transform: uppercase;
 }
-.playlist-tile__author { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; color: var(--ink-2); }
+.playlist-tile__author { display: block; margin-top: 2px; font-size: 13px; line-height: 1.2; color: var(--ink-2); }
 .playlist-tile__meta {
   display: block;
   margin-top: 2px;
