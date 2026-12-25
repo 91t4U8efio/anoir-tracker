@@ -7,7 +7,7 @@
 - Этап: демо-фронтенд на Leptos. T-01 принята и смержена; по указанию владельца работа остановлена после первой задачи. T-02–T-17 ожидают.
 - Репозиторий продукта: приватный GitHub `91t4U8efio/anoir-tracker`, ветка `main`. После T-01 в main есть Cargo-проект Leptos CSP (`Cargo.toml`, `Cargo.lock`, `Trunk.toml`, `index.html`, `src/`), стили и локальные шрифты, `tools/check.sh`, `tools/ui-check.mjs`, `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, снимки `docs/screens/root-mobile.png` и `root-dark-mobile.png`, обновлённый `AGENTS.md`.
 - Рабочий каталог Machinist `anoir-factory` создан и хранится в приватном GitHub `91t4U8efio/anoir-factory`. Пайплайн `leptos` исправлен после T-01: checkout → implement → review → revise → verify → publish → merge-gate → merge. Автомерж выключен. Панель и раннер запущены, слот 1.
-- Защита `main`: см. раздел «Следующие шаги» (включена/не включена — проверить по факту).
+- Защита `main`: не включена. GitHub вернул 403 «Upgrade to GitHub Pro or make this repository public to enable this feature» и на branch protection, и на rulesets: приватный репозиторий на бесплатном тарифе. Нужно решение владельца: GitHub Pro, публичный репозиторий или ручной регламент без защиты ветки.
 - Инструменты готовы: Rust 1.96.1, цель `wasm32-unknown-unknown`, trunk 0.22.3, Node 26.14.0, Playwright 1.57.0 и Chromium в `~/.cache/ms-playwright`.
 - Модель Pi настроена: провайдер `deepseek-anoir`, модель `deepseek-flash`, зрение включено.
 - Усилие размышления — `low`. Задано суффиксом модели `deepseek-anoir/deepseek-flash:low` и файлом `.pi/settings.json`.
@@ -46,11 +46,12 @@
 ## Следующие шаги
 
 1. По команде владельца собрать issue T-02 «Демо-данные, состояние и маршруты» и запустить следующую работу. В первом же запуске проверить порядок шагов исправленного пайплайна: checkout → implement → review → revise → verify → publish → merge-gate → merge.
-2. Включить защиту `main`: требовать проверку CI `check` и запретить прямой push (сделано или причина, если GitHub не даёт на приватном репозитории).
+2. Закрыть с владельцем защиту `main`: на бесплатном приватном репозитории GitHub не даёт включить branch protection и rulesets (403). Варианты: GitHub Pro, публичный репозиторий или ручной регламент.
 3. Закрыть открытые решения до T-03, T-06, T-09 и T-17.
 
 ## Открытые решения
 
+- Защита ветки `main` (CI и запрет прямого push): GitHub Free не даёт её включить на приватном репозитории. Нужно решение владельца.
 - Площадка для статической сборки демо по HTTPS (T-17).
 - Что показывает замок платного действия в демо, если S-19 отложен: заглушка `/subscribe` или переход на `/demo` (T-03, T-06, T-09).
 - Нужна ли роль админа и автора в `/demo` для профиля S-31 (T-03, T-16).
