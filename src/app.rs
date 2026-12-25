@@ -7,6 +7,7 @@ use leptos_router::path;
 
 use crate::catalogue_page::CataloguePage;
 use crate::film_page::FilmPage;
+use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
 use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
 use crate::routes::{Page, Tab};
@@ -106,6 +107,14 @@ fn Shell() -> impl IntoView {
                     <Actionbar title="Заметка" fallback="/notes"/>
                 }
                 .into_any(),
+                Page::Watched => view! {
+                    <Actionbar title="Просмотренные" fallback="/"/>
+                }
+                .into_any(),
+                Page::Watchlist => view! {
+                    <Actionbar title="Хочу посмотреть" fallback="/"/>
+                }
+                .into_any(),
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -117,8 +126,8 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/notes") view=NotesPage/>
                 <Route path=path!("/notes/new") view=NoteNewPage/>
                 <Route path=path!("/notes/:id/edit") view=NoteEditPage/>
-                <Route path=path!("/watched") view=StubPage/>
-                <Route path=path!("/watchlist") view=StubPage/>
+                <Route path=path!("/watched") view=WatchedPage/>
+                <Route path=path!("/watchlist") view=WatchlistPage/>
                 <Route path=path!("/playlists") view=StubPage/>
                 <Route path=path!("/playlists/new") view=StubPage/>
                 <Route path=path!("/playlists/:id/edit") view=StubPage/>

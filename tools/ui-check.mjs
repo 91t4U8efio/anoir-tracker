@@ -1052,6 +1052,256 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await page.locator('.empty-state a').getAttribute('href')) === '/notes', 'нет ссылки «К заметкам» на /notes');
     check((await page.locator('.empty-state a').textContent()).trim() === 'К заметкам', 'неверный текст ссылки «К заметкам»');
   });
+
+  await runBehavior(browser, baseUrl, allViolations, 'просмотренные: список, действия и переходы', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 0, 'на /watched осталась .topbar');
+    check(
+      (await page.locator('.actionbar__title').textContent()).trim() === 'Просмотренные',
+      'на /watched нет заголовка «Просмотренные»',
+    );
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка',
+      'на /watched не активна вкладка «Моя полка»',
+    );
+    const watchedTitles = (await page.locator('.film-entry__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(watchedTitles) ===
+        JSON.stringify(['Перед рассветом', 'После полуночи', 'Драйв', 'Семь', 'Перед закатом']),
+      `неверный порядок просмотренных: ${JSON.stringify(watchedTitles)}`,
+    );
+    const watchedCards = page.locator('.film-entry--compact');
+    check((await watchedCards.count()) === 5, 'на /watched не 5 карточек');
+    const noteCases = [
+      ['note-sunrise', '★ 4,5'],
+      ['note-after-midnight', '★ 4,0'],
+      ['note-drive', '★ 5,0'],
+      ['note-seven', '★ 4,0'],
+    ];
+    for (let i = 0; i < noteCases.length; i += 1) {
+      const [noteId, score] = noteCases[i];
+      const card = watchedCards.nth(i);
+      const link = card.locator('.film-entry__link');
+      check((await link.count()) === 1, `у карточки ${i} нет ссылки «Открыть заметку»`);
+      check((await link.textContent()).trim() === 'Открыть заметку →', `неверный текст ссылки заметки у карточки ${i}`);
+      check(
+        (await link.getAttribute('href')) === `/notes/${noteId}/edit`,
+        `ссылка заметки у карточки ${i} ведёт не на /notes/${noteId}/edit`,
+      );
+      const scoreText = (await card.locator('.review__score').textContent()).replace(/\s+/g, ' ').trim();
+      check(scoreText === score, `личная оценка карточки ${i}: «${scoreText}», ожидалось «${score}»`);
+      check((await card.locator('.btn--line.btn--sm').count()) === 0, `у карточки с заметкой ${i} есть «Добавить заметку»`);
+    }
+    const sunsetCard = watchedCards.nth(4);
+    check((await sunsetCard.locator('.review__score').count()) === 0, 'у «Перед закатом» показана личная оценка');
+    check((await sunsetCard.locator('.film-entry__link').count()) === 0, 'у «Перед закатом» есть ссылка заметки');
+    const addNote = sunsetCard.locator('.btn--line.btn--sm');
+    check((await addNote.count()) === 1, 'у «Перед закатом» нет «Добавить заметку»');
+    check((await addNote.textContent()).trim() === 'Добавить заметку', 'неверный текст «Добавить заметку»');
+    check(
+      (await addNote.getAttribute('href')) === '/notes/new?film=sunset',
+      `«Добавить заметку» ведёт не на /notes/new?film=sunset: ${await addNote.getAttribute('href')}`,
+    );
+    const metas = (await page.locator('.film-entry__meta').allTextContents()).map((t) => t.trim());
+    check(metas[0] === '1995 · драма · ★ 4,6', `мета первой карточки: ${metas[0]}`);
+    check(metas[4] === '2004 · драма · ★ 4,4', `мета пятой карточки: ${metas[4]}`);
+    const watchedHeights = await watchedCards.evaluateAll((cards) =>
+      cards.map((card) => {
+        const height = card.getBoundingClientRect().height;
+        const foot = card.querySelector('.film-entry__foot');
+        const prev = foot.style.display;
+        foot.style.display = 'none';
+        const withoutFoot = card.getBoundingClientRect().height;
+        foot.style.display = prev;
+        return { height, withoutFoot };
+      }),
+    );
+    for (const { height, withoutFoot } of watchedHeights) {
+      check(height <= 95, `высота карточки /watched больше 95 px: ${height}`);
+      check(
+        Math.abs(height - withoutFoot) < 0.5,
+        `действие увеличивает высоту карточки /watched: ${height} против ${withoutFoot}`,
+      );
+    }
+
+    await watchedCards.nth(0).locator('.film-entry__link').click();
+    await page.waitForURL((url) => url.pathname === '/notes/note-sunrise/edit', { timeout: 5000 });
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    await page.locator('.btn--line.btn--sm', { hasText: 'Добавить заметку' }).click();
+    await page.waitForURL(
+      (url) => url.pathname === '/notes/new' && url.searchParams.get('film') === 'sunset',
+      { timeout: 5000 },
+    );
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    await page.locator('.film-entry__main').first().click();
+    await page.waitForURL((url) => url.pathname === '/films/sunrise', { timeout: 5000 });
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'хочу посмотреть: список, «Убрать» и пустое состояние', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/watchlist`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 0, 'на /watchlist осталась .topbar');
+    check(
+      (await page.locator('.actionbar__title').textContent()).trim() === 'Хочу посмотреть',
+      'на /watchlist нет заголовка «Хочу посмотреть»',
+    );
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка',
+      'на /watchlist не активна вкладка «Моя полка»',
+    );
+    const watchlistTitles = (await page.locator('.film-entry__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(watchlistTitles) ===
+        JSON.stringify(['Перед полуночью', 'Смерть ей к лицу', 'Зодиак', 'Соучастник']),
+      `неверный порядок «Хочу посмотреть»: ${JSON.stringify(watchlistTitles)}`,
+    );
+    const watchCards = page.locator('.film-entry--compact');
+    check((await watchCards.count()) === 4, 'на /watchlist не 4 карточки');
+    check((await page.locator('.text-action').count()) === 4, 'на /watchlist не у каждой карточки есть «Убрать»');
+    const removeTexts = (await page.locator('.text-action').allTextContents()).map((t) => t.trim());
+    check(removeTexts.every((t) => t === 'Убрать'), `неверные подписи удаления: ${JSON.stringify(removeTexts)}`);
+    const watchMetas = (await page.locator('.film-entry__meta').allTextContents()).map((t) => t.trim());
+    check(watchMetas[0] === '2013 · драма · ★ 4,2', `мета первой карточки списка: ${watchMetas[0]}`);
+    check(watchMetas[1] === '1992 · комедия · ★ 3,8', `мета второй карточки списка: ${watchMetas[1]}`);
+    const watchHeights = await watchCards.evaluateAll((cards) =>
+      cards.map((card) => {
+        const height = card.getBoundingClientRect().height;
+        const foot = card.querySelector('.film-entry__foot');
+        const prev = foot.style.display;
+        foot.style.display = 'none';
+        const withoutFoot = card.getBoundingClientRect().height;
+        foot.style.display = prev;
+        return { height, withoutFoot };
+      }),
+    );
+    for (const { height, withoutFoot } of watchHeights) {
+      check(height <= 95, `высота карточки /watchlist больше 95 px: ${height}`);
+      check(
+        Math.abs(height - withoutFoot) < 0.5,
+        `действие увеличивает высоту карточки /watchlist: ${height} против ${withoutFoot}`,
+      );
+    }
+
+    await watchCards.nth(0).locator('.text-action').click();
+    await page.waitForFunction(() => document.querySelectorAll('.film-entry--compact').length === 3, null, {
+      timeout: 5000,
+    });
+    let data = await demoData(page);
+    check(
+      !data.watchlist_items.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'),
+      '«Убрать» не удалил запись из watchlist_items',
+    );
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    const afterReload = (await page.locator('.film-entry__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(afterReload) === JSON.stringify(['Смерть ей к лицу', 'Зодиак', 'Соучастник']),
+      `удаление не сохранилось после перезагрузки: ${JSON.stringify(afterReload)}`,
+    );
+    for (const remaining of [3, 2, 1]) {
+      await page.locator('.text-action').first().click();
+      await page.waitForFunction(
+        (count) => document.querySelectorAll('.film-entry--compact').length === count,
+        remaining - 1,
+        { timeout: 5000 },
+      );
+    }
+    await page.waitForSelector('.empty-state', { timeout: 5000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока пусто', 'нет заголовка пустого watchlist');
+    check(
+      (await page.locator('.empty-state__text').textContent()).includes(
+        'Отложите фильм, чтобы вернуться к нему позже. Он появится в этом списке.',
+      ),
+      'нет пояснения пустого watchlist',
+    );
+    const emptyLink = page.locator('.empty-state a');
+    check((await emptyLink.getAttribute('href')) === '/films', 'ссылка пустого watchlist ведёт не на /films');
+    check((await emptyLink.textContent()).trim() === 'Найти фильм', 'неверный текст ссылки пустого watchlist');
+    await emptyLink.click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'просмотренные: пустое состояние, заглушка постера, «Назад» и переходы', async (page) => {
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.film_notes = state.data.film_notes.filter((note) => note.user_id !== 'maria');
+      state.data.film_watches = state.data.film_watches.filter((watch) => watch.user_id !== 'maria');
+      state.data.club_watches = state.data.club_watches.filter((watch) => watch.user_id !== 'maria');
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока пусто', 'нет заголовка пустых просмотренных');
+    check(
+      (await page.locator('.empty-state__text').textContent()).includes(
+        'Здесь появятся фильмы, о которых вы написали заметку или отметили просмотр в клубе.',
+      ),
+      'нет пояснения пустых просмотренных',
+    );
+    const emptyWatchedLink = page.locator('.empty-state a');
+    check((await emptyWatchedLink.getAttribute('href')) === '/films', 'ссылка пустых просмотренных ведёт не на /films');
+    check((await emptyWatchedLink.textContent()).trim() === 'Найти фильм', 'неверный текст ссылки пустых просмотренных');
+
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.films.find((film) => film.id === 'sunrise').poster_url = '';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    const fallback = page.locator('.film-entry__poster.poster-fallback');
+    check((await fallback.count()) === 1, 'пустой poster_url не показал заглушку в списке');
+    const fallbackBox = await fallback.boundingBox();
+    check(
+      fallbackBox && Math.abs(fallbackBox.width - 46) < 0.6 && Math.abs(fallbackBox.height - 69) < 0.6,
+      `заглушка постера не 46×69: ${JSON.stringify(fallbackBox)}`,
+    );
+
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+    await page.goto(`${baseUrl}/watchlist`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+
+    // «Посмотрел» переносит фильм из watchlist в watched без заметки.
+    await page.goto(`${baseUrl}/films/before-midnight`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: 'Посмотрел' }).click();
+    await page.waitForFunction(
+      () => document.querySelector('.film-actions__pair button:last-child')?.getAttribute('aria-pressed') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    await page.goto(`${baseUrl}/watchlist`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    const watchlistAfter = (await page.locator('.film-entry__title').allTextContents()).map((t) => t.trim());
+    check(!watchlistAfter.includes('Перед полуночью'), 'фильм остался в /watchlist после отметки «Посмотрел»');
+    await page.goto(`${baseUrl}/watched`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-entry--compact', { timeout: 10000 });
+    const movedCard = page.locator('.film-entry--compact').filter({ hasText: 'Перед полуночью' });
+    check((await movedCard.count()) === 1, 'фильм не появился в /watched после отметки «Посмотрел»');
+    const movedAdd = movedCard.locator('.btn--line.btn--sm');
+    check((await movedAdd.count()) === 1, 'у фильма без заметки нет «Добавить заметку» в /watched');
+    check(
+      (await movedAdd.getAttribute('href')) === '/notes/new?film=before-midnight',
+      '«Добавить заметку» у фильма после «Посмотрел» ведёт не на /notes/new?film=before-midnight',
+    );
+    check((await movedCard.locator('.film-entry__link').count()) === 0, 'у фильма без заметки есть ссылка заметки');
+    await resetDemo(page);
+  });
 }
 
 async function main() {

@@ -7,6 +7,7 @@ pub mod demo;
 pub mod demo_data;
 pub mod film;
 pub mod film_page;
+pub mod list_page;
 pub mod note;
 pub mod notes_page;
 pub mod params;
