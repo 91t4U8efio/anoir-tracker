@@ -515,6 +515,94 @@ impl DemoStore {
             .collect()
     }
 
+    /// Заметка текущего пользователя к фильму без мягко удалённых.
+    pub fn note_for_film(&self, film_id: &str) -> Option<FilmNote> {
+        let state = self.state.get();
+        let user_id = state.role.user_id()?;
+        crate::film::find_note(&state.data, user_id, film_id).cloned()
+    }
+
+    /// Опубликованные отзывы фильма любых авторов в порядке данных.
+    pub fn film_reviews(&self, film_id: &str) -> Vec<FilmNote> {
+        crate::film::published_reviews(&self.state.get().data, film_id)
+    }
+
+    /// Ставит оценку фильму текущего пользователя.
+    pub fn rate_film(&self, film_id: &str, rating: f32) {
+        let Some(user_id) = self.current_user_id() else {
+            return;
+        };
+        self.update_data(|data| {
+            crate::film::set_rating(data, user_id, film_id, Some(rating));
+        });
+    }
+
+    /// Снимает оценку фильма у текущего пользователя.
+    pub fn clear_film_rating(&self, film_id: &str) {
+        let Some(user_id) = self.current_user_id() else {
+            return;
+        };
+        self.update_data(|data| {
+            crate::film::set_rating(data, user_id, film_id, None);
+        });
+    }
+
+    /// Отмечен ли фильм просмотренным текущим пользователем.
+    pub fn is_watched(&self, film_id: &str) -> bool {
+        let state = self.state.get();
+        let Some(user_id) = state.role.user_id() else {
+            return false;
+        };
+        crate::film::is_watched(&state.data, user_id, film_id)
+    }
+
+    /// Есть ли фильм в «Хочу посмотреть» текущего пользователя.
+    pub fn is_in_watchlist(&self, film_id: &str) -> bool {
+        let state = self.state.get();
+        let Some(user_id) = state.role.user_id() else {
+            return false;
+        };
+        crate::film::is_in_watchlist(&state.data, user_id, film_id)
+    }
+
+    /// Переключает отметку «Посмотрел» на карточке фильма.
+    pub fn toggle_watched(&self, film_id: &str) {
+        let Some(user_id) = self.current_user_id() else {
+            return;
+        };
+        self.update_data(|data| {
+            crate::film::toggle_watched(data, user_id, film_id);
+        });
+    }
+
+    /// Переключает фильм в «Хочу посмотреть».
+    pub fn toggle_watchlist(&self, film_id: &str) {
+        let Some(user_id) = self.current_user_id() else {
+            return;
+        };
+        self.update_data(|data| {
+            crate::film::toggle_watchlist(data, user_id, film_id);
+        });
+    }
+
+    /// Добавляет фильм в конец своего плейлиста. `true` — фильм добавлен.
+    pub fn add_film_to_playlist(&self, playlist_id: &str, film_id: &str) -> bool {
+        let Some(user_id) = self.current_user_id() else {
+            return false;
+        };
+        let mut added = false;
+        self.update_data(|data| {
+            added = crate::film::add_film_to_playlist(data, user_id, playlist_id, film_id)
+                == crate::film::PlaylistAdd::Added;
+        });
+        added
+    }
+
+    /// Достигнут ли лимит бесплатного на создание плейлистов.
+    pub fn playlist_limit_reached(&self) -> bool {
+        crate::film::playlist_limit_reached(self.role(), self.own_playlists().len())
+    }
+
     /// Все видимые вопросы показа.
     pub fn visible_questions(&self, screening_id: &str) -> Vec<Question> {
         let mut questions: Vec<Question> = self
@@ -1026,6 +1114,49 @@ pub(crate) mod tests {
 
             let reloaded = DemoStore::with_storage(storage);
             assert_eq!(reloaded.role(), SessionRole::Host);
+        });
+    }
+
+    #[test]
+    fn film_card_mutations_persist_through_store() {
+        untrack(|| {
+            let storage = Arc::new(MemoryStorage::default());
+            let store = DemoStore::with_storage(storage.clone());
+
+            store.rate_film("before-midnight", 4.0);
+            let reloaded = DemoStore::with_storage(storage.clone());
+            let note = reloaded.note_for_film("before-midnight").unwrap();
+            assert_eq!(note.rating, Some(4.0));
+            assert_eq!(note.watched_on, crate::demo::demo_date(0));
+            assert!(!reloaded.is_in_watchlist("before-midnight"));
+            assert_eq!(reloaded.film_reviews("seven").len(), 2);
+
+            reloaded.clear_film_rating("before-midnight");
+            assert!(reloaded.note_for_film("before-midnight").is_none());
+            assert!(!reloaded.is_watched("before-midnight"));
+
+            reloaded.toggle_watched("before-midnight");
+            reloaded.toggle_watchlist("sunrise");
+            assert!(reloaded.is_watched("before-midnight"));
+            assert!(reloaded.is_in_watchlist("sunrise"));
+            assert!(reloaded.add_film_to_playlist("vechernee-kino", "drive"));
+            assert!(!reloaded.add_film_to_playlist("vechernee-kino", "drive"));
+            assert_eq!(reloaded.playlist_items("vechernee-kino").len(), 4);
+
+            let saved = DemoStore::with_storage(storage.clone());
+            assert!(saved.is_watched("before-midnight"));
+            assert!(saved.is_in_watchlist("sunrise"));
+            assert_eq!(saved.playlist_items("vechernee-kino").len(), 4);
+
+            saved.set_role(SessionRole::Guest);
+            saved.rate_film("zodiac", 5.0);
+            saved.toggle_watchlist("zodiac");
+            assert!(saved
+                .snapshot()
+                .data
+                .film_notes
+                .iter()
+                .all(|note| !(note.user_id == "maria" && note.film_id == "zodiac")));
         });
     }
 

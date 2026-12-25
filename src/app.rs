@@ -8,6 +8,7 @@ use leptos_router::path;
 use crate::auth::{login_href, parse_login, LoginState};
 use crate::catalogue_page::{CataloguePage, GuestHome};
 use crate::demo::SessionRole;
+use crate::film_page::FilmPage;
 use crate::routes::{Page, Tab};
 use crate::store::DemoStore;
 use crate::theme::{apply_theme, resolve_theme, store_theme, stored_theme, Theme};
@@ -53,6 +54,18 @@ fn Shell() -> impl IntoView {
 
     let active = move || page.get().tab();
     let is_login = move || page.get() == Page::Login;
+    let is_film = move || matches!(page.get(), Page::Film(_));
+
+    let history = RwSignal::new(Vec::<String>::new());
+    provide_context(history);
+    Effect::new(move |_| {
+        let path = pathname.get();
+        history.update(|stack| {
+            if stack.last().map(String::as_str) != Some(path.as_str()) {
+                stack.push(path);
+            }
+        });
+    });
 
     view! {
         <div class="phone">
@@ -66,6 +79,8 @@ fn Shell() -> impl IntoView {
                         </header>
                     }
                     .into_any()
+                } else if is_film() {
+                    view! { <FilmActionbar/> }.into_any()
                 } else {
                     view! { <Topbar/> }.into_any()
                 }
@@ -77,7 +92,7 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/demo") view=DemoPage/>
                 <Route path=path!("/subscribe") view=SubscribePage/>
                 <Route path=path!("/films") view=CataloguePage/>
-                <Route path=path!("/films/:id") view=StubPage/>
+                <Route path=path!("/films/:id") view=FilmPage/>
                 <Route path=path!("/notes") view=StubPage/>
                 <Route path=path!("/notes/new") view=StubPage/>
                 <Route path=path!("/notes/:id/edit") view=StubPage/>
@@ -101,6 +116,43 @@ fn Shell() -> impl IntoView {
                 <TabLink href="/" label="Моя полка" tab=Tab::Shelf active=active/>
             </nav>
         </div>
+    }
+}
+
+#[component]
+fn FilmActionbar() -> impl IntoView {
+    let navigate = use_navigate();
+    let location = use_location();
+    let pathname = location.pathname;
+    let history = expect_context::<RwSignal<Vec<String>>>();
+    let onclick = move |_| {
+        let current = pathname.get_untracked();
+        let target = {
+            let mut stack = history.get_untracked();
+            if stack.last().map(String::as_str) == Some(current.as_str()) {
+                stack.pop();
+            }
+            let previous = stack.pop();
+            history.set(stack);
+            previous.unwrap_or_else(|| "/films".to_string())
+        };
+        navigate(&target, Default::default());
+    };
+    view! {
+        <header class="actionbar">
+            <div class="wrap actionbar__inner">
+                <button class="back" type="button" on:click=onclick>
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path
+                            d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    "Назад"
+                </button>
+                <h1 class="actionbar__title">"Фильм"</h1>
+            </div>
+        </header>
     }
 }
 
