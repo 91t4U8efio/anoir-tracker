@@ -3336,3 +3336,8 @@ a:focus-visible, button:focus-visible {
   .sheet { width: 390px; }
   .fab { right: calc(50% - 179px); }
 }
+
+/* Заглушки постеров на полке */
+.note-card__poster.poster-fallback { flex: none; width: 46px; height: 69px; aspect-ratio: auto; border-radius: 5px; box-shadow: none; }
+.film-list__poster.poster-fallback { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: 2px 2px 0 var(--red); }
+.playlist .playlist__cover.poster-fallback { grid-row: 1 / 3; width: 52px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: none; }

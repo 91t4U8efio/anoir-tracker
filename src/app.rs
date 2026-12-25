@@ -11,6 +11,7 @@ use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
 use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
 use crate::routes::{Page, Tab};
+use crate::shelf_page::ShelfPage;
 use crate::store::DemoStore;
 use crate::theme::{apply_theme, resolve_theme, store_theme, stored_theme, Theme};
 
@@ -119,7 +120,7 @@ fn Shell() -> impl IntoView {
             }}
 
             <Routes fallback=|| view! { <StubPage/> }>
-                <Route path=path!("/") view=StubPage/>
+                <Route path=path!("/") view=ShelfPage/>
                 <Route path=path!("/demo") view=DemoPage/>
                 <Route path=path!("/films") view=CataloguePage/>
                 <Route path=path!("/films/:id") view=FilmPage/>

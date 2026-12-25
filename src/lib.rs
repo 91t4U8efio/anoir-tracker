@@ -12,10 +12,15 @@ pub mod note;
 pub mod notes_page;
 pub mod params;
 pub mod routes;
+pub mod shelf_page;
 pub mod store;
 pub mod theme;
 
 pub use catalogue::{films_href, Catalogue, CatalogueQuery, CatalogueType};
 pub use demo::{PersistedState, DEMO_NOW};
 pub use demo_data::initial_data;
+pub use shelf_page::{
+    films_count_label, foreign_playlist_meta, new_films_label, plural_films, plural_new_films,
+    shelf_model, ShelfModel,
+};
 pub use store::{initial_state, DemoStore, STORAGE_KEY};
