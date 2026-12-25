@@ -25,20 +25,21 @@ ANOIR — русскоязычный кинотрекер с киноклубо�
 - `LEAD.md` — контекст руководителя, исполнителю не нужен.
 - `Cargo.toml`, `Cargo.lock`, `Trunk.toml`, `index.html` — Cargo-проект Leptos CSR и точка сборки Trunk.
 - `src/main.rs` — точка входа WASM: `mount()` из `anoir::app`.
-- `src/lib.rs` — экспортирует модули `app`, `demo`, `demo_data`, `routes`, `store`, `theme` и публичные `DemoStore`, `SessionRole`, `DEMO_NOW`, `initial_data`, `initial_state`, `is_valid_next`, `validate_next`, `PersistedState`, `STORAGE_KEY`.
-- `src/app.rs` — `App`, `mount()`: оболочка (верхняя панель с брендом и «Войти»/профилем, заглушки всех маршрутов в `.page-head h1`, нижняя панель с активной вкладкой), применение темы; создаёт `DemoStore` и кладёт его в контекст Leptos.
-- `src/routes.rs` — `Page`, `Tab`, `title_for_path`, `tab_for_path`: заголовки экранов и активная вкладка по пути.
+- `src/lib.rs` — экспортирует модули `app`, `auth`, `demo`, `demo_data`, `routes`, `store`, `theme` и публичные `DemoStore`, `SessionRole`, `DEMO_NOW`, `initial_data`, `initial_state`, `is_valid_next`, `validate_next`, `PersistedState`, `STORAGE_KEY`, `LoginParams`, `LoginState`, `parse_login`, `login_href`.
+- `src/app.rs` — `App`, `mount()`, `Shell`: оболочка с `.topbar` (гость — «Войти» с `next`, вошедший — профиль) или `.actionbar` на `/login`, нижняя панель; экраны `LoginPage` (`/login`, состояния обычный/expired/miniapp, имитация входа в роль `paid`), `DemoPage` (`/demo`: роли, тема, сброс), `SubscribePage` (`/subscribe`) и заглушки остальных маршрутов; применение темы через контекст `RwSignal<Theme>`; создаёт `DemoStore`.
+- `src/auth.rs` — `LoginState`, `LoginParams`, `percent_decode`, `percent_encode`, `query_param`, `parse_login`, `login_href`: разбор состояний `/login`, декодирование и проверка `next`, сохранение `next` и `intent`.
+- `src/routes.rs` — `Page` (включая `Page::Subscribe`), `Tab`, `title_for_path`, `tab_for_path`: заголовки экранов и активная вкладка по пути.
 - `src/demo.rs` — `DEMO_NOW`, `demo_date`, `demo_datetime`, `SessionRole`, `UserRole`, `NotificationSettings`, `UserSubscription`, `User`, `Influencer`, `Film`, `FilmNote`, `FilmWatch`, `WatchlistItem`, `PlaylistKind`, `Visibility`, `Playlist`, `PlaylistItem`, `PlaylistFollow`, `Club`, `ScreeningStatus`, `ClubScreening`, `ClubWatch`, `ClubFollow`, `InfluencerFollow`, `MaterialKind`, `ClubMaterial`, `Post`, `PostVote`, `Question`, `QuestionVote`, `DemoData`, `PersistedState`: типы демо-данных и фиксированное время показа.
 - `src/demo_data.rs` — `initial_data()`: начальные демо-данные по `PRODUCT.md`, раздел 7.3, и макетам.
 - `src/store.rs` — `DemoStore`, `StorageBackend`, `BrowserStorage`, `Follows`, `STATE_VERSION`, `STORAGE_KEY` (`anoir.demo.v1`), `initial_state`, `parse_state`, `serialize_state`, `is_valid_next`, `validate_next`: хранилище на сигналах Leptos с сохранением в `localStorage`, роли `guest`/`free`/`paid`/`host`, сброс, производные выборки (`films`, `notes`, `watchlist`, `watched`, `own_playlists`, `collections`, `playlist_items`, `follows`, `new_film_ids`, `new_films`, `post_votes`, `question_votes`, `visible_posts`, `visible_questions`).
 - `src/theme.rs` — `Theme`, `STORAGE_KEY`, `parse_query_theme`, `resolve_theme`, `stored_theme`, `store_theme`, `apply_theme`, `toggle_theme`: тема из `?theme=`, `localStorage` или светлая по умолчанию.
-- `styles/app.css` — перенесённые из `design/screens/afisha-screens.css` токены тем, шрифты, оболочка и правила экранов.
+- `styles/app.css` — перенесённые из `design/screens/afisha-screens.css` токены тем, шрифты, оболочка, правила экранов и `.demo-option` для служебного экрана `/demo`.
 - `public/fonts/` — локальные шрифты Oswald, Golos Text и JetBrains Mono (копии из `design/fonts/`).
 - `tools/check.sh` — `cargo fmt`, `cargo clippy`, `cargo test`, `trunk build --release`.
-- `tools/ui-check.mjs` — проверка UI в Playwright Chromium: сборка, статический сервер с SPA-фолбэком, темы, ширины 360/390/430, снимки 390×844 в `docs/screens/`.
+- `tools/ui-check.mjs` — проверка UI в Playwright Chromium: сборка, статический сервер с SPA-фолбэком, темы, ширины 360/390/430, заголовок `.actionbar__title, .page-head h1`, снимки 390×844 в `docs/screens/`; поведенческие проверки входа (`next`, `expired`, `miniapp`) и `/demo` (роли, тема, сброс).
 - `package.json`, `package-lock.json` — devDependency `playwright` 1.57.0.
-- `.github/workflows/ci.yml` — CI: Rust с wasm32, Trunk, Node, Chromium, обе проверки.
-- `docs/screens/` — снимки экранов, создаваемые `tools/ui-check.mjs`.
+- `.github/workflows/ci.yml` — CI: Rust с wasm32, Trunk, Node, Chromium, обе проверки (`node tools/ui-check.mjs / /login /demo`).
+- `docs/screens/` — снимки экранов, создаваемые `tools/ui-check.mjs` (`root-*`, `login-*`, `demo-*`).
 
 ## Правила исполнителя
 

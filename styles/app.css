@@ -3326,3 +3326,20 @@ a:focus-visible, button:focus-visible {
   .sheet { width: 390px; }
   .fab { right: calc(50% - 179px); }
 }
+
+/* Служебный экран /demo */
+.demo-option {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.demo-option.is-on { background: var(--red-deep); color: var(--cream); }
+.demo-option.is-on + .demo-option.is-on { border-top-color: transparent; }
+.demo-option__title { display: block; font-weight: 600; }
+.demo-option__hint { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; opacity: 0.85; }
+.demo-option.is-on .demo-option__hint { color: var(--cream); opacity: 0.94; }

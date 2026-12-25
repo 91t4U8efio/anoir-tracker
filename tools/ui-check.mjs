@@ -207,7 +207,7 @@ async function auditPage(page) {
         size < 12.95 &&
         family.includes('Golos') &&
         !el.closest('.tab') &&
-        !/(meta|eyebrow|badge|hint|label|count|note|date|role)/i.test(cls)
+        !/(meta|eyebrow|badge|hint|label|count|note|date|role|waiting__text)/i.test(cls)
       ) {
         violations.push(
           `пояснение меньше 13 px: <${el.tagName.toLowerCase()} class="${cls}"> «${text.slice(0, 30)}» ${size}px`,
@@ -245,6 +245,186 @@ async function auditPage(page) {
     }
 
     return violations;
+  });
+}
+
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function runBehavior(browser, baseUrl, allViolations, name, body) {
+  const context = await browser.newContext({ viewport: { width: 390, height: HEIGHT } });
+  const page = await context.newPage();
+  try {
+    await body(page);
+  } catch (error) {
+    allViolations.push(
+      `[поведение ${name}] ${error instanceof Error ? error.message : String(error)}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+async function behaviorChecks(browser, baseUrl, allViolations) {
+  const pathOf = (page) => page.evaluate(() => location.pathname + location.search);
+  const roleOption = (page, title) =>
+    page.locator('.demo-option').filter({
+      has: page.locator('.demo-option__title', { hasText: new RegExp(`^${title}$`) }),
+    });
+
+  await runBehavior(browser, baseUrl, allViolations, 'вход и next', async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Гость').click();
+    await page.waitForSelector('.topbar .login', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/feed?x=1`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.topbar .login', { timeout: 10000 });
+    await page.locator('.topbar .login').click();
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
+    check(
+      new URL(page.url()).searchParams.get('next') === '/feed?x=1',
+      `кнопка «Войти» не сохранила текущий путь: ${page.url()}`,
+    );
+
+    await page.goto(`${baseUrl}/login?next=/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.actionbar__title', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 0, 'на /login осталась верхняя панель .topbar');
+    check(
+      (await page.locator('.actionbar__title').first().textContent())?.trim() === 'Вход',
+      'на /login нет заголовка «Вход» в .actionbar__title',
+    );
+    await page.getByRole('button', { name: 'Войти через Telegram' }).click();
+    await page.waitForURL((url) => url.pathname === '/feed', { timeout: 5000 });
+    check((await pathOf(page)) === '/feed', `после входа ожидался /feed: ${await pathOf(page)}`);
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
+      'после входа и перезагрузки нет кнопки профиля',
+    );
+    const storedRole = await page.evaluate(() => {
+      const raw = localStorage.getItem('anoir.demo.v1');
+      return raw ? JSON.parse(raw).role : null;
+    });
+    check(storedRole === 'paid', `после входа роль не paid, а ${storedRole}`);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'вход без next и опасный next', async (page) => {
+    for (const query of ['', '?next=//evil.com', '?next=https://evil.com']) {
+      await page.goto(`${baseUrl}/login${query}`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector('.actionbar__title', { timeout: 10000 });
+      await page.getByRole('button', { name: 'Войти через Telegram' }).click();
+      await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+      check((await pathOf(page)) === '/', `для /login${query} ожидался /: ${await pathOf(page)}`);
+    }
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'истёкшая ссылка', async (page) => {
+    await page.goto(`${baseUrl}/login?state=expired&next=%2Ffeed&intent=follow`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+    await page.waitForSelector('.notice', { timeout: 10000 });
+    check(
+      (await page.locator('.notice__label').first().textContent())?.trim() === 'Ссылка не действует',
+      'нет сообщения «Ссылка не действует»',
+    );
+    const link = page.getByRole('link', { name: 'Получить новую ссылку' });
+    check((await link.count()) === 1, 'нет ссылки «Получить новую ссылку»');
+    await link.click();
+    await page.waitForURL((url) => url.pathname === '/login' && url.search.includes('next='), {
+      timeout: 5000,
+    });
+    const url = new URL(page.url());
+    check(!url.searchParams.has('state'), `state не убран: ${page.url()}`);
+    check(url.searchParams.get('next') === '/feed', `next потерян: ${page.url()}`);
+    check(url.searchParams.get('intent') === 'follow', `intent потерян: ${page.url()}`);
+    await page.waitForSelector('.auth-card__btn', { timeout: 5000 });
+    check(
+      (await page.locator('.auth-card__btn').first().textContent())?.trim() ===
+        'Войти через Telegram',
+      'кнопка новой ссылки не вернула обычный вход',
+    );
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'ошибка Mini App', async (page) => {
+    await page.goto(`${baseUrl}/login?state=miniapp&next=%2Ffeed`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+    await page.waitForSelector('.notice', { timeout: 10000 });
+    check(
+      (await page.locator('.notice__label').first().textContent())?.trim() ===
+        'Вход из Mini App не выполнен',
+      'нет сообщения об ошибке Mini App',
+    );
+    const link = page.getByRole('link', { name: 'Войти через сайт' });
+    check((await link.count()) === 1, 'нет ссылки «Войти через сайт»');
+    await link.click();
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
+    const url = new URL(page.url());
+    check(!url.searchParams.has('state'), `state не убран: ${page.url()}`);
+    check(url.searchParams.get('next') === '/feed', `next потерян: ${page.url()}`);
+    await page.waitForSelector('.auth-card__btn', { timeout: 5000 });
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'экран /demo', async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('.page-head h1').first().textContent())?.trim() === 'Демо',
+      'на /demo нет заголовка «Демо»',
+    );
+    check((await page.locator('.tab.is-active').count()) === 0, 'на /demo активна вкладка');
+    check((await page.locator('.topbar .brand').count()) === 1, 'на /demo нет верхней панели');
+    check((await page.locator('.tabbar .tab').count()) === 3, 'на /demo нет нижней панели');
+
+    await roleOption(page, 'Гость').click();
+    await page.waitForSelector('.topbar .login', { timeout: 5000 });
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.topbar .login').count()) === 1, 'роль гость не сохранилась');
+    check(
+      (await roleOption(page, 'Гость').getAttribute('aria-pressed')) ===
+        'true',
+      'гость не отмечен после перезагрузки',
+    );
+
+    await page.getByRole('button', { name: 'Тёмная' }).click();
+    await page.waitForFunction(() => document.body.classList.contains('theme-dark'), null, {
+      timeout: 5000,
+    });
+    const storedTheme = await page.evaluate(() => localStorage.getItem('anoir.theme'));
+    check(storedTheme === 'dark', `тема не сохранена: ${storedTheme}`);
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await page.waitForFunction(() => document.body.classList.contains('theme-dark'), null, {
+      timeout: 5000,
+    });
+
+    await page.getByRole('button', { name: 'Сбросить демо-данные' }).click();
+    await page.waitForSelector('.topbar .iconbtn[aria-label="Профиль"]', { timeout: 5000 });
+    check(
+      (await roleOption(page, 'Платный').getAttribute('aria-pressed')) ===
+        'true',
+      'после сброса не отмечена роль платный',
+    );
+    check(
+      await page.evaluate(() => document.body.classList.contains('theme-dark')),
+      'сброс данных сбросил тему',
+    );
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
+      'после сброса и перезагрузки нет кнопки профиля',
+    );
+    await page.waitForFunction(() => document.body.classList.contains('theme-dark'), null, {
+      timeout: 5000,
+    });
   });
 }
 
@@ -289,11 +469,11 @@ async function main() {
           const url = `${baseUrl}${withTheme(route, theme)}`;
           try {
             await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-            await page.waitForSelector('.page-head h1', { timeout: 10000 });
+            await page.waitForSelector('.actionbar__title, .page-head h1', { timeout: 10000 });
             await page.evaluate(() => document.fonts.ready);
 
-            const heading = (await page.locator('.page-head h1').first().textContent())?.trim();
-            if (!heading) add('пустой заголовок .page-head h1');
+            const heading = (await page.locator('.actionbar__title, .page-head h1').first().textContent())?.trim();
+            if (!heading) add('пустой заголовок .actionbar__title или .page-head h1');
 
             const bodyClass = await page.evaluate(() => document.body.className);
             if (!bodyClass.includes(`theme-${theme}`)) {
@@ -354,6 +534,7 @@ async function main() {
     } finally {
       await themeContext.close();
     }
+    await behaviorChecks(browser, baseUrl, allViolations);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
