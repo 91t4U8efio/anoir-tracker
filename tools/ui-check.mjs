@@ -273,6 +273,21 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     page.locator('.demo-option').filter({
       has: page.locator('.demo-option__title', { hasText: new RegExp(`^${title}$`) }),
     });
+  const demoData = (page) =>
+    page.evaluate(() => {
+      const raw = localStorage.getItem('anoir.demo.v1');
+      return raw ? JSON.parse(raw).data : null;
+    });
+  const resetDemo = async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await page.getByRole('button', { name: 'Сбросить демо-данные' }).click();
+  };
+  const saveInitial = async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Платный').click();
+  };
 
   await runBehavior(browser, baseUrl, allViolations, 'вход и next', async (page) => {
     await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -606,6 +621,361 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('q') === 'Семь', { timeout: 5000 });
     check((await page.locator('.topbar .login').count()) === 1, 'у гостя на /films нет кнопки «Войти»');
     check((await page.locator('.film-list__title').allTextContents()).some((t) => t.trim() === 'Семь'), 'поиск с S-02 не нашёл фильм');
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: все маршруты, заголовок и «Назад»', async (page) => {
+    const films = [
+      ['seven', 'Семь'],
+      ['sunrise', 'Перед рассветом'],
+      ['sunset', 'Перед закатом'],
+      ['before-midnight', 'Перед полуночью'],
+      ['after-midnight', 'После полуночи'],
+      ['death', 'Смерть ей к лицу'],
+      ['collateral', 'Соучастник'],
+      ['drive', 'Драйв'],
+      ['zodiac', 'Зодиак'],
+    ];
+    for (const [id, title] of films) {
+      await page.goto(`${baseUrl}/films/${id}`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+      check(
+        (await page.locator('.film-hero__title').textContent()).trim() === title,
+        `/films/${id} показывает не «${title}»`,
+      );
+      check((await page.locator('.topbar').count()) === 0, `на /films/${id} осталась .topbar`);
+      check(
+        (await page.locator('.actionbar__title').textContent()).trim() === 'Фильм',
+        `на /films/${id} нет заголовка «Фильм» в .actionbar__title`,
+      );
+      check(
+        (await page.locator('.tab.is-active').textContent()).trim() === 'Картотека',
+        `на /films/${id} не активна вкладка «Картотека»`,
+      );
+      check(
+        (await page.locator('.rate-row .rating__star').count()) === 5,
+        `на /films/${id} нет пяти звёзд своей оценки`,
+      );
+    }
+
+    // Прямое открытие: «Назад» ведёт на /films.
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+
+    // Из картотеки: «Назад» возвращает на /films по истории приложения.
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Семь' }).first().click();
+    await page.waitForURL((url) => url.pathname === '/films/seven', { timeout: 5000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/films/unknown-film`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check(
+      (await page.locator('.empty-state__title').textContent()).trim() === 'Фильм не найден',
+      'неизвестный фильм не показывает «Фильм не найден»',
+    );
+    check(
+      (await page.locator('.empty-state a[href="/films"]').textContent()).trim() === 'В картотеку',
+      'в пустом состоянии нет ссылки «В картотеку» на /films',
+    );
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: «Посмотрел»', async (page) => {
+    await page.goto(`${baseUrl}/films/before-midnight`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    const wantButton = page.locator('.film-actions__pair button').first();
+    check((await wantButton.textContent()).trim() === 'В списке', 'before-midnight не в «Хочу посмотреть» до проверки');
+    await page.getByRole('button', { name: 'Посмотрел' }).click();
+    await page.waitForFunction(
+      () => document.querySelector('.film-actions__pair button:last-child')?.getAttribute('aria-pressed') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    check((await wantButton.textContent()).trim() === 'Хочу посмотреть', '«Посмотрел» не убрал фильм из «Хочу посмотреть»');
+    let data = await demoData(page);
+    check(data.film_watches.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'), '«Посмотрел» не записал film_watches');
+    check(!data.watchlist_items.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'), '«Посмотрел» не убрал из watchlist_items');
+    check(!data.film_notes.some((n) => n.user_id === 'maria' && n.film_id === 'before-midnight'), '«Посмотрел» создал заметку');
+
+    await page.getByRole('button', { name: 'Посмотрел' }).click();
+    await page.waitForFunction(
+      () => document.querySelector('.film-actions__pair button:last-child')?.getAttribute('aria-pressed') === 'false',
+      null,
+      { timeout: 5000 },
+    );
+    data = await demoData(page);
+    check(!data.film_watches.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'), 'повторное нажатие не сняло film_watches');
+    check(!data.film_notes.some((n) => n.user_id === 'maria' && n.film_id === 'before-midnight'), 'снятие отметки создало заметку');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: «Хочу посмотреть»', async (page) => {
+    await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    const wantButton = page.locator('.film-actions__pair button').first();
+    check((await wantButton.textContent()).trim() === 'Хочу посмотреть', 'на sunrise не исходное «Хочу посмотреть»');
+    await wantButton.click();
+    await page.waitForFunction(
+      () => document.querySelector('.film-actions__pair button')?.textContent.trim() === 'В списке',
+      null,
+      { timeout: 5000 },
+    );
+    check((await wantButton.getAttribute('aria-pressed')) === 'true', '«В списке» без aria-pressed=true');
+    check((await wantButton.getAttribute('class')).includes('btn--secondary'), '«В списке» без .btn--secondary');
+    check(
+      ((await wantButton.getAttribute('aria-label')) || '').includes('Убрать из «Хочу посмотреть»') ||
+        ((await wantButton.getAttribute('title')) || '').includes('Убрать из «Хочу посмотреть»'),
+      'у «В списке» нет доступного имени/подсказки «Убрать из «Хочу посмотреть»»',
+    );
+    let data = await demoData(page);
+    check(data.watchlist_items.some((w) => w.user_id === 'maria' && w.film_id === 'sunrise'), '«Хочу посмотреть» не добавил в watchlist_items');
+    await wantButton.click();
+    await page.waitForFunction(
+      () => document.querySelector('.film-actions__pair button')?.textContent.trim() === 'Хочу посмотреть',
+      null,
+      { timeout: 5000 },
+    );
+    check((await wantButton.getAttribute('aria-pressed')) === 'false', 'снятие «Хочу посмотреть» оставило aria-pressed=true');
+    check((await wantButton.getAttribute('class')).includes('btn--line'), 'снятие «Хочу посмотреть» не вернуло .btn--line');
+    data = await demoData(page);
+    check(!data.watchlist_items.some((w) => w.user_id === 'maria' && w.film_id === 'sunrise'), 'повторный клик не убрал из watchlist_items');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: своя оценка', async (page) => {
+    await page.goto(`${baseUrl}/films/before-midnight`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check((await page.locator('.rating__value').count()) === 0, 'до оценки показано значение оценки');
+    check((await page.locator('.rating__star.is-on, .rating__star.is-half').count()) === 0, 'до оценки звёзды не пустые');
+
+    // Первая оценка создаёт заметку и убирает фильм из «Хочу посмотреть».
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForSelector('.rating__value', { timeout: 5000 });
+    check((await page.locator('.rating__value').textContent()).trim() === '4,0', 'оценка 4 не показана как 4,0');
+    check((await page.locator('.rating__star.is-on').count()) === 4, 'оценка 4 не дала 4 целых звезды');
+    let data = await demoData(page);
+    const created = data.film_notes.find((n) => n.user_id === 'maria' && n.film_id === 'before-midnight');
+    check(Boolean(created), 'первая оценка не создала заметку');
+    check(created.watched_on === '2026-12-25', `дата просмотра новой заметки: ${created.watched_on}`);
+    check(created.rating === 4, `оценка в заметке: ${created.rating}`);
+    check(created.text === '' && created.is_published === false, 'новая заметка не пустая/не черновик');
+    check(!data.watchlist_items.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'), 'оценка не убрала фильм из watchlist_items');
+    const noteHref = await page.locator('.film-actions a.btn--primary').getAttribute('href');
+    check(noteHref === `/notes/${created.id}/edit`, `кнопка заметки после создания ведёт не на редактирование: ${noteHref}`);
+
+    // Повторный клик по той же звезде — половина, ещё один — снятие пустой заметки.
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForFunction(() => document.querySelector('.rating__value')?.textContent.trim() === '3,5', null, { timeout: 5000 });
+    check((await page.locator('.rating__star.is-half').count()) === 1, 'оценка 3,5 не дала одну полузвезду');
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForFunction(() => !document.querySelector('.rating__value'), null, { timeout: 5000 });
+    data = await demoData(page);
+    check(!data.film_notes.some((n) => n.user_id === 'maria' && n.film_id === 'before-midnight'), 'снятие оценки не удалило пустую заметку');
+    check(!data.film_watches.some((w) => w.user_id === 'maria' && w.film_id === 'before-midnight'), 'снятие оценки создало film_watches');
+    check(
+      (await page.locator('.film-actions a.btn--primary').getAttribute('href')) === '/notes/new?film=before-midnight',
+      'после удаления заметки кнопка заметки ведёт не на /notes/new?film=before-midnight',
+    );
+
+    // У заметки с текстом снятие оценки сохраняет заметку.
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check((await page.locator('.rating__value').textContent()).trim() === '4,0', 'у seven не исходная оценка 4,0');
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForFunction(() => document.querySelector('.rating__value')?.textContent.trim() === '3,5', null, { timeout: 5000 });
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForFunction(() => !document.querySelector('.rating__value'), null, { timeout: 5000 });
+    data = await demoData(page);
+    const sevenNote = data.film_notes.find((n) => n.id === 'note-seven');
+    check(Boolean(sevenNote), 'снятие оценки удалило заметку с текстом');
+    check(sevenNote.rating === null, 'у заметки с текстом не снята оценка');
+    check(sevenNote.text.length > 0, 'у сохранённой заметки пропал текст');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: лист плейлиста', async (page) => {
+    await page.goto(`${baseUrl}/films/drive`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    const openSheet = async () => {
+      await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+      await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    };
+    await openSheet();
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Добавить в плейлист', 'неверный заголовок листа');
+    check((await page.locator('.sheet-item').count()) === 3, 'в листе не 3 своих плейлиста');
+    const titles = (await page.locator('.sheet-item__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(titles) === JSON.stringify(['Вечернее кино', 'Поездка за город', 'Ночные города']),
+      `неверные плейлисты в листе: ${JSON.stringify(titles)}`,
+    );
+    const vechernee = page.locator('.sheet-item').filter({ hasText: 'Вечернее кино' });
+    check((await vechernee.locator('.sheet-item__meta').textContent()).trim() === '3 фильма · приватный', 'неверный счётчик у «Вечернее кино»');
+    check((await page.locator('.sheet-item img.film-list__poster').count()) === 3, 'у плейлистов в листе нет обложек');
+
+    await vechernee.click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    check((await page.locator('.notice[role="status"]').count()) === 1, 'после добавления нет подтверждения на странице');
+    let data = await demoData(page);
+    let items = data.playlist_items.filter((item) => item.playlist_id === 'vechernee-kino');
+    check(items.length === 4, `после добавления в «Вечернее кино» не 4 фильма: ${items.length}`);
+    const last = items.reduce((a, b) => (a.position > b.position ? a : b));
+    check(last.film_id === 'drive' && last.position === 4, `фильм добавлен не в конец: ${JSON.stringify(last)}`);
+
+    await openSheet();
+    check(
+      (await page.locator('.sheet-item').filter({ hasText: 'Вечернее кино' }).locator('.sheet-item__meta').textContent()).trim() ===
+        '4 фильма · приватный',
+      'счётчик плейлиста не обновился после добавления',
+    );
+    await page.locator('.sheet-item').filter({ hasText: 'Вечернее кино' }).click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    data = await demoData(page);
+    items = data.playlist_items.filter((item) => item.playlist_id === 'vechernee-kino');
+    check(items.length === 4, 'повторное добавление продублировало фильм в плейлисте');
+    check(items.filter((item) => item.film_id === 'drive').length === 1, 'фильм «Драйв» продублирован в плейлисте');
+
+    // Закрытие листа: ×, клик по фону и Escape.
+    await openSheet();
+    await page.locator('.sheet__close').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openSheet();
+    await page.locator('.sheet-scrim').click({ position: { x: 10, y: 10 } });
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openSheet();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: лимит бесплатного', async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Бесплатный').click();
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    check((await page.locator('.sheet .notice__label').textContent()).trim() === 'Лимит бесплатного', 'нет сообщения «Лимит бесплатного»');
+    check(
+      (await page.locator('.sheet .notice__text').textContent()).trim() ===
+        'Достигнут лимит 3 плейлиста. Новый плейлист доступен по подписке на клуб.',
+      'неверный текст лимита бесплатного',
+    );
+    const createLink = page.locator('.sheet__actions a');
+    check((await createLink.textContent()).trim() === 'Создать новый плейлист', 'неверная подпись создания плейлиста при лимите');
+    check((await createLink.locator('svg').count()) === 1, 'у кнопки создания при лимите нет замка');
+    check(
+      (await createLink.getAttribute('href')) === '/subscribe?next=%2Ffilms%2Fseven',
+      `кнопка лимита ведёт не на /subscribe?next=…: ${await createLink.getAttribute('href')}`,
+    );
+
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Платный').click();
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    check((await page.locator('.sheet .notice').count()) === 0, 'у платного показан лимит бесплатного');
+    const createHref = await page.locator('.sheet__actions a').getAttribute('href');
+    check(createHref === '/playlists/new?film=seven', `платный ведёт на неверное создание плейлиста: ${createHref}`);
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: гость', async (page) => {
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Гость').click();
+    await page.waitForSelector('.topbar .login', { timeout: 5000 });
+    const before = await demoData(page);
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check((await page.locator('.film-actions a.btn--primary').getAttribute('href')) === '/login?next=%2Ffilms%2Fseven', 'ссылка заметки у гостя не ведёт на вход с next');
+    await page.getByRole('button', { name: 'Оценка 2' }).click();
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
+    check(new URL(page.url()).searchParams.get('next') === '/films/seven', `гость после оценки попал не на next=/films/seven: ${page.url()}`);
+    let after = await demoData(page);
+    check(JSON.stringify(after.film_notes) === JSON.stringify(before.film_notes), 'гость изменил заметки при нажатии на звезду');
+
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.locator('.film-actions__pair button').first().click();
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
+    check(new URL(page.url()).searchParams.get('next') === '/films/seven', `гость после «Хочу посмотреть» попал не на next=/films/seven: ${page.url()}`);
+    after = await demoData(page);
+    check(JSON.stringify(after.watchlist_items) === JSON.stringify(before.watchlist_items), 'гость изменил watchlist_items');
+
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
+    check((await page.locator('.sheet').count()) === 0, 'у гостя открылся лист плейлиста');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: отзывы и пустое состояние', async (page) => {
+    await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.review', { timeout: 10000 });
+    check((await page.locator('.review').count()) === 2, 'на sunrise не 2 отзыва');
+    check((await page.locator('.review--own').count()) === 1, 'на sunrise нет своей карточки .review--own');
+    const own = page.locator('.review--own');
+    check((await own.textContent()).includes('Мария К.'), 'своя карточка без имени автора');
+    check((await own.textContent()).includes('12 дек'), 'своя карточка без даты 12 дек');
+    check((await own.textContent()).includes('4,5'), 'своя карточка без оценки 4,5');
+    const ownLink = own.locator('a.review__edit');
+    check((await ownLink.count()) === 1, 'у своего отзыва нет ссылки редактирования');
+    check((await ownLink.getAttribute('href')) === '/notes/note-sunrise/edit', 'свой отзыв ведёт не на /notes/note-sunrise/edit');
+    check(
+      (await own.locator('.review__text').textContent()).trim() === '«Тихий разговор о том, что не сказано вслух».',
+      'текст своего отзыва оформлен не по макету',
+    );
+    const other = page.locator('.review:not(.review--own)');
+    check((await other.textContent()).includes('Павел'), 'чужой отзыв без имени автора');
+    check((await other.locator('a').count()) === 0, 'у чужого отзыва есть переход');
+    await ownLink.click();
+    await page.waitForURL((url) => url.pathname === '/notes/note-sunrise/edit', { timeout: 5000 });
+
+    // Пустое состояние блока отзывов.
+    await saveInitial(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      for (const note of state.data.film_notes) {
+        if (note.film_id === 'before-midnight') note.is_published = false;
+      }
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/films/before-midnight`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока нет отзывов', 'нет пустого состояния отзывов');
+    check(
+      (await page.locator('.empty-state__text').textContent()).includes('Здесь появятся опубликованные отзывы.'),
+      'нет пояснения пустого состояния отзывов',
+    );
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: заглушка постера', async (page) => {
+    await saveInitial(page);
+    const setPoster = async (url) => {
+      await page.evaluate((nextUrl) => {
+        const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+        state.data.films.find((film) => film.id === 'seven').poster_url = nextUrl;
+        localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+      }, url);
+      await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    };
+    await setPoster('');
+    check((await page.locator('.film-hero .poster-fallback').count()) === 1, 'пустой poster_url не показал .poster-fallback');
+    check((await page.locator('.film-hero img.film-hero__poster').count()) === 0, 'при пустом poster_url остался img постера');
+
+    await setPoster('/demo-posters/missing-file.jpg');
+    await page.waitForSelector('.film-hero .poster-fallback', { timeout: 5000 });
+    check((await page.locator('.film-hero .poster-fallback').count()) === 1, 'незагрузившийся постер не показал .poster-fallback');
+    await resetDemo(page);
   });
 }
 

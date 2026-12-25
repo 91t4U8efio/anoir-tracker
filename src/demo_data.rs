@@ -304,8 +304,9 @@ fn initial_films() -> Vec<Film> {
     ]
 }
 
-fn note(
+fn author_note(
     id: &str,
+    user_id: &str,
     film_id: &str,
     offset_days: i32,
     rating: f32,
@@ -316,7 +317,7 @@ fn note(
     let created_at = demo_datetime(offset_days, "12:00:00");
     FilmNote {
         id: id.to_string(),
-        user_id: "maria".to_string(),
+        user_id: user_id.to_string(),
         film_id: film_id.to_string(),
         watched_on: date,
         rating: Some(rating),
@@ -330,8 +331,27 @@ fn note(
     }
 }
 
+fn note(
+    id: &str,
+    film_id: &str,
+    offset_days: i32,
+    rating: f32,
+    text: &str,
+    is_published: bool,
+) -> FilmNote {
+    author_note(
+        id,
+        "maria",
+        film_id,
+        offset_days,
+        rating,
+        text,
+        is_published,
+    )
+}
+
 fn initial_notes() -> Vec<FilmNote> {
-    vec![
+    let mut notes = vec![
         note(
             "note-sunrise",
             "sunrise",
@@ -364,7 +384,67 @@ fn initial_notes() -> Vec<FilmNote> {
             "Жёсткий триллер, который держит до последней сцены.",
             false,
         ),
-    ]
+    ];
+
+    // Опубликованные отзывы других авторов из макетов design/screens/film-*.html.
+    notes.push(author_note(
+        "note-seven-anya",
+        "anya",
+        "seven",
+        -27,
+        4.5,
+        "Финальный поворот меняет отношение ко всему расследованию",
+        true,
+    ));
+    notes.push(author_note(
+        "note-seven-pavel",
+        "pavel",
+        "seven",
+        -15,
+        3.5,
+        "Мрачно и точно. После просмотра хочется пересмотреть первые сцены",
+        true,
+    ));
+    notes.push(author_note(
+        "note-sunrise-pavel",
+        "pavel",
+        "sunrise",
+        -15,
+        4.0,
+        "Тихая история, в которой почти ничего не происходит и всё важно",
+        true,
+    ));
+
+    for film_id in [
+        "sunset",
+        "before-midnight",
+        "after-midnight",
+        "death",
+        "collateral",
+        "drive",
+        "zodiac",
+    ] {
+        notes.push(author_note(
+            &format!("note-{film_id}-pavel"),
+            "pavel",
+            film_id,
+            -15,
+            3.5,
+            "Точно и по делу. После просмотра хочется вернуться к началу",
+            true,
+        ));
+        notes.push(author_note(
+            &format!("note-{film_id}-anya"),
+            "anya",
+            film_id,
+            -17,
+            4.0,
+            "Здесь важны детали и паузы. Хорошо, что можно обсудить после",
+            true,
+        ));
+    }
+
+    notes
 }
 
 fn initial_film_watches() -> Vec<FilmWatch> {

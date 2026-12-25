@@ -6,6 +6,8 @@ pub mod catalogue;
 pub mod catalogue_page;
 pub mod demo;
 pub mod demo_data;
+pub mod film;
+pub mod film_page;
 pub mod routes;
 pub mod store;
 pub mod theme;
