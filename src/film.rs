@@ -65,7 +65,7 @@ pub fn find_note<'a>(data: &'a DemoData, user_id: &str, film_id: &str) -> Option
     })
 }
 
-fn unique_note_id(data: &DemoData, user_id: &str, film_id: &str) -> String {
+pub(crate) fn unique_note_id(data: &DemoData, user_id: &str, film_id: &str) -> String {
     let base = format!("note-{user_id}-{film_id}");
     if !data.film_notes.iter().any(|note| note.id == base) {
         return base;
