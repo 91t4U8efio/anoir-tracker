@@ -6,6 +6,7 @@ use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::path;
 
 use crate::auth::{login_href, parse_login, LoginState};
+use crate::catalogue_page::{CataloguePage, GuestHome};
 use crate::demo::SessionRole;
 use crate::routes::{Page, Tab};
 use crate::store::DemoStore;
@@ -71,11 +72,11 @@ fn Shell() -> impl IntoView {
             }}
 
             <Routes fallback=|| view! { <StubPage/> }>
-                <Route path=path!("/") view=StubPage/>
+                <Route path=path!("/") view=RootPage/>
                 <Route path=path!("/login") view=LoginPage/>
                 <Route path=path!("/demo") view=DemoPage/>
                 <Route path=path!("/subscribe") view=SubscribePage/>
-                <Route path=path!("/films") view=StubPage/>
+                <Route path=path!("/films") view=CataloguePage/>
                 <Route path=path!("/films/:id") view=StubPage/>
                 <Route path=path!("/notes") view=StubPage/>
                 <Route path=path!("/notes/new") view=StubPage/>
@@ -470,6 +471,18 @@ fn SubscribePage() -> impl IntoView {
                 <AppLink href="/demo" class="btn btn--primary">"Открыть демо"</AppLink>
             </div>
         </main>
+    }
+}
+
+#[component]
+fn RootPage() -> impl IntoView {
+    let store = expect_context::<DemoStore>();
+    move || {
+        if store.role() == SessionRole::Guest {
+            view! { <GuestHome/> }.into_any()
+        } else {
+            view! { <StubPage/> }.into_any()
+        }
     }
 }
 

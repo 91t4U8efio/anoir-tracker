@@ -426,6 +426,187 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
       timeout: 5000,
     });
   });
+
+  await runBehavior(browser, baseUrl, allViolations, 'картотека: витрины', async (page) => {
+    await page.goto(`${baseUrl}/films`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('.page-head h1').first().textContent())?.trim() === 'Картотека',
+      'на /films нет заголовка «Картотека»',
+    );
+    const sectionTitles = (
+      await page.locator('main .shelf .section-title').allTextContents()
+    ).map((text) => text.trim());
+    check(
+      JSON.stringify(sectionTitles) ===
+        JSON.stringify(['Фильмы', 'Ведущие', 'Клубы', 'Подборки', 'Плейлисты']),
+      `неверный порядок лент: ${JSON.stringify(sectionTitles)}`,
+    );
+    const filmTitles = (
+      await page.locator('.shelf[aria-labelledby="films-title"] .film-list__title').allTextContents()
+    ).map((text) => text.trim());
+    check(
+      JSON.stringify(filmTitles) === JSON.stringify(['После полуночи', 'Семь']),
+      `неверный состав ленты фильмов: ${JSON.stringify(filmTitles)}`,
+    );
+    check((await page.locator('.shelf[aria-labelledby="leaders-title"] .leader-card').count()) === 1, 'в ленте ведущих не 1 карточка');
+    check((await page.locator('.shelf[aria-labelledby="clubs-title"] .club-card').count()) === 1, 'в ленте клубов не 1 карточка');
+    check((await page.locator('.shelf[aria-labelledby="collections-title"] .mini').count()) === 2, 'в ленте подборок не 2 карточки');
+    check((await page.locator('.shelf[aria-labelledby="playlists-title"] .playlist-tile').count()) === 2, 'в ленте плейлистов не 2 карточки');
+    const moreHrefs = await page.locator('main .shelf .link-more').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href')),
+    );
+    check(
+      JSON.stringify(moreHrefs) ===
+        JSON.stringify([
+          '/films?type=films',
+          '/films?type=hosts',
+          '/films?type=clubs',
+          '/films?type=collections',
+          '/films?type=playlists',
+        ]),
+      `неверные ссылки «Все →»: ${JSON.stringify(moreHrefs)}`,
+    );
+    const bodyText = await page.locator('main').textContent();
+    for (const hidden of ['Вечернее кино', 'Поездка за город']) {
+      check(!bodyText.includes(hidden), `приватный плейлист «${hidden}» виден в витринах`);
+    }
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'на /films не активна вкладка «Картотека»');
+    check((await page.locator('.search input[name="q"]').getAttribute('placeholder')) === 'Фильмы, ведущие, плейлисты, подборки, клубы', 'неверный плейсхолдер поиска');
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'картотека: поиск и подсказки', async (page) => {
+    await page.goto(`${baseUrl}/films?q=${encodeURIComponent('Семь')}`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('.search input[name="q"]').inputValue()) === 'Семь',
+      'запрос из адреса не попал в поле поиска',
+    );
+    check((await page.locator('.film-list__item .film-list__title').allTextContents()).some((t) => t.trim() === 'Семь'), '?q=Семь не нашёл фильм «Семь»');
+    const groupTitle = (await page.locator('main .shelf .section-title').first().textContent())?.trim();
+    check(groupTitle === 'Фильмы · 1', `неверный счётчик группы: ${groupTitle}`);
+
+    await page.goto(`${baseUrl}/films?q=${encodeURIComponent('Иван')}`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Ничего не найдено', 'нет сообщения «Ничего не найдено»');
+    const returnLink = page.locator('.empty-state a[href="/films"]');
+    check((await returnLink.count()) === 1, 'нет возврата к витринам /films');
+    await returnLink.click();
+    await page.waitForSelector('.shelf[aria-labelledby="films-title"]', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/films?q=`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    const hintText = await page.locator('.empty-state').textContent();
+    check(
+      hintText.includes('Введите название фильма, ведущего, клуба, подборки или плейлиста'),
+      `нет подсказки пустого запроса: ${hintText}`,
+    );
+    check((await page.locator('.empty-state a[href="/films"]').count()) === 1, 'из подсказки нет возврата к витринам');
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'картотека: полный список и живой ввод', async (page) => {
+    await page.goto(`${baseUrl}/films?type=collections`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Подборки', 'в полном списке подборок неверный заголовок');
+    check((await page.locator('.mini').count()) === 2, 'полный список подборок показывает не все подборки');
+    check((await page.locator('a[href="/films"].link-more').count()) === 1, 'нет ссылки «← Картотека»');
+    await page.locator('.search input[name="q"]').fill('Тихие');
+    await page.waitForFunction(() => document.querySelectorAll('.mini').length === 1, null, { timeout: 5000 });
+    check((await page.locator('.mini__title').textContent()).includes('Тихие финалы'), 'живой ввод в полном списке не фильтрует');
+    await page.locator('.search input[name="q"]').fill('Иван');
+    await page.waitForSelector('.empty-state', { timeout: 5000 });
+    const clearHref = await page.locator('.empty-state a').getAttribute('href');
+    check(clearHref === '/films?type=collections', `очистка полного списка ведёт не туда: ${clearHref}`);
+
+    await page.goto(`${baseUrl}/films?type=playlists`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    const playlistsText = await page.locator('main').textContent();
+    for (const hidden of ['Вечернее кино', 'Поездка за город']) {
+      check(!playlistsText.includes(hidden), `приватный плейлист «${hidden}» виден в полном списке`);
+    }
+    await page.goto(`${baseUrl}/films?q=${encodeURIComponent('Вечернее кино')}`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Ничего не найдено', 'приватный плейлист найден поиском');
+
+    await page.goto(`${baseUrl}/films`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.shelf[aria-labelledby="films-title"]', { timeout: 10000 });
+    const input = page.locator('.search input[name="q"]');
+    await input.fill('Семь');
+    await page.waitForFunction(
+      () => {
+        const shelves = document.querySelectorAll('main .shelf .section-title');
+        return shelves.length === 1 && shelves[0].textContent.trim() === 'Фильмы';
+      },
+      null,
+      { timeout: 5000 },
+    );
+    check((await page.locator('.film-list__item').count()) === 1, 'живой ввод не заменил ленту фильмов результатами');
+    await input.fill('Иван');
+    await page.waitForSelector('.empty-state', { timeout: 5000 });
+    const clearButton = page.locator('.empty-state button', { hasText: 'Очистить' });
+    check((await clearButton.count()) === 1, 'при отсутствии совпадений нет действия «Очистить»');
+    await clearButton.click();
+    await page.waitForSelector('.shelf[aria-labelledby="playlists-title"]', { timeout: 5000 });
+    check((await input.inputValue()) === '', 'очистка не очистила поле');
+    await input.fill('Семь');
+    await page.getByRole('button', { name: 'Найти' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('q') === 'Семь', { timeout: 5000 });
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'картотека: переходы по карточкам', async (page) => {
+    const cases = [
+      ['.film-list__item', 'После полуночи', '/films/after-midnight'],
+      ['.leader-card', 'Ведущий клуба', '/u/anuar'],
+      ['.club-card', 'Клуб Ануара', '/club/anuar'],
+      ['.mini', 'Ночь города', '/p/night-city'],
+      ['.playlist-tile', 'Ночные города', '/p/nochnye-goroda'],
+    ];
+    for (const [selector, text, expected] of cases) {
+      await page.goto(`${baseUrl}/films`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector(selector, { timeout: 10000 });
+      const card = page.locator(selector).filter({ hasText: text }).first();
+      await card.click();
+      await page.waitForURL((url) => url.pathname === expected, { timeout: 5000 });
+      check(new URL(page.url()).pathname === expected, `карточка «${text}» ведёт не на ${expected}`);
+    }
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'гостевая главная S-02', async (page) => {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Моя полка', 'у платного на / не заглушка «Моя полка»');
+    check((await page.locator('.shelf').count()) === 0, 'у платного на / показана гостевая главная');
+
+    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await roleOption(page, 'Гость').click();
+    await page.waitForSelector('.topbar .login', { timeout: 5000 });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.search', { timeout: 10000 });
+    check((await page.locator('.page-head').count()) === 0, 'на S-02 есть крупный заголовок .page-head');
+    check((await page.locator('.topbar .login').count()) === 1, 'на S-02 нет кнопки «Войти»');
+    const titles = (await page.locator('main .shelf .section-title').allTextContents()).map((t) => t.trim());
+    check(titles.includes('Активные клубы'), `на S-02 нет блока «Активные клубы»: ${JSON.stringify(titles)}`);
+    check(titles.includes('Подборки ведущих'), `на S-02 нет блока «Подборки ведущих»: ${JSON.stringify(titles)}`);
+    check((await page.locator('.club-card').count()) === 1, 'на S-02 нет карточки активного клуба');
+    check((await page.locator('.mini').count()) === 2, 'на S-02 нет подборок ведущих');
+    check((await page.locator('a[href="/films?type=collections"]').count()) === 1, 'на S-02 нет ссылки «Все» на подборки');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'на S-02 не активна вкладка «Моя полка»');
+    await page.locator('.search input[name="q"]').fill('Семь');
+    await page.getByRole('button', { name: 'Найти' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('q') === 'Семь', { timeout: 5000 });
+    check((await page.locator('.topbar .login').count()) === 1, 'у гостя на /films нет кнопки «Войти»');
+    check((await page.locator('.film-list__title').allTextContents()).some((t) => t.trim() === 'Семь'), 'поиск с S-02 не нашёл фильм');
+  });
 }
 
 async function main() {

@@ -24,9 +24,12 @@ web-sys = { version = "0.3", features = [
     "Document",
     "DomTokenList",
     "Element",
+    "Event",
     "HtmlElement",
+    "HtmlInputElement",
     "Location",
     "MouseEvent",
     "Storage",
+    "SubmitEvent",
     "Window",
 ] }

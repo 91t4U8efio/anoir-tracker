@@ -37,4 +37,4 @@ jobs:
         run: tools/check.sh
 
       - name: UI checks
-        run: node tools/ui-check.mjs / /login /demo
+        run: node tools/ui-check.mjs / /login /demo /films
