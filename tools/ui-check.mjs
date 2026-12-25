@@ -782,6 +782,276 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await page.locator('.film-hero .poster-fallback').count()) === 1, 'незагрузившийся постер не показал .poster-fallback');
     await resetDemo(page);
   });
+
+  await runBehavior(browser, baseUrl, allViolations, 'заметки: лента, группы дат и подгрузка', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/notes`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-entry', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 0, 'на /notes осталась .topbar');
+    check(
+      (await page.locator('.actionbar__title').textContent()).trim() === 'Заметки',
+      'на /notes нет заголовка «Заметки» в .actionbar__title',
+    );
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка',
+      'на /notes не активна вкладка «Моя полка»',
+    );
+    check(
+      await page.evaluate(() => document.body.classList.contains('notes-page')),
+      'на <body> нет класса notes-page',
+    );
+    check((await page.locator('.note-entry').count()) === 4, 'в ленте заметок не 4 записи');
+    const dayTitles = (await page.locator('.note-day__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(dayTitles) === JSON.stringify(['12 декабря', '8 декабря', '3 декабря', '28 ноября']),
+      `неверные группы дат: ${JSON.stringify(dayTitles)}`,
+    );
+    const entryHrefs = await page.locator('.note-entry').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href')),
+    );
+    check(
+      entryHrefs.every((href) => /^\/notes\/[^/]+\/edit$/.test(href || '')),
+      `ссылки записей ведут не на редактирование: ${JSON.stringify(entryHrefs)}`,
+    );
+    check(entryHrefs[0] === '/notes/note-sunrise/edit', `первая запись ведёт не на note-sunrise: ${entryHrefs[0]}`);
+    const firstEntry = page.locator('.note-entry').first();
+    check((await firstEntry.locator('.note-entry__head h3').textContent()).trim() === 'Перед рассветом', 'первая запись не «Перед рассветом»');
+    check((await firstEntry.locator('.review__score').textContent()).replace(/\s+/g, ' ').trim() === '★ 4,5', 'оценка первой записи не «★ 4,5»');
+    check((await firstEntry.locator('.note-card__status').textContent()).trim() === 'Опубликовано как отзыв', 'у опубликованной заметки нет статуса');
+    check((await page.locator('button, a').filter({ hasText: 'Показать ещё' }).count()) === 0, 'есть кнопка «Показать ещё»');
+    const fab = page.locator('.fab');
+    check((await fab.getAttribute('href')) === '/notes/new', 'FAB ведёт не на /notes/new');
+    check((await fab.getAttribute('aria-label')) === 'Новая заметка', 'у FAB неверный aria-label');
+    await fab.click();
+    await page.waitForURL((url) => url.pathname === '/notes/new', { timeout: 5000 });
+
+    // Пустое состояние.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.film_notes = state.data.film_notes.filter((note) => note.user_id !== 'maria');
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/notes`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока пусто', 'нет заголовка пустой ленты');
+    check(
+      (await page.locator('.empty-state__text').textContent()).includes('Здесь появятся ваши заметки о просмотрах.'),
+      'нет пояснения пустой ленты',
+    );
+    check((await page.locator('.fab').count()) === 1, 'в пустой ленте нет FAB');
+    const emptyAction = page.locator('.empty-state a');
+    check((await emptyAction.getAttribute('href')) === '/notes/new', 'кнопка пустой ленты ведёт не на /notes/new');
+    check((await emptyAction.textContent()).trim() === '＋ Новая заметка', 'неверный текст кнопки пустой ленты');
+
+    // Подгрузка: 10 заметок, сначала 5, после прокрутки все 10.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      const template = state.data.film_notes.find((note) => note.id === 'note-sunrise');
+      for (let i = 1; i <= 6; i += 1) {
+        state.data.film_notes.push({
+          ...template,
+          id: `note-extra-${i}`,
+          film_id: i % 2 === 0 ? 'sunrise' : 'drive',
+          watched_on: '2026-12-25',
+          text: `Дополнительная заметка ${i}`,
+          is_published: false,
+        });
+      }
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/notes`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-entry', { timeout: 10000 });
+    check((await page.locator('.note-entry').count()) === 5, 'начальная порция ленты не 5 записей');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => document.querySelectorAll('.note-entry').length === 10, null, { timeout: 5000 });
+    check((await page.locator('.note-entry').count()) === 10, 'прокрутка не догрузила остальные заметки');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'новая заметка: ошибка, выбор фильма, черновик и сохранение', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/notes/new`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.actionbar__title', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Новая заметка', 'на /notes/new нет заголовка «Новая заметка»');
+    check((await page.locator('.topbar').count()) === 0, 'на /notes/new осталась .topbar');
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка',
+      'на /notes/new не активна вкладка «Моя полка»',
+    );
+    check((await page.locator('a.btn--line.btn--block', { hasText: 'Выбрать фильм' }).count()) === 1, 'нет кнопки «Выбрать фильм»');
+    const textarea = page.locator('.textarea--note');
+    await textarea.fill('Черновик заметки о поездке');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForSelector('.field-error', { timeout: 5000 });
+    check((await page.locator('.field-error').textContent()).trim() === 'Выберите фильм.', 'неверная ошибка без фильма');
+    check((await textarea.inputValue()) === 'Черновик заметки о поездке', 'ошибка без фильма потеряла текст');
+    check((await demoData(page)).film_notes.filter((note) => note.user_id === 'maria').length === 4, 'сохранение без фильма создало заметку');
+
+    await page.locator('a.btn--line.btn--block', { hasText: 'Выбрать фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'note', { timeout: 5000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Выбор фильма', 'на /films?pick=note нет заголовка «Выбор фильма»');
+    check((await page.locator('.film-list__item').count()) === 9, 'в выборе фильма не 9 фильмов');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'в выборе фильма не активна «Картотека»');
+    const pickSearch = page.locator('.search input[name="q"]');
+    await pickSearch.fill('Семь');
+    await page.waitForFunction(() => document.querySelectorAll('.film-list__item').length === 1, null, { timeout: 5000 });
+    await page.locator('.search__clear').click();
+    await page.waitForFunction(() => document.querySelectorAll('.film-list__item').length === 9, null, { timeout: 5000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Зодиак' }).click();
+    await page.waitForURL(
+      (url) => url.pathname === '/notes/new' && url.searchParams.get('film') === 'zodiac',
+      { timeout: 5000 },
+    );
+    await page.waitForSelector('.note-film__card', { timeout: 5000 });
+    check((await page.locator('.textarea--note').inputValue()) === 'Черновик заметки о поездке', 'черновик текста не восстановлен после выбора фильма');
+    check((await page.locator('.note-film__title').textContent()).trim() === 'Зодиак', 'выбран не тот фильм');
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForSelector('.rating__value', { timeout: 5000 });
+    check((await page.locator('.rating__value').textContent()).trim() === '4,0', 'оценка в форме не 4,0');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+    let data = await demoData(page);
+    const created = data.film_notes.find((note) => note.user_id === 'maria' && note.film_id === 'zodiac');
+    check(Boolean(created), 'заметка не создана');
+    check(created.watched_on === '2026-12-25', `дата новой заметки: ${created.watched_on}`);
+    check(created.text === 'Черновик заметки о поездке', `текст заметки: ${created.text}`);
+    check(created.rating === 4 && created.is_published === false, 'оценка или публикация новой заметки неверны');
+    check(!data.watchlist_items.some((item) => item.user_id === 'maria' && item.film_id === 'zodiac'), 'фильм остался в «Хочу посмотреть»');
+    await page.goto(`${baseUrl}/notes`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-entry', { timeout: 10000 });
+    check((await page.locator('.note-entry').first().textContent()).includes('Зодиак'), 'новая заметка не появилась первой в ленте');
+    check((await page.locator('.note-entry').first().textContent()).includes('Черновик заметки о поездке'), 'новая заметка без текста в ленте');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'заметка: правка, публикация и удаление', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/notes/note-sunrise/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-film__card', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Заметка', 'на /notes/<id>/edit нет заголовка «Заметка»');
+    check((await page.locator('.topbar').count()) === 0, 'на /notes/<id>/edit осталась .topbar');
+    check(
+      await page.evaluate(() => document.body.classList.contains('note-edit-page')),
+      'на <body> нет класса note-edit-page',
+    );
+    check((await page.locator('.note-film__change').count()) === 0, 'в редактировании есть кнопка «Изменить»');
+    check((await page.locator('.note-film__title-link').getAttribute('href')) === '/films/sunrise', 'название в карточке ведёт не на /films/sunrise');
+    check((await page.locator('.note-film__poster-link').getAttribute('href')) === '/films/sunrise', 'постер в карточке ведёт не на /films/sunrise');
+    check((await page.locator('.note-delete').count()) === 1, 'нет ссылки удаления заметки');
+    const textarea = page.locator('.textarea--note');
+    await textarea.fill('Новый текст для отзыва');
+    await page.getByRole('button', { name: 'Оценка 4' }).click();
+    await page.waitForFunction(() => document.querySelector('.rating__value')?.textContent.trim() === '4,0', null, { timeout: 5000 });
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForURL((url) => url.pathname === '/notes', { timeout: 5000 });
+    let data = await demoData(page);
+    let note = data.film_notes.find((item) => item.id === 'note-sunrise');
+    check(note.text === 'Новый текст для отзыва' && note.rating === 4, 'правка заметки не сохранилась');
+    check(note.watched_on === '2026-12-12', `дата просмотра изменилась при правке: ${note.watched_on}`);
+
+    await page.goto(`${baseUrl}/notes/note-sunrise/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-publish', { timeout: 10000 });
+    let publish = page.locator('.note-publish');
+    check((await publish.getAttribute('aria-pressed')) === 'true', 'опубликованная заметка без aria-pressed=true');
+    check((await publish.getAttribute('class')).includes('is-on'), 'опубликованная заметка без .is-on');
+    check((await publish.textContent()).trim() === 'Опубликовано', 'текст опубликованной кнопки не «Опубликовано»');
+    await publish.click();
+    await page.waitForFunction(
+      () => document.querySelector('.note-publish')?.getAttribute('aria-pressed') === 'false',
+      null,
+      { timeout: 5000 },
+    );
+    publish = page.locator('.note-publish');
+    check((await publish.textContent()).trim() === 'Опубликовать', 'текст снятой публикации не «Опубликовать»');
+    check(!(await publish.getAttribute('class')).includes('is-on'), 'снятая публикация оставила .is-on');
+    data = await demoData(page);
+    note = data.film_notes.find((item) => item.id === 'note-sunrise');
+    check(note.is_published === false, 'снятие публикации не сохранилось');
+    await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.review', { timeout: 10000 });
+    check((await page.locator('.review').count()) === 1, 'снятая с публикации заметка осталась в отзывах');
+    await page.goto(`${baseUrl}/notes/note-sunrise/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-publish', { timeout: 10000 });
+    await page.locator('.note-publish').click();
+    await page.waitForFunction(
+      () => document.querySelector('.note-publish')?.getAttribute('aria-pressed') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.review', { timeout: 10000 });
+    check((await page.locator('.review').count()) === 2, 'опубликованная заметка не появилась в отзывах');
+    const ownReview = page.locator('.review--own');
+    check((await ownReview.textContent()).includes('Новый текст для отзыва'), 'опубликованный отзыв не обновился');
+    check((await ownReview.textContent()).includes('4,0'), 'оценка отзыва не обновилась');
+
+    await page.goto(`${baseUrl}/notes/note-sunrise/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-delete', { timeout: 10000 });
+    const openDelete = async () => {
+      await page.locator('.note-delete').click();
+      await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    };
+    await openDelete();
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Удалить заметку?', 'неверный заголовок подтверждения удаления');
+    check(
+      (await page.locator('.sheet .page-lead').textContent()).trim() ===
+        'Заметка и отзыв исчезнут из списков, профиля и страницы фильма. Это действие нельзя отменить.',
+      'неверный текст подтверждения удаления',
+    );
+    check((await page.locator('.sheet .btn--secondary').textContent()).trim() === 'Удалить', 'нет кнопки «Удалить»');
+    check((await page.locator('.sheet .btn--line').textContent()).trim() === 'Отмена', 'нет кнопки «Отмена»');
+    await page.locator('.sheet__close').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.locator('.sheet-scrim').click({ position: { x: 10, y: 10 } });
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.locator('.sheet .btn--line').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.locator('.sheet .btn--secondary').click();
+    await page.waitForURL((url) => url.pathname === '/notes', { timeout: 5000 });
+    data = await demoData(page);
+    note = data.film_notes.find((item) => item.id === 'note-sunrise');
+    check(!note || Boolean(note.deleted_at), 'удалённая заметка осталась активной');
+    await page.waitForSelector('.note-entry', { timeout: 5000 });
+    const feedText = await page.locator('main').textContent();
+    check(!feedText.includes('Перед рассветом'), 'удалённая заметка осталась в ленте');
+    await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.review', { timeout: 10000 });
+    check((await page.locator('.review').count()) === 1, 'отзыв удалённой заметки остался на странице фильма');
+    check((await page.locator('.review--own').count()) === 0, 'осталась своя карточка отзыва после удаления');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'заметки: прямой вход, «Назад» и чужая заметка', async (page) => {
+    await page.goto(`${baseUrl}/notes`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-entry', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/notes/new`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.actionbar__title', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/notes/note-sunrise/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-film__card', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/notes', { timeout: 5000 });
+
+    await page.goto(`${baseUrl}/notes/note-seven-anya/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Заметка не найдена', 'чужая заметка не показывает «Заметка не найдена»');
+    check((await page.locator('.empty-state a').getAttribute('href')) === '/notes', 'нет ссылки «К заметкам» на /notes');
+    check((await page.locator('.empty-state a').textContent()).trim() === 'К заметкам', 'неверный текст ссылки «К заметкам»');
+  });
 }
 
 async function main() {

@@ -7,6 +7,8 @@ use leptos_router::path;
 
 use crate::catalogue_page::CataloguePage;
 use crate::film_page::FilmPage;
+use crate::note::NoteDraft;
+use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
 use crate::routes::{Page, Tab};
 use crate::store::DemoStore;
 use crate::theme::{apply_theme, resolve_theme, store_theme, stored_theme, Theme};
@@ -21,6 +23,7 @@ pub fn mount() {
 #[component]
 pub fn App() -> impl IntoView {
     provide_context(DemoStore::new());
+    provide_context(RwSignal::new(None::<NoteDraft>));
     view! {
         <Router>
             <Shell/>
@@ -51,7 +54,27 @@ fn Shell() -> impl IntoView {
     });
 
     let active = move || page.get().tab();
-    let is_film = move || matches!(page.get(), Page::Film(_));
+
+    Effect::new(move |_| {
+        let Some(body) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.body())
+        else {
+            return;
+        };
+        let classes = body.class_list();
+        let _ = classes.remove_1("notes-page");
+        let _ = classes.remove_1("note-edit-page");
+        match page.get() {
+            Page::Notes => {
+                let _ = classes.add_1("notes-page");
+            }
+            Page::NoteEdit(_) => {
+                let _ = classes.add_1("note-edit-page");
+            }
+            _ => {}
+        }
+    });
 
     let history = RwSignal::new(Vec::<String>::new());
     provide_context(history);
@@ -66,12 +89,24 @@ fn Shell() -> impl IntoView {
 
     view! {
         <div class="phone">
-            {move || {
-                if is_film() {
-                    view! { <FilmActionbar/> }.into_any()
-                } else {
-                    view! { <Topbar/> }.into_any()
+            {move || match page.get() {
+                Page::Film(_) => view! {
+                    <Actionbar title="Фильм" fallback="/films"/>
                 }
+                .into_any(),
+                Page::Notes => view! {
+                    <Actionbar title="Заметки" fallback="/"/>
+                }
+                .into_any(),
+                Page::NoteNew => view! {
+                    <Actionbar title="Новая заметка" fallback="/"/>
+                }
+                .into_any(),
+                Page::NoteEdit(_) => view! {
+                    <Actionbar title="Заметка" fallback="/notes"/>
+                }
+                .into_any(),
+                _ => view! { <Topbar/> }.into_any(),
             }}
 
             <Routes fallback=|| view! { <StubPage/> }>
@@ -79,9 +114,9 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/demo") view=DemoPage/>
                 <Route path=path!("/films") view=CataloguePage/>
                 <Route path=path!("/films/:id") view=FilmPage/>
-                <Route path=path!("/notes") view=StubPage/>
-                <Route path=path!("/notes/new") view=StubPage/>
-                <Route path=path!("/notes/:id/edit") view=StubPage/>
+                <Route path=path!("/notes") view=NotesPage/>
+                <Route path=path!("/notes/new") view=NoteNewPage/>
+                <Route path=path!("/notes/:id/edit") view=NoteEditPage/>
                 <Route path=path!("/watched") view=StubPage/>
                 <Route path=path!("/watchlist") view=StubPage/>
                 <Route path=path!("/playlists") view=StubPage/>
@@ -105,23 +140,30 @@ fn Shell() -> impl IntoView {
     }
 }
 
+/// Снимает текущий и предыдущий шаг истории приложения и возвращает адрес возврата.
+pub(crate) fn take_back_target(
+    history: RwSignal<Vec<String>>,
+    current: &str,
+    fallback: &str,
+) -> String {
+    let mut stack = history.get_untracked();
+    if stack.last().map(String::as_str) == Some(current) {
+        stack.pop();
+    }
+    let previous = stack.pop();
+    history.set(stack);
+    previous.unwrap_or_else(|| fallback.to_string())
+}
+
 #[component]
-fn FilmActionbar() -> impl IntoView {
+fn Actionbar(title: &'static str, fallback: &'static str) -> impl IntoView {
     let navigate = use_navigate();
     let location = use_location();
     let pathname = location.pathname;
     let history = expect_context::<RwSignal<Vec<String>>>();
     let onclick = move |_| {
         let current = pathname.get_untracked();
-        let target = {
-            let mut stack = history.get_untracked();
-            if stack.last().map(String::as_str) == Some(current.as_str()) {
-                stack.pop();
-            }
-            let previous = stack.pop();
-            history.set(stack);
-            previous.unwrap_or_else(|| "/films".to_string())
-        };
+        let target = take_back_target(history, &current, fallback);
         navigate(&target, Default::default());
     };
     view! {
@@ -136,7 +178,7 @@ fn FilmActionbar() -> impl IntoView {
                     </svg>
                     "Назад"
                 </button>
-                <h1 class="actionbar__title">"Фильм"</h1>
+                <h1 class="actionbar__title">{title}</h1>
             </div>
         </header>
     }

@@ -458,6 +458,49 @@ impl DemoStore {
         crate::film::find_note(&state.data, CURRENT_USER_ID, film_id).cloned()
     }
 
+    /// Своя заметка по идентификатору (чужие и удалённые не находятся).
+    pub fn own_note(&self, note_id: &str) -> Option<FilmNote> {
+        self.state.get().data.film_notes.into_iter().find(|note| {
+            note.id == note_id && note.user_id == CURRENT_USER_ID && note.deleted_at.is_none()
+        })
+    }
+
+    /// Создаёт или обновляет заметку текущего пользователя к фильму.
+    pub fn save_note(&self, film_id: &str, rating: Option<f32>, text: &str) -> String {
+        let mut id = String::new();
+        self.update_data(|data| {
+            id = crate::note::save_note(data, CURRENT_USER_ID, film_id, rating, text);
+        });
+        id
+    }
+
+    /// Обновляет оценку и текст своей заметки.
+    pub fn update_note(&self, note_id: &str, rating: Option<f32>, text: &str) -> bool {
+        let mut updated = false;
+        self.update_data(|data| {
+            updated = crate::note::update_note(data, CURRENT_USER_ID, note_id, rating, text);
+        });
+        updated
+    }
+
+    /// Меняет публикацию своей заметки.
+    pub fn set_note_published(&self, note_id: &str, is_published: bool) -> bool {
+        let mut updated = false;
+        self.update_data(|data| {
+            updated = crate::note::set_note_published(data, CURRENT_USER_ID, note_id, is_published);
+        });
+        updated
+    }
+
+    /// Мягко удаляет свою заметку.
+    pub fn delete_note(&self, note_id: &str) -> bool {
+        let mut deleted = false;
+        self.update_data(|data| {
+            deleted = crate::note::delete_note(data, CURRENT_USER_ID, note_id);
+        });
+        deleted
+    }
+
     /// Опубликованные отзывы фильма любых авторов в порядке данных.
     pub fn film_reviews(&self, film_id: &str) -> Vec<FilmNote> {
         crate::film::published_reviews(&self.state.get().data, film_id)
