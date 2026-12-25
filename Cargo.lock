@@ -18,6 +18,8 @@ dependencies = [
  "console_error_panic_hook",
  "leptos",
  "leptos_router",
+ "serde",
+ "serde_json",
  "wasm-bindgen",
  "web-sys",
 ]

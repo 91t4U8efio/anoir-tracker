@@ -6,6 +6,7 @@ use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::path;
 
 use crate::routes::{Page, Tab};
+use crate::store::DemoStore;
 use crate::theme::{apply_theme, resolve_theme, stored_theme, Theme};
 
 /// Монтирует приложение в `<body>`.
@@ -17,6 +18,7 @@ pub fn mount() {
 /// Корневой компонент.
 #[component]
 pub fn App() -> impl IntoView {
+    provide_context(DemoStore::new());
     view! {
         <Router>
             <Shell/>
