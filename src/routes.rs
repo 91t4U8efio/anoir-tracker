@@ -31,6 +31,7 @@ pub enum Page {
     Screening { slug: String, id: String },
     Profile,
     Settings,
+    Subscribe,
     NotFound,
 }
 
@@ -75,6 +76,7 @@ impl Page {
             },
             ["profile"] => Page::Profile,
             ["settings"] => Page::Settings,
+            ["subscribe"] => Page::Subscribe,
             _ => Page::NotFound,
         }
     }
@@ -102,6 +104,7 @@ impl Page {
             Page::Screening { .. } => "Показ",
             Page::Profile => "Профиль",
             Page::Settings => "Настройки",
+            Page::Subscribe => "Подписка на клуб",
             Page::NotFound => "Страница не найдена",
         }
     }
@@ -127,7 +130,7 @@ impl Page {
             | Page::PlaylistEdit(_)
             | Page::Profile
             | Page::Settings => Some(Tab::Shelf),
-            Page::Login | Page::Demo | Page::NotFound => None,
+            Page::Login | Page::Demo | Page::Subscribe | Page::NotFound => None,
         }
     }
 }
@@ -169,6 +172,7 @@ mod tests {
             ("/club/anuar/screenings/s-1", "Показ"),
             ("/profile", "Профиль"),
             ("/settings", "Настройки"),
+            ("/subscribe", "Подписка на клуб"),
         ];
         for (path, title) in cases {
             assert_eq!(title_for_path(path), title, "path {path}");
@@ -222,7 +226,7 @@ mod tests {
         ] {
             assert_eq!(tab_for_path(path), Some(Tab::Shelf), "path {path}");
         }
-        for path in ["/login", "/demo", "/unknown"] {
+        for path in ["/login", "/demo", "/subscribe", "/unknown"] {
             assert_eq!(tab_for_path(path), None, "path {path}");
         }
     }
