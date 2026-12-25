@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лента · Афиша · телефон</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-light feed-page">
+<div class="phone">
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="shelf.html"><i></i>Киноклуб</a>
+      <a class="iconbtn" href="profile.html" aria-label="Профиль" title="Профиль">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="6.7" r="3.2" fill="currentColor"/>
+          <path d="M3.8 18c0-3.7 2.6-5.9 6.2-5.9s6.2 2.2 6.2 5.9H3.8Z" fill="currentColor"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <div class="page-head">
+      <h1>Лента</h1>
+    </div>
+
+    <div class="feed-tools">
+      <div class="seg" role="tablist" aria-label="Режим ленты">
+        <button class="seg__btn is-active" type="button" role="tab" aria-selected="true">Моё</button>
+        <button class="seg__btn" type="button" role="tab" aria-selected="false">Платформа</button>
+      </div>
+      <div class="filters" role="group" aria-label="Фильтры ленты">
+        <button class="chip is-active" type="button" aria-pressed="true">Всё</button>
+        <button class="chip" type="button" aria-pressed="false">Клубы</button>
+        <button class="chip" type="button" aria-pressed="false">Подборки</button>
+        <button class="chip" type="button" aria-pressed="false">Отзывы</button>
+      </div>
+    </div>
+
+    <article class="feed-card club-feed">
+      <div class="feed-card__head">
+        <div class="club-head">
+          <span class="club-avatar" aria-hidden="true"><span class="club-avatar__mark">А</span></span>
+          <div>
+            <span class="feed-card__eyebrow">Клуб Ануара</span>
+            <span class="feed-card__title">После полуночи</span>
+          </div>
+        </div>
+        <a class="feed-card__more" href="screening.html">Открыть →</a>
+      </div>
+      <div class="club-events">
+        <a class="club-event club-event--host" href="screening-host.html">
+          <span class="club-event__body">
+            <span class="club-event__meta">Ануар Тлегенов · ведущий</span>
+            <span class="club-event__text">«С чего начать: три подсказки перед просмотром»</span>
+          </span>
+        </a>
+        <a class="club-event" href="screening.html">
+          <span class="club-event__body">
+            <span class="club-event__meta">Мария К. · 12 мин</span>
+            <span class="club-event__text">«Финал сработал только на втором просмотре»</span>
+          </span>
+        </a>
+        <a class="club-event" href="screening.html">
+          <span class="club-event__body">
+            <span class="club-event__meta">Павел · 28 мин</span>
+            <span class="club-event__text">«Согласен: паузы здесь важнее действия»</span>
+          </span>
+        </a>
+        <a class="club-event club-event--question" href="screening-questions.html">
+          <span class="club-event__body">
+            <span class="club-event__meta club-event__meta--question">Вопрос</span>
+            <span class="club-event__text">«Почему в финале герой возвращается именно на мост?»</span>
+          </span>
+        </a>
+      </div>
+    </article>
+
+    <article class="feed-card">
+      <div class="feed-card__head">
+        <div class="club-head">
+          <img class="host-avatar" src="../demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+          <div>
+            <span class="feed-card__eyebrow">Ведущий</span>
+            <span class="feed-card__title">Ануар Тлегенов</span>
+          </div>
+        </div>
+        <a class="feed-card__more" href="influencer.html">Открыть →</a>
+      </div>
+      <div class="club-events">
+        <a class="club-event" href="collection-quiet.html">
+          <span class="club-event__body">
+            <span class="club-event__text">Сделал подборку «Тихие финалы»</span>
+          </span>
+        </a>
+        <a class="club-event" href="screening.html">
+          <span class="club-event__body">
+            <span class="club-event__text">Стартовал показ «После полуночи»</span>
+          </span>
+        </a>
+        <a class="club-event" href="screening-host.html">
+          <span class="club-event__body">
+            <span class="club-event__text">Анонсировал стрим «Финальное обсуждение на Twitch»</span>
+          </span>
+        </a>
+      </div>
+    </article>
+
+    <article class="feed-card">
+      <div class="feed-card__head">
+        <div>
+          <span class="feed-card__eyebrow">Подборка · 2 новых фильма</span>
+          <span class="feed-card__title">Ночь города</span>
+        </div>
+        <a class="feed-card__more" href="collection.html">Открыть →</a>
+      </div>
+      <a class="film-line" href="film-collateral.html">
+        <img class="film-line__poster" src="../demo-posters/collateral.jpg" alt="">
+        <span class="film-line__body">
+          <span class="film-line__title">Соучастник</span>
+          <span class="film-line__meta">2004 · триллер</span>
+        </span>
+      </a>
+      <a class="film-line" href="film-zodiac.html">
+        <img class="film-line__poster" src="../demo-posters/zodiac.jpg" alt="">
+        <span class="film-line__body">
+          <span class="film-line__title">Зодиак</span>
+          <span class="film-line__meta">2007 · детектив</span>
+        </span>
+      </a>
+    </article>
+
+    <article class="feed-card">
+      <div class="feed-card__head">
+        <div>
+          <span class="feed-card__eyebrow">Плейлист · новый фильм</span>
+          <span class="feed-card__title">Дорога домой</span>
+        </div>
+        <a class="feed-card__more" href="playlist.html">Открыть →</a>
+      </div>
+      <a class="film-line" href="film-drive.html">
+        <img class="film-line__poster" src="../demo-posters/drive.jpg" alt="">
+        <span class="film-line__body">
+          <span class="film-line__title">Драйв</span>
+          <span class="film-line__meta">2011 · криминал</span>
+        </span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab is-active" href="feed.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab" href="catalogue.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab" href="shelf.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

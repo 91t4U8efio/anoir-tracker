@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заметки · Афиша · телефон · тёмная тема</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-dark notes-page">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="shelf-dark.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Заметки</h1>
+    </div>
+  </header>
+
+  <main class="wrap main">
+
+    <div class="note-feed">
+      <section class="note-day" aria-labelledby="day-dec12">
+        <h2 class="note-day__title" id="day-dec12">12 декабря</h2>
+        <a class="note-entry" href="note-edit-sunrise-dark.html">
+          <img src="../demo-posters/before-sunrise.jpg" alt="Постер фильма «Перед рассветом»">
+          <span class="note-entry__body">
+            <span class="note-entry__head">
+              <h3>Перед рассветом</h3>
+              <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+            </span>
+            <span class="note-entry__text">Тихий разговор о том, что не сказано вслух.</span><span class="note-card__status">Опубликовано как отзыв</span>
+          </span>
+        </a>
+      </section>
+      <section class="note-day" aria-labelledby="day-dec8">
+        <h2 class="note-day__title" id="day-dec8">8 декабря</h2>
+        <a class="note-entry" href="note-edit-after-midnight-dark.html">
+          <img src="../demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»">
+          <span class="note-entry__body">
+            <span class="note-entry__head">
+              <h3>После полуночи</h3>
+              <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,0</b></span>
+            </span>
+            <span class="note-entry__text">Атмосфера держит, но финал хочется обсудить.</span>
+          </span>
+        </a>
+      </section>
+      <section class="note-day" aria-labelledby="day-dec3">
+        <h2 class="note-day__title" id="day-dec3">3 декабря</h2>
+        <a class="note-entry" href="note-edit-drive-dark.html">
+          <img src="../demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+          <span class="note-entry__body">
+            <span class="note-entry__head">
+              <h3>Драйв</h3>
+              <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>5,0</b></span>
+            </span>
+            <span class="note-entry__text">Музыка и молчание героя работают сильнее слов.</span>
+          </span>
+        </a>
+      </section>
+      <section class="note-day" aria-labelledby="day-nov28">
+        <h2 class="note-day__title" id="day-nov28">28 ноября</h2>
+        <a class="note-entry" href="note-edit-dark.html">
+          <img src="../demo-posters/se7en.jpg" alt="Постер фильма «Семь»">
+          <span class="note-entry__body">
+            <span class="note-entry__head">
+              <h3>Семь</h3>
+              <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,0</b></span>
+            </span>
+            <span class="note-entry__text">Жёсткий триллер, который держит до последней сцены.</span>
+          </span>
+        </a>
+      </section>
+    </div>
+  </main>
+</div>
+
+
+<a class="fab" href="note-new-dark.html" aria-label="Новая заметка" title="Новая заметка">+</a>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab" href="catalogue-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab is-active" href="shelf-dark.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

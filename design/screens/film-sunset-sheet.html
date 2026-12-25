@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карточка фильма «Перед закатом» · Лист выбора плейлиста · Афиша · телефон</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-light">
+<div class="phone phone--plain">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="catalogue.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Фильм</h1>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <section class="film-hero" aria-labelledby="film-title">
+      <div class="film-hero__layout">
+        <div class="film-hero__body">
+          <h2 class="film-hero__title" id="film-title">Перед закатом</h2>
+          <span class="film-hero__orig">Before Sunset</span>
+          <div class="film-hero__rating" aria-label="Общая оценка фильма">
+            <span class="film-hero__score">★ 4,4</span>
+            <span class="film-hero__dot" aria-hidden="true">·</span>
+            <span class="film-hero__votes">12 оценок</span>
+          </div>
+        </div>
+        <img class="film-hero__poster" src="../demo-posters/before-sunset.jpg" alt="Постер фильма «Перед закатом»">
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 class="section-title" id="about-title">О фильме</h2>
+      </div>
+      <p class="film-desc">Спустя девять лет герои снова встречаются в Париже и проводят несколько часов в разговоре, который не успели закончить.</p>
+      <dl class="film-credits">
+        <div><dt>Год</dt><dd>2004</dd></div>
+        <div><dt>Жанр</dt><dd>Драма</dd></div>
+        <div><dt>Режиссёр</dt><dd>Ричард Линклейтер</dd></div>
+        <div><dt>Сценаристы</dt><dd>Ричард Линклейтер, Жюли Дельпи, Итан Хоук</dd></div>
+        <div><dt>В ролях</dt><dd>Итан Хоук, Жюли Дельпи</dd></div>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<div class="sheet-scrim">
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="sheet-title">Добавить в плейлист</h2>
+      <a class="sheet__close" href="film-sunset.html" aria-label="Закрыть">×</a>
+    </div>
+    <div class="sheet__list">
+      <a class="sheet-item" href="film-sunset.html">
+        <img class="film-list__poster" src="../demo-posters/before-sunrise.jpg" alt="Обложка плейлиста «Вечернее кино»">
+        <span class="sheet-item__body">
+          <span class="sheet-item__title">Вечернее кино</span>
+          <span class="sheet-item__meta">3 фильма · приватный</span>
+        </span>
+        <span class="sheet-item__go" aria-hidden="true">＋</span>
+      </a>
+      <a class="sheet-item" href="film-sunset.html">
+        <img class="film-list__poster" src="../demo-posters/drive.jpg" alt="Обложка плейлиста «Поездка за город»">
+        <span class="sheet-item__body">
+          <span class="sheet-item__title">Поездка за город</span>
+          <span class="sheet-item__meta">4 фильма · приватный</span>
+        </span>
+        <span class="sheet-item__go" aria-hidden="true">＋</span>
+      </a>
+    </div>
+    <div class="sheet__actions">
+      <a class="btn btn--line btn--block" href="playlist-new.html">＋ Создать новый плейлист</a>
+    </div>
+  </section>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab is-active" href="catalogue.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab" href="shelf.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

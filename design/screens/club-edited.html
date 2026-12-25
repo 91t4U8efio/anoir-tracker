@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Клуб Ануара · Афиша · телефон</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+<style>
+    #afisha-editor{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:320px;padding:5px;border-radius:8px;background:#1C2A39;color:#FBF1DD;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1;box-shadow:3px 3px 0 #C4614B}
+    body.kit-page #afisha-editor{bottom:12px}
+    #afisha-editor button, #afisha-editor a{display:inline-flex;align-items:center;min-height:32px;padding:0 8px;border:1px solid rgba(251,241,221,.28);border-radius:4px;background:transparent;color:inherit;font:inherit;letter-spacing:.04em;text-decoration:none;text-transform:uppercase;cursor:pointer}
+    #afisha-editor button:hover, #afisha-editor a:hover{background:rgba(251,241,221,.12)}
+    #afisha-editor button.is-on{background:#EBB75D;color:#1C2A39;border-color:#EBB75D}
+    #afisha-editor .editor-state{display:inline-flex;align-items:center;justify-content:center;width:16px;color:#A79C88;font-size:13px;cursor:default}
+    #afisha-editor .editor-state.is-on{color:#EBB75D}
+    body.is-editing [contenteditable="true"]{outline:1.5px dashed #EBB75D;outline-offset:2px;min-width:1ch;cursor:text}
+    body.is-editing img{cursor:pointer;outline:2px dashed #EBB75D;outline-offset:2px}
+    body.is-editing [contenteditable="true"]:focus{outline-style:solid}
+    body.is-deleting .phone *, body.is-deleting .kit *, body.is-deleting .kit-header *{cursor:crosshair}
+    body.is-deleting .phone *:hover, body.is-deleting .kit *:hover, body.is-deleting .kit-header *:hover{outline:1.5px dashed #CF3F2C;outline-offset:2px}
+    #afisha-editor button[data-act="delete"].is-on{background:#CF3F2C;color:#FBF1DD;border-color:#CF3F2C}
+  </style></head>
+<body class="club-page theme-light">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="catalogue.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"></path></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Клуб Ануара</h1>
+    </div>
+  </header>
+  <main class="wrap main">
+    <a class="leader-card club-host" href="influencer.html">
+      <img class="leader-card__photo" src="../demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+      <span class="leader-card__body">
+        <span class="leader-card__role">Ведущий клуба</span>
+        <span class="leader-card__name">Ануар Тлегенов</span>
+      </span>
+      <span class="leader-card__go" aria-hidden="true">→</span>
+    </a>
+    <div class="block">    <section class="hero-card" aria-labelledby="screening-title">
+      <span class="hero-card__band" aria-hidden="true"></span>
+      <div class="hero-card__top">
+        <span class="hero-card__eyebrow">Сейчас в клубе</span>
+        <span class="deadline">Осталось 14 дней</span>
+      </div>
+      <div class="hero-card__layout">
+        <div>
+          <h2 class="hero-card__title" id="screening-title">После полуночи</h2>
+          <p class="hero-card__lead">Медленное кино о ночном городе и разговор о финале.</p>
+        </div>
+        <figure class="hero-card__poster"><img class="" src="../demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»"></figure>
+      </div>
+      <div class="hero-card__foot">
+        <span class="hero-card__count" aria-label="Добавили: 128">128</span>
+        <a class="btn btn--primary btn--sm" href="screening.html">Открыть показ →</a>
+      </div>
+    </section></div>
+    <div class="block">    <button class="btn btn--line btn--block is-on" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z" fill="currentColor"></path></svg> Добавлено</button></div>
+    <section class="block" aria-labelledby="archive-title">
+      <div class="section-head">
+        <h2 class="section-title" id="archive-title">Архив показов</h2>
+        <span class="meta" style="margin:0">3 показа</span>
+      </div>
+      <div class="film-list">
+        <a class="film-list__item" href="screening-archive.html">
+          <img class="film-list__poster" src="../demo-posters/se7en.jpg" alt="Постер фильма «Семь»">
+          <span class="film-list__body">
+            <span class="film-list__title">Семь</span>
+            <span class="film-list__meta">1995 · 10 ноя — 23 ноя</span>
+          </span>
+          <span class="status-chip">Архив</span>
+        </a>
+        <a class="film-list__item" href="screening-archive.html">
+          <img class="film-list__poster" src="../demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+          <span class="film-list__body">
+            <span class="film-list__title">Драйв</span>
+            <span class="film-list__meta">2011 · 27 окт — 9 ноя</span>
+          </span>
+          <span class="status-chip">Архив</span>
+        </a>
+        <a class="film-list__item" href="screening-archive.html">
+          <img class="film-list__poster" src="../demo-posters/zodiac.jpg" alt="Постер фильма «Зодиак»">
+          <span class="film-list__body">
+            <span class="film-list__title">Зодиак</span>
+            <span class="film-list__meta">2007 · 13 окт — 26 окт</span>
+          </span>
+          <span class="status-chip">Архив</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"></rect>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"></rect>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"></rect>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"></rect>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"></rect>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"></rect>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"></rect>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"></rect>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"></rect>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"></rect>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"></rect>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"></rect>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab is-active" href="catalogue.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"></rect>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"></rect>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"></rect>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"></rect>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"></rect>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab" href="shelf.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"></rect>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"></rect>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"></rect>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"></rect>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"></circle>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"></rect>
+        <rect x="3.6" y="6.2" width="1" height="3"></rect>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+
+
+
+</body></html>

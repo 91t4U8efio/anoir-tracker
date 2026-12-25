@@ -1,0 +1,2032 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Афиша · дизайн-кит</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="screens/afisha-screens.css">
+  <link rel="stylesheet" href="design-kit.css">
+</head>
+<body class="kit-page">
+<header class="kit-header kit-wrap">
+  <div>
+    <p class="kit-kicker">Афиша · дизайн-кит</p>
+    <h1>Дизайн-кит «Афиша»</h1>
+    <p class="kit-lead">Токены, типографика, компоненты и состояния для телефона 390×844. Две темы с одной геометрией. Основа: печатная кинографика, плоские поля, жёсткие тени-сдвиги.</p>
+  </div>
+  <nav class="kit-links" aria-label="Экраны">
+    <a href="screens/feed.html">Лента</a>
+    <a href="screens/catalogue.html">Картотека</a>
+    <a href="screens/shelf.html">Моя полка</a>
+    <a href="screens/login.html">Вход</a>
+    <a href="screens/film-seven.html">Карточка фильма</a>
+    <a href="screens/notes.html">Заметки</a>
+    <a href="screens/note-new.html">Новая заметка</a>
+    <a href="screens/note-edit.html">Заметка</a>
+    <a href="screens/watched.html">Просмотренные</a>
+    <a href="screens/watchlist.html">Хочу посмотреть</a>
+    <a href="screens/influencer.html">Ведущий</a>
+    <a href="screens/profile.html">Профиль</a>
+    <a href="screens/settings.html">Настройки</a>
+    <a href="screens/club.html">Клуб</a>
+    <a href="screens/screening.html">Показ</a>
+    <a href="screens/playlist.html">Плейлист</a>
+    <a href="screens/collection.html">Подборка</a>
+    <a href="screens/playlists.html">Мои плейлисты</a>
+    <a href="screens/playlist-edit.html">Редактор плейлиста</a>
+  </nav>
+</header>
+
+<main class="kit kit-wrap">
+
+  <section class="kit-section" id="tokens">
+    <div class="kit-section__head">
+      <span class="kit-num">01</span>
+      <h2>Токены и темы</h2>
+      <p class="kit-desc">Цвета меняются только токенами. Светлая и тёмная темы используют одни размеры, отступы, радиусы и тени.</p>
+    </div>
+    <div class="token-grid">
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#F4E8D1"></i><i style="background:#0C121B"></i></div><div class="token-card__body"><span class="token-card__name">--bg</span><span class="token-card__values"><span>#F4E8D1</span><span>#0C121B</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#FBF2E2"></i><i style="background:#121B28"></i></div><div class="token-card__body"><span class="token-card__name">--surface</span><span class="token-card__values"><span>#FBF2E2</span><span>#121B28</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#1C2A39"></i><i style="background:#F4E8CF"></i></div><div class="token-card__body"><span class="token-card__name">--ink</span><span class="token-card__values"><span>#1C2A39</span><span>#F4E8CF</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#4E4A42"></i><i style="background:#C9BCA4"></i></div><div class="token-card__body"><span class="token-card__name">--ink-2</span><span class="token-card__values"><span>#4E4A42</span><span>#C9BCA4</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#72695B"></i><i style="background:#A79C88"></i></div><div class="token-card__body"><span class="token-card__name">--muted</span><span class="token-card__values"><span>#72695B</span><span>#A79C88</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#E0D2B8"></i><i style="background:#3A4050"></i></div><div class="token-card__body"><span class="token-card__name">--line</span><span class="token-card__values"><span>#E0D2B8</span><span>rgba .16</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#CDBB9D"></i><i style="background:#6A6E78"></i></div><div class="token-card__body"><span class="token-card__name">--line-strong</span><span class="token-card__values"><span>#CDBB9D</span><span>rgba .34</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#2A4860"></i><i style="background:#16283C"></i></div><div class="token-card__body"><span class="token-card__name">--navy</span><span class="token-card__values"><span>#2A4860</span><span>#16283C</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#345873"></i><i style="background:#1D3752"></i></div><div class="token-card__body"><span class="token-card__name">--navy-2</span><span class="token-card__values"><span>#345873</span><span>#1D3752</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#C4614B"></i><i style="background:#CF3F2C"></i></div><div class="token-card__body"><span class="token-card__name">--red</span><span class="token-card__values"><span>#C4614B</span><span>#CF3F2C</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#A34A37"></i><i style="background:#A82D22"></i></div><div class="token-card__body"><span class="token-card__name">--red-deep</span><span class="token-card__values"><span>#A34A37</span><span>#A82D22</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#EBB75D"></i><i style="background:#EFB23E"></i></div><div class="token-card__body"><span class="token-card__name">--sun</span><span class="token-card__values"><span>#EBB75D</span><span>#EFB23E</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#FBF1DD"></i><i style="background:#F4E8CF"></i></div><div class="token-card__body"><span class="token-card__name">--cream</span><span class="token-card__values"><span>#FBF1DD</span><span>#F4E8CF</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#A34A37"></i><i style="background:#EFB23E"></i></div><div class="token-card__body"><span class="token-card__name">--accent</span><span class="token-card__values"><span>#A34A37</span><span>#EFB23E</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#1C2A39"></i><i style="background:#14110D"></i></div><div class="token-card__body"><span class="token-card__name">--cta-ink</span><span class="token-card__values"><span>#1C2A39</span><span>#14110D</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#E3A93B"></i><i style="background:#EFB23E"></i></div><div class="token-card__body"><span class="token-card__name">--tab-underline</span><span class="token-card__values"><span>#E3A93B</span><span>#EFB23E</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#6F6658"></i><i style="background:#A79C88"></i></div><div class="token-card__body"><span class="token-card__name">--tab-idle</span><span class="token-card__values"><span>#6F6658</span><span>#A79C88</span></span></div></div>
+      <div class="token-card"><div class="token-card__swatches"><i style="background:#0B1018"></i><i style="background:#070B12"></i></div><div class="token-card__body"><span class="token-card__name">--collage-bg</span><span class="token-card__values"><span>#0B1018</span><span>#070B12</span></span></div></div>
+    </div>
+    <div class="spec-strip">
+      <div class="spec-card">
+        <b>Радиусы</b>
+        <span>10 — карточка показа</span>
+        <span>8 — поля и карточки</span>
+        <span>6 — постер</span>
+        <span>5 — кнопки</span>
+        <span>3 — чип и бейдж</span>
+        <span>16 — нижняя панель</span>
+      </div>
+      <div class="spec-card">
+        <b>Тени-сдвиги</b>
+        <div class="shadow-demo" style="box-shadow:4px 4px 0 #C4614B;background:#EBB75D">4 / 4</div>
+        <div class="shadow-demo" style="box-shadow:3px 3px 0 #EBB75D;background:#A34A37;color:#FBF1DD">3 / 3</div>
+        <span>Главная кнопка: жёлтая с красной тенью. Вторая: красная с жёлтой.</span>
+      </div>
+      <div class="spec-card">
+        <b>Сетка</b>
+        <span>База: 390×844</span>
+        <span>Колонка: 360–430 px</span>
+        <span>Боковые поля: 16 px</span>
+        <span>Шапка: 54 px</span>
+        <span>Компактный режим: высота до 760 px</span>
+        <span>Узкий высокий: ширина до 370 px</span>
+      </div>
+      <div class="spec-card">
+        <b>Доступность</b>
+        <span>Контраст текста: не ниже 4,5:1</span>
+        <span>Знаки: не ниже 3:1</span>
+        <span>Служебные подписи: от 10 px</span>
+        <span>Зоны нажатия: от 44 px</span>
+        <span>Фокус: 2 px, отступ 3 px</span>
+        <span>Основной текст: 15–16 px</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="type">
+    <div class="kit-section__head">
+      <span class="kit-num">02</span>
+      <h2>Типографика</h2>
+      <p class="kit-desc">Oswald для плакатных строк, Golos Text для текста, JetBrains Mono для служебных меток. Шрифты лежат локально в <code>design/fonts/</code>.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="type-list">
+          <div class="type-row"><span class="type-role">Бренд · Oswald 700 · 23 / 1</span><span class="brand"><i></i>Киноклуб</span></div>
+          <div class="type-row"><span class="type-role">Заголовок экрана · Oswald 700 · 34 / 0.95</span><span class="type-screen-title">Лента</span></div>
+          <div class="type-row"><span class="type-role">Имя ведущего · Oswald 700 · 28 / 1</span><span class="type-name">Ануар Тлегенов</span></div>
+          <div class="type-row"><span class="type-role">Заголовок показа · Oswald 700 · 44 / 0.86</span><span class="type-dark-bg"><span class="type-title">После полуночи</span></span></div>
+          <div class="type-row"><span class="type-role">Заголовок раздела · Oswald 600 · 15</span><span class="type-section">Подборки ведущего</span></div>
+          <div class="type-row"><span class="type-role">Название подборки · Oswald 700 · 21</span><span class="type-dark-bg"><span class="type-collection"><b>01</b> Ночь города</span></span></div>
+          <div class="type-row"><span class="type-role">Кнопка · Oswald 600 · 11.5</span><span class="type-btn">Открыть показ →</span></div>
+          <div class="type-row"><span class="type-role">Лид · Golos 400 · 13 / 1.4</span><span class="type-lead">Коротко: о чём подборка и почему эти фильмы.</span></div>
+          <div class="type-row"><span class="type-role">Пояснение экрана · Golos 400 · 13 / 1.4</span><span class="page-lead" style="margin:0">Активные клубы, подборки ведущих и поиск по картотеке.</span></div>
+          <div class="type-row"><span class="type-role">Основной текст · Golos 400 · 15</span><span class="type-body">Текст будущих экранов и форм. Длинные строки читаются спокойно.</span></div>
+          <div class="type-row"><span class="type-role">Вкладки · Golos 600 · 10</span><span class="type-tabs">Лента · Картотека · Моя полка</span></div>
+          <div class="type-row"><span class="type-role">Служебная метка · Mono 600 · 10</span><span class="type-mono">Осталось 14 дней</span></div>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="type-list">
+          <div class="type-row"><span class="type-role">Бренд · Oswald 700 · 23 / 1</span><span class="brand"><i></i>Киноклуб</span></div>
+          <div class="type-row"><span class="type-role">Заголовок экрана · Oswald 700 · 34 / 0.95</span><span class="type-screen-title">Лента</span></div>
+          <div class="type-row"><span class="type-role">Имя ведущего · Oswald 700 · 28 / 1</span><span class="type-name">Ануар Тлегенов</span></div>
+          <div class="type-row"><span class="type-role">Заголовок показа · Oswald 700 · 44 / 0.86</span><span class="type-dark-bg"><span class="type-title">После полуночи</span></span></div>
+          <div class="type-row"><span class="type-role">Заголовок раздела · Oswald 600 · 15</span><span class="type-section">Подборки ведущего</span></div>
+          <div class="type-row"><span class="type-role">Название подборки · Oswald 700 · 21</span><span class="type-dark-bg"><span class="type-collection"><b>01</b> Ночь города</span></span></div>
+          <div class="type-row"><span class="type-role">Кнопка · Oswald 600 · 11.5</span><span class="type-btn">Открыть показ →</span></div>
+          <div class="type-row"><span class="type-role">Лид · Golos 400 · 13 / 1.4</span><span class="type-lead">Коротко: о чём подборка и почему эти фильмы.</span></div>
+          <div class="type-row"><span class="type-role">Пояснение экрана · Golos 400 · 13 / 1.4</span><span class="page-lead" style="margin:0">Активные клубы, подборки ведущих и поиск по картотеке.</span></div>
+          <div class="type-row"><span class="type-role">Основной текст · Golos 400 · 15</span><span class="type-body">Текст будущих экранов и форм. Длинные строки читаются спокойно.</span></div>
+          <div class="type-row"><span class="type-role">Вкладки · Golos 600 · 10</span><span class="type-tabs">Лента · Картотека · Моя полка</span></div>
+          <div class="type-row"><span class="type-role">Служебная метка · Mono 600 · 10</span><span class="type-mono">Осталось 14 дней</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="buttons">
+    <div class="kit-section__head">
+      <span class="kit-num">03</span>
+      <h2>Кнопки и ссылки</h2>
+      <p class="kit-desc">Один акцент действия на экран. Главная кнопка жёлтая с красной тенью. Высота зоны нажатия не меньше 44 px.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="demo-stack">
+          <div class="demo-row">
+            <span class="btn btn--primary">Открыть показ →</span>
+            <span class="btn btn--secondary">Войти</span>
+            <span class="btn btn--line">＋ Новая заметка</span>
+          </div>
+          <div class="demo-row">
+            <span class="btn btn--primary is-pressed">Открыть показ →</span>
+            <span class="btn btn--secondary is-pressed">Войти</span>
+            <span class="text-link">Все →</span>
+          </div>
+          <div class="demo-row">
+            <span class="locked">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg>
+              Опубликовать отзыв
+            </span>
+            <span class="demo-caption">Замок платного действия</span>
+          </div>
+          <div class="demo-row">
+            <span class="btn btn--line">Хочу посмотреть</span>
+            <span class="btn btn--secondary">Хочу посмотреть</span>
+            <span class="btn btn--line">Посмотрел</span>
+            <span class="btn btn--secondary">Посмотрел</span>
+          </div>
+          <p class="demo-caption">Кнопки «Хочу посмотреть» и «Посмотрел»: до нажатия пустые, после нажатия красные. Верхние ряды: обычное состояние, нажатие и текстовая ссылка.</p>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="demo-stack">
+          <div class="demo-row">
+            <span class="btn btn--primary">Открыть показ →</span>
+            <span class="btn btn--secondary">Войти</span>
+            <span class="btn btn--line">＋ Новая заметка</span>
+          </div>
+          <div class="demo-row">
+            <span class="btn btn--primary is-pressed">Открыть показ →</span>
+            <span class="btn btn--secondary is-pressed">Войти</span>
+            <span class="text-link">Все →</span>
+          </div>
+          <div class="demo-row">
+            <span class="locked">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg>
+              Опубликовать отзыв
+            </span>
+            <span class="demo-caption">Замок платного действия</span>
+          </div>
+          <div class="demo-row">
+            <span class="btn btn--line">Хочу посмотреть</span>
+            <span class="btn btn--secondary">Хочу посмотреть</span>
+            <span class="btn btn--line">Посмотрел</span>
+            <span class="btn btn--secondary">Посмотрел</span>
+          </div>
+          <p class="demo-caption">Кнопки «Хочу посмотреть» и «Посмотрел»: до нажатия пустые, после нажатия красные. Верхние ряды: обычное состояние, нажатие и текстовая ссылка.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="forms">
+    <div class="kit-section__head">
+      <span class="kit-num">04</span>
+      <h2>Поля и формы</h2>
+      <p class="kit-desc">Поля высотой от 44 px, фон <code>--surface</code>, рамка 1,5 px. Фокус — рамка <code>--accent</code> и внешняя рамка 2 px. Ошибка показывается рядом с полем.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="kit-form">
+          <div>
+            <label class="field-label">Название плейлиста</label>
+            <input class="input" type="text" value="Вечернее кино">
+          </div>
+          <div>
+            <label class="field-label">Email · фокус</label>
+            <input class="input is-focus" type="email" value="name@example.com">
+          </div>
+          <div>
+            <label class="field-label">Промокод</label>
+            <input class="input is-error" type="text" value="NIGHT20" aria-invalid="true">
+            <p class="field-error">Промокод не найден. Введённый код сохранён.</p>
+          </div>
+          <div>
+            <label class="field-label">Текст заметки</label>
+            <textarea class="input textarea textarea--note" placeholder="Напишите, что запомнилось: мысли, детали, вопросы"></textarea>
+          </div>
+          <div>
+            <label class="field-label">Поиск по картотеке</label>
+            <div class="search-line">
+              <input class="input" type="search" placeholder="Фильмы, ведущие, подборки">
+              <span class="btn btn--primary btn--sm">Найти</span>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">Оценка</span>
+            <div class="rate-row" role="group" aria-label="Оценка">
+              <div class="rating__stars">
+                <span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-half">★</span>
+              </div>
+              <span class="rating__value">4,5</span>
+            </div>
+          </div>
+          <div class="switch-pair">
+            <div class="switch-row"><span class="switch-row__label">Пересмотр</span><span class="switch is-on" aria-hidden="true"></span></div>
+            <div class="switch-row"><span class="switch-row__label">Лайк</span><span class="switch" aria-hidden="true"></span></div>
+          </div>
+          <div class="switch-row">
+            <span class="switch-row__body">
+              <span class="switch-row__label">Опубликовать как отзыв</span>
+              <span class="switch-row__hint">Отзыв появится в карточке фильма, в профиле и в ленте «Платформа».</span>
+            </span>
+            <span class="switch is-on" aria-hidden="true"></span>
+          </div>
+          <div class="check-line"><i class="is-checked" aria-hidden="true"></i><span>Согласен с офертой и политикой</span></div>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="kit-form">
+          <div>
+            <label class="field-label">Название плейлиста</label>
+            <input class="input" type="text" value="Вечернее кино">
+          </div>
+          <div>
+            <label class="field-label">Email · фокус</label>
+            <input class="input is-focus" type="email" value="name@example.com">
+          </div>
+          <div>
+            <label class="field-label">Промокод</label>
+            <input class="input is-error" type="text" value="NIGHT20" aria-invalid="true">
+            <p class="field-error">Промокод не найден. Введённый код сохранён.</p>
+          </div>
+          <div>
+            <label class="field-label">Текст заметки</label>
+            <textarea class="input textarea textarea--note" placeholder="Напишите, что запомнилось: мысли, детали, вопросы"></textarea>
+          </div>
+          <div>
+            <label class="field-label">Поиск по картотеке</label>
+            <div class="search-line">
+              <input class="input" type="search" placeholder="Фильмы, ведущие, подборки">
+              <span class="btn btn--primary btn--sm">Найти</span>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">Оценка</span>
+            <div class="rate-row" role="group" aria-label="Оценка">
+              <div class="rating__stars">
+                <span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-half">★</span>
+              </div>
+              <span class="rating__value">4,5</span>
+            </div>
+          </div>
+          <div class="switch-pair">
+            <div class="switch-row"><span class="switch-row__label">Пересмотр</span><span class="switch is-on" aria-hidden="true"></span></div>
+            <div class="switch-row"><span class="switch-row__label">Лайк</span><span class="switch" aria-hidden="true"></span></div>
+          </div>
+          <div class="switch-row">
+            <span class="switch-row__body">
+              <span class="switch-row__label">Опубликовать как отзыв</span>
+              <span class="switch-row__hint">Отзыв появится в карточке фильма, в профиле и в ленте «Платформа».</span>
+            </span>
+            <span class="switch is-on" aria-hidden="true"></span>
+          </div>
+          <div class="check-line"><i class="is-checked" aria-hidden="true"></i><span>Согласен с офертой и политикой</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="navigation">
+    <div class="kit-section__head">
+      <span class="kit-num">05</span>
+      <h2>Навигация</h2>
+      <p class="kit-desc">Верхняя панель 54 px: бренд 23 px без тени, кнопка «Войти» у гостя или иконка профиля 38×38 у пользователя. Нижняя панель плавающая, без тени: «Лента · Картотека · Моя полка». Фильтры: «Всё · Клубы · Подборки · Отзывы», кнопки 36 px, шрифт 10,5 px, зона нажатия 44 px.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="kit-topbar">
+          <div class="topbar__inner">
+            <a class="brand" href="#"><i></i>Киноклуб</a>
+            <a class="iconbtn" href="#" aria-label="Профиль">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.7" r="3.2" fill="currentColor"/><path d="M3.8 18c0-3.7 2.6-5.9 6.2-5.9s6.2 2.2 6.2 5.9H3.8Z" fill="currentColor"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="demo-row" style="margin-bottom:12px">
+          <span class="login">Войти</span>
+          <span class="demo-caption">Гость: кнопка входа</span>
+        </div>
+        <div class="kit-seg seg" role="tablist" aria-label="Режим ленты">
+          <button class="seg__btn is-active" type="button">Моё</button>
+          <button class="seg__btn" type="button">Платформа</button>
+        </div>
+        <div class="filters" style="margin-bottom:4px">
+          <button class="chip is-active" type="button">Всё</button>
+          <button class="chip" type="button">Клубы</button>
+          <button class="chip" type="button">Подборки</button>
+          <button class="chip" type="button">Отзывы</button>
+        </div>
+        <nav class="tabbar" aria-label="Нижняя панель">
+          <a class="tab is-active" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/><g class="cut"><rect x="7.4" y="4.1" width="5.2" height="3.1"/><rect x="7.4" y="8.45" width="5.2" height="3.1"/><rect x="7.4" y="12.8" width="5.2" height="3.1"/><rect x="5.7" y="3.1" width="1.2" height="1.3"/><rect x="13.1" y="3.1" width="1.2" height="1.3"/><rect x="5.7" y="7.6" width="1.2" height="1.3"/><rect x="13.1" y="7.6" width="1.2" height="1.3"/><rect x="5.7" y="12.1" width="1.2" height="1.3"/><rect x="13.1" y="12.1" width="1.2" height="1.3"/><rect x="5.7" y="15.9" width="1.2" height="1.3"/><rect x="13.1" y="15.9" width="1.2" height="1.3"/></g></svg>
+            <span>Лента</span>
+          </a>
+          <a class="tab" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/><rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/><rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/><rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/><rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/></svg>
+            <span>Картотека</span>
+          </a>
+          <a class="tab" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/><rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/><rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/><rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/><g class="cut"><circle cx="13.5" cy="8.8" r="2.3"/><rect x="11.4" y="12.6" width="4.2" height="0.9"/><rect x="3.6" y="6.2" width="1" height="3"/></g></svg>
+            <span>Моя полка</span>
+          </a>
+        </nav>
+        <p class="demo-caption">Активна вкладка «Лента». Активная вкладка подчёркнута жёлтой линией, пиктограмма красная.</p>
+        <div class="kit-topbar" style="margin-top:12px">
+          <div class="actionbar__inner" style="min-height:50px;padding:0 12px">
+            <span class="back">← Назад</span>
+            <span class="actionbar__title">Новая заметка</span>
+          </div>
+        </div>
+        <div class="dock">
+          <span class="btn btn--primary btn--block">Сохранить заметку</span>
+        </div>
+        <p class="demo-caption">Экран действия: компактная шапка с «Назад» и заголовком, внизу закреплённая панель с главной кнопкой.</p>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="kit-topbar">
+          <div class="topbar__inner">
+            <a class="brand" href="#"><i></i>Киноклуб</a>
+            <a class="iconbtn" href="#" aria-label="Профиль">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.7" r="3.2" fill="currentColor"/><path d="M3.8 18c0-3.7 2.6-5.9 6.2-5.9s6.2 2.2 6.2 5.9H3.8Z" fill="currentColor"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="demo-row" style="margin-bottom:12px">
+          <span class="login">Войти</span>
+          <span class="demo-caption">Гость: кнопка входа</span>
+        </div>
+        <div class="kit-seg seg" role="tablist" aria-label="Режим ленты">
+          <button class="seg__btn is-active" type="button">Моё</button>
+          <button class="seg__btn" type="button">Платформа</button>
+        </div>
+        <div class="filters" style="margin-bottom:4px">
+          <button class="chip is-active" type="button">Всё</button>
+          <button class="chip" type="button">Клубы</button>
+          <button class="chip" type="button">Подборки</button>
+          <button class="chip" type="button">Отзывы</button>
+        </div>
+        <nav class="tabbar" aria-label="Нижняя панель">
+          <a class="tab" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/><g class="cut"><rect x="7.4" y="4.1" width="5.2" height="3.1"/><rect x="7.4" y="8.45" width="5.2" height="3.1"/><rect x="7.4" y="12.8" width="5.2" height="3.1"/><rect x="5.7" y="3.1" width="1.2" height="1.3"/><rect x="13.1" y="3.1" width="1.2" height="1.3"/><rect x="5.7" y="7.6" width="1.2" height="1.3"/><rect x="13.1" y="7.6" width="1.2" height="1.3"/><rect x="5.7" y="12.1" width="1.2" height="1.3"/><rect x="13.1" y="12.1" width="1.2" height="1.3"/><rect x="5.7" y="15.9" width="1.2" height="1.3"/><rect x="13.1" y="15.9" width="1.2" height="1.3"/></g></svg>
+            <span>Лента</span>
+          </a>
+          <a class="tab is-active" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/><rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/><rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/><rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/><rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/></svg>
+            <span>Картотека</span>
+          </a>
+          <a class="tab" href="#">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/><rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/><rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/><rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/><g class="cut"><circle cx="13.5" cy="8.8" r="2.3"/><rect x="11.4" y="12.6" width="4.2" height="0.9"/><rect x="3.6" y="6.2" width="1" height="3"/></g></svg>
+            <span>Моя полка</span>
+          </a>
+        </nav>
+        <p class="demo-caption">Активна вкладка «Картотека». Вырезанные детали пиктограмм совпадают с фоном панели.</p>
+        <div class="kit-topbar" style="margin-top:12px">
+          <div class="actionbar__inner" style="min-height:50px;padding:0 12px">
+            <span class="back">← Назад</span>
+            <span class="actionbar__title">Новая заметка</span>
+          </div>
+        </div>
+        <div class="dock">
+          <span class="btn btn--primary btn--block">Сохранить заметку</span>
+        </div>
+        <p class="demo-caption">Экран действия: компактная шапка с «Назад» и заголовком, внизу закреплённая панель с главной кнопкой.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="cards">
+    <div class="kit-section__head">
+      <span class="kit-num">06</span>
+      <h2>Карточки, списки и метки</h2>
+      <p class="kit-desc">Главный объект экрана — синяя карточка показа. В ленте нет главной плашки: там равнозначные компактные карточки с тенью 2 px. Блок клуба содержит аватар из подложки, до трёх записей показа (посты ведущего и сообщения) и новый вопрос. Блок ведущего показывает общие обновления: подборку, старт показа, финальный материал или анонс стрима.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="kit-cards">
+          <a class="hero-card" href="#">
+            <span class="hero-card__band" aria-hidden="true"></span>
+            <div class="hero-card__top">
+              <span class="hero-card__eyebrow">Сейчас в клубе</span>
+              <span class="deadline">Осталось 14 дней</span>
+            </div>
+            <div class="hero-card__layout">
+              <div>
+                <h3 class="hero-card__title">После полуночи</h3>
+                <p class="hero-card__lead">Пояснение ведущего: что смотреть и о чём говорить потом.</p>
+              </div>
+              <figure class="hero-card__poster"><img src="demo-posters/cycle-past-midnight.jpg" alt=""></figure>
+            </div>
+            <div class="hero-card__foot">
+              <span class="hero-card__count" aria-label="Добавили: 128">128</span>
+              <span class="btn btn--primary btn--sm">Открыть показ →</span>
+            </div>
+          </a>
+
+          <article class="feed-card club-feed" style="margin-bottom:0">
+            <div class="feed-card__head">
+              <div class="club-head">
+                <span class="club-avatar" aria-hidden="true"><span class="club-avatar__mark">А</span></span>
+                <div>
+                  <span class="feed-card__eyebrow">Клуб Ануара</span>
+                  <span class="feed-card__title">После полуночи</span>
+                </div>
+              </div>
+              <a class="feed-card__more" href="#">Открыть →</a>
+            </div>
+            <div class="club-events">
+              <a class="club-event club-event--host" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Ануар Тлегенов · ведущий</span>
+                  <span class="club-event__text">«С чего начать: три подсказки перед просмотром»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Мария К. · 12 мин</span>
+                  <span class="club-event__text">«Финал сработал только на втором просмотре»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Павел · 28 мин</span>
+                  <span class="club-event__text">«Согласен: паузы здесь важнее действия»</span>
+                </span>
+              </a>
+              <a class="club-event club-event--question" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta club-event__meta--question">Вопрос</span>
+                  <span class="club-event__text">«Почему в финале герой возвращается именно на мост?»</span>
+                </span>
+              </a>
+            </div>
+          </article>
+
+          <article class="feed-card">
+            <div class="feed-card__head">
+              <div class="club-head">
+                <img class="host-avatar" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+                <div>
+                  <span class="feed-card__eyebrow">Ведущий</span>
+                  <span class="feed-card__title">Ануар Тлегенов</span>
+                </div>
+              </div>
+              <a class="feed-card__more" href="#">Открыть →</a>
+            </div>
+            <div class="club-events">
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Сделал подборку «Тихие финалы»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Стартовал показ «После полуночи»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Анонсировал стрим «Финальное обсуждение на Twitch»</span>
+                </span>
+              </a>
+            </div>
+          </article>
+
+          <div class="kit-mini-grid">
+            <a class="mini" href="#">
+              <span class="mini__card">
+                <span class="mini__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+                <span class="mini__veil" aria-hidden="true"></span>
+                <span class="mini__count">4 фильма</span>
+                <span class="mini__title"><b>01</b>Ночь города</span>
+                <span class="mini__meta">Ведущий · Ануар</span>
+              </span>
+            </a>
+            <div class="demo-stack">
+              <article class="feed-card" style="margin-bottom:0">
+                <div class="feed-card__head">
+                  <div>
+                    <span class="feed-card__eyebrow">Подборка · новый фильм</span>
+                    <span class="feed-card__title">Ночь города</span>
+                  </div>
+                  <a class="feed-card__more" href="#">Открыть →</a>
+                </div>
+                <a class="film-line" href="#">
+                  <img class="film-line__poster" src="demo-posters/collateral.jpg" alt="">
+                  <span class="film-line__body">
+                    <span class="film-line__title">Соучастник</span>
+                    <span class="film-line__meta">2004 · триллер</span>
+                  </span>
+                </a>
+              </article>
+              <a class="note-card note-card--link" href="#" style="margin-bottom:0">
+                <img src="demo-posters/before-sunrise.jpg" alt="">
+                <div class="note-card__body">
+                  <h3>Перед рассветом</h3>
+                  <p class="meta">12 дек · ★ 4,5 · пересмотр</p>
+                  <p class="note-card__text">Тихий разговор о том, что не сказано вслух.</p>
+                  <span class="note-card__status">Опубликовано как отзыв</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <a class="club-card" href="#">
+            <span class="club-card__head">
+              <span class="club-card__eyebrow">Клуб</span>
+              <span class="deadline">Осталось 14 дней</span>
+            </span>
+            <h3 class="club-card__title">Клуб Ануара</h3>
+            <p class="club-card__meta">Ведущий: Ануар Тлегенов · фильм «После полуночи»</p>
+            <span class="club-card__foot">
+              <span class="club-card__marked" aria-label="Добавили: 128"><b>128</b></span>
+              <span class="club-card__go">Открыть клуб →</span>
+            </span>
+          </a>
+
+          <div class="leader-card">
+            <img class="leader-card__photo" src="demo-photos/curator.jpg" alt="">
+            <span class="leader-card__body">
+              <span class="leader-card__role">Ведущий клуба</span>
+              <span class="leader-card__name">Ануар Тлегенов</span>
+            </span>
+            <span class="leader-card__go" aria-hidden="true">→</span>
+          </div>
+
+          <div class="kit-list">
+            <a class="list-row" href="#">
+              <span class="list-row__body">
+                <span class="list-row__title">Моя подписка</span>
+                <span class="list-row__meta">Активна до 14 января</span>
+              </span>
+              <span class="list-row__go" aria-hidden="true">→</span>
+            </a>
+            <a class="list-row" href="#">
+              <span class="list-row__body">
+                <span class="list-row__title">Настройки</span>
+                <span class="list-row__meta">Профиль, уведомления, поддержка</span>
+              </span>
+              <span class="list-row__go" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="badge-row">
+            <span class="deadline" style="color:var(--ink);border-color:var(--line-strong)">Осталось 14 дней</span>
+            <span class="badge-host">Ведущий</span>
+            <span class="badge-status">Активен</span>
+            <span class="badge-status">Закрыт</span>
+            <span class="badge-status">Архив</span>
+            <span class="limit" style="min-height:24px">2 из 3</span>
+            <span class="event-badge">Клуб</span>
+            <span class="new-mark">2 новых фильма</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="kit-cards">
+          <a class="hero-card" href="#">
+            <span class="hero-card__band" aria-hidden="true"></span>
+            <div class="hero-card__top">
+              <span class="hero-card__eyebrow">Сейчас в клубе</span>
+              <span class="deadline">Осталось 14 дней</span>
+            </div>
+            <div class="hero-card__layout">
+              <div>
+                <h3 class="hero-card__title">После полуночи</h3>
+                <p class="hero-card__lead">Пояснение ведущего: что смотреть и о чём говорить потом.</p>
+              </div>
+              <figure class="hero-card__poster"><img src="demo-posters/cycle-past-midnight.jpg" alt=""></figure>
+            </div>
+            <div class="hero-card__foot">
+              <span class="hero-card__count" aria-label="Добавили: 128">128</span>
+              <span class="btn btn--primary btn--sm">Открыть показ →</span>
+            </div>
+          </a>
+
+          <article class="feed-card club-feed" style="margin-bottom:0">
+            <div class="feed-card__head">
+              <div class="club-head">
+                <span class="club-avatar" aria-hidden="true"><span class="club-avatar__mark">А</span></span>
+                <div>
+                  <span class="feed-card__eyebrow">Клуб Ануара</span>
+                  <span class="feed-card__title">После полуночи</span>
+                </div>
+              </div>
+              <a class="feed-card__more" href="#">Открыть →</a>
+            </div>
+            <div class="club-events">
+              <a class="club-event club-event--host" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Ануар Тлегенов · ведущий</span>
+                  <span class="club-event__text">«С чего начать: три подсказки перед просмотром»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Мария К. · 12 мин</span>
+                  <span class="club-event__text">«Финал сработал только на втором просмотре»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta">Павел · 28 мин</span>
+                  <span class="club-event__text">«Согласен: паузы здесь важнее действия»</span>
+                </span>
+              </a>
+              <a class="club-event club-event--question" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__meta club-event__meta--question">Вопрос</span>
+                  <span class="club-event__text">«Почему в финале герой возвращается именно на мост?»</span>
+                </span>
+              </a>
+            </div>
+          </article>
+
+          <article class="feed-card">
+            <div class="feed-card__head">
+              <div class="club-head">
+                <img class="host-avatar" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+                <div>
+                  <span class="feed-card__eyebrow">Ведущий</span>
+                  <span class="feed-card__title">Ануар Тлегенов</span>
+                </div>
+              </div>
+              <a class="feed-card__more" href="#">Открыть →</a>
+            </div>
+            <div class="club-events">
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Сделал подборку «Тихие финалы»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Стартовал показ «После полуночи»</span>
+                </span>
+              </a>
+              <a class="club-event" href="#">
+                <span class="club-event__body">
+                  <span class="club-event__text">Анонсировал стрим «Финальное обсуждение на Twitch»</span>
+                </span>
+              </a>
+            </div>
+          </article>
+
+          <div class="kit-mini-grid">
+            <a class="mini" href="#">
+              <span class="mini__card">
+                <span class="mini__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+                <span class="mini__veil" aria-hidden="true"></span>
+                <span class="mini__count">4 фильма</span>
+                <span class="mini__title"><b>01</b>Ночь города</span>
+                <span class="mini__meta">Ведущий · Ануар</span>
+              </span>
+            </a>
+            <div class="demo-stack">
+              <article class="feed-card" style="margin-bottom:0">
+                <div class="feed-card__head">
+                  <div>
+                    <span class="feed-card__eyebrow">Подборка · новый фильм</span>
+                    <span class="feed-card__title">Ночь города</span>
+                  </div>
+                  <a class="feed-card__more" href="#">Открыть →</a>
+                </div>
+                <a class="film-line" href="#">
+                  <img class="film-line__poster" src="demo-posters/collateral.jpg" alt="">
+                  <span class="film-line__body">
+                    <span class="film-line__title">Соучастник</span>
+                    <span class="film-line__meta">2004 · триллер</span>
+                  </span>
+                </a>
+              </article>
+              <a class="note-card note-card--link" href="#" style="margin-bottom:0">
+                <img src="demo-posters/before-sunrise.jpg" alt="">
+                <div class="note-card__body">
+                  <h3>Перед рассветом</h3>
+                  <p class="meta">12 дек · ★ 4,5 · пересмотр</p>
+                  <p class="note-card__text">Тихий разговор о том, что не сказано вслух.</p>
+                  <span class="note-card__status">Опубликовано как отзыв</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <a class="club-card" href="#">
+            <span class="club-card__head">
+              <span class="club-card__eyebrow">Клуб</span>
+              <span class="deadline">Осталось 14 дней</span>
+            </span>
+            <h3 class="club-card__title">Клуб Ануара</h3>
+            <p class="club-card__meta">Ведущий: Ануар Тлегенов · фильм «После полуночи»</p>
+            <span class="club-card__foot">
+              <span class="club-card__marked" aria-label="Добавили: 128"><b>128</b></span>
+              <span class="club-card__go">Открыть клуб →</span>
+            </span>
+          </a>
+
+          <div class="leader-card">
+            <img class="leader-card__photo" src="demo-photos/curator.jpg" alt="">
+            <span class="leader-card__body">
+              <span class="leader-card__role">Ведущий клуба</span>
+              <span class="leader-card__name">Ануар Тлегенов</span>
+            </span>
+            <span class="leader-card__go" aria-hidden="true">→</span>
+          </div>
+
+          <div class="kit-list">
+            <a class="list-row" href="#">
+              <span class="list-row__body">
+                <span class="list-row__title">Моя подписка</span>
+                <span class="list-row__meta">Активна до 14 января</span>
+              </span>
+              <span class="list-row__go" aria-hidden="true">→</span>
+            </a>
+            <a class="list-row" href="#">
+              <span class="list-row__body">
+                <span class="list-row__title">Настройки</span>
+                <span class="list-row__meta">Профиль, уведомления, поддержка</span>
+              </span>
+              <span class="list-row__go" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="badge-row">
+            <span class="deadline" style="color:var(--ink);border-color:var(--line-strong)">Осталось 14 дней</span>
+            <span class="badge-host">Ведущий</span>
+            <span class="badge-status">Активен</span>
+            <span class="badge-status">Закрыт</span>
+            <span class="badge-status">Архив</span>
+            <span class="limit" style="min-height:24px">2 из 3</span>
+            <span class="event-badge">Клуб</span>
+            <span class="new-mark">2 новых фильма</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="states">
+    <div class="kit-section__head">
+      <span class="kit-num">07</span>
+      <h2>Состояния</h2>
+      <p class="kit-desc">У каждого списка есть пустое состояние с одним действием. Загрузка — короткий текст или серый блок. Ошибка объясняет следующее действие. Удалённый контент остаётся заглушкой.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="state-grid">
+          <div class="state-box state-box--empty">
+            <p class="state-box__title">Пока пусто</p>
+            <p class="state-box__text">Здесь появятся ваши заметки.</p>
+            <span class="btn btn--line btn--sm">＋ Новая заметка</span>
+          </div>
+          <div class="empty-state">
+            <p class="empty-state__title">Пока пусто</p>
+            <p class="empty-state__text">Здесь появятся ваши заметки о просмотрах.</p>
+            <span class="btn btn--primary btn--sm">＋ Новая заметка</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Загрузка</p>
+            <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Загружаем ленту…</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Не удалось загрузить</p>
+            <p class="state-box__text">Проверьте соединение и попробуйте снова.</p>
+            <span class="btn btn--line btn--sm">Повторить</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нужна подписка</p>
+            <p class="state-box__text">Публикация отзывов доступна по подписке на клуб.</p>
+            <div class="switch-row switch-row--locked">
+              <span class="switch-row__body">
+                <span class="switch-row__label">Опубликовать как отзыв</span>
+              </span>
+              <span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg></span>
+            </div>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Удалено</p>
+            <div class="removed-stub">Удалено</div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Ответы ниже сохраняются.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Лимит бесплатного</p>
+            <p class="state-box__text">Достигнут лимит 3 плейлиста. Новый плейлист доступен по подписке на клуб.</p>
+            <span class="limit">2 из 3</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нет постера</p>
+            <div class="poster-fallback" role="img" aria-label="Постер отсутствует"></div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Жёлтый круг и красная лента на синем фоне.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нужен вход</p>
+            <p class="state-box__text">Действия «Записать», «Хочу посмотреть» и «Добавить в плейлист» ведут на вход.</p>
+            <span class="btn btn--secondary btn--sm">Войти</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нет активных показов</p>
+            <p class="state-box__text">Блок клубов скрыт. Подборки ведущих остаются.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Отзывов пока нет</p>
+            <p class="state-box__text">Опубликуйте заметку как отзыв, и он появится здесь.</p>
+            <span class="btn btn--line btn--sm">Записать</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Фильм не выбран</p>
+            <p class="state-box__text">Для заметки нужен фильм.</p>
+            <span class="btn btn--line btn--sm">Выбрать фильм</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Ошибка формы</p>
+            <p class="state-box__text">Фильм и дата обязательны. Введённый текст сохраняется.</p>
+            <span class="field-error">Выберите фильм</span>
+          </div>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="state-grid">
+          <div class="state-box state-box--empty">
+            <p class="state-box__title">Пока пусто</p>
+            <p class="state-box__text">Здесь появятся ваши заметки.</p>
+            <span class="btn btn--line btn--sm">＋ Новая заметка</span>
+          </div>
+          <div class="empty-state">
+            <p class="empty-state__title">Пока пусто</p>
+            <p class="empty-state__text">Здесь появятся ваши заметки о просмотрах.</p>
+            <span class="btn btn--primary btn--sm">＋ Новая заметка</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Загрузка</p>
+            <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Загружаем ленту…</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Не удалось загрузить</p>
+            <p class="state-box__text">Проверьте соединение и попробуйте снова.</p>
+            <span class="btn btn--line btn--sm">Повторить</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нужна подписка</p>
+            <p class="state-box__text">Публикация отзывов доступна по подписке на клуб.</p>
+            <div class="switch-row switch-row--locked">
+              <span class="switch-row__body">
+                <span class="switch-row__label">Опубликовать как отзыв</span>
+              </span>
+              <span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg></span>
+            </div>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Удалено</p>
+            <div class="removed-stub">Удалено</div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Ответы ниже сохраняются.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Лимит бесплатного</p>
+            <p class="state-box__text">Достигнут лимит 3 плейлиста. Новый плейлист доступен по подписке на клуб.</p>
+            <span class="limit">2 из 3</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нет постера</p>
+            <div class="poster-fallback" role="img" aria-label="Постер отсутствует"></div>
+            <p class="state-box__text" style="margin-top:8px;margin-bottom:0">Жёлтый круг и красная лента на синем фоне.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нужен вход</p>
+            <p class="state-box__text">Действия «Записать», «Хочу посмотреть» и «Добавить в плейлист» ведут на вход.</p>
+            <span class="btn btn--secondary btn--sm">Войти</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Нет активных показов</p>
+            <p class="state-box__text">Блок клубов скрыт. Подборки ведущих остаются.</p>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Отзывов пока нет</p>
+            <p class="state-box__text">Опубликуйте заметку как отзыв, и он появится здесь.</p>
+            <span class="btn btn--line btn--sm">Записать</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Фильм не выбран</p>
+            <p class="state-box__text">Для заметки нужен фильм.</p>
+            <span class="btn btn--line btn--sm">Выбрать фильм</span>
+          </div>
+          <div class="state-box">
+            <p class="state-box__title">Ошибка формы</p>
+            <p class="state-box__text">Фильм и дата обязательны. Введённый текст сохраняется.</p>
+            <span class="field-error">Выберите фильм</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="presets">
+    <div class="kit-section__head">
+      <span class="kit-num">08</span>
+      <h2>Подложки клубов</h2>
+      <p class="kit-desc">Четыре стартовых пресета. Подложка строится процедурно из пресета и seed клуба. Детали остаются в фоновом слое и не перекрывают текст и постер.</p>
+    </div>
+    <div class="preset-grid">
+      <div class="preset" style="--p-bg:#1A2A4A;--p-accent:#D65A45;--p-ink:#F5E7CC">
+        <span class="preset__dots" aria-hidden="true"></span>
+        <span class="preset__band" aria-hidden="true"></span>
+        <span class="preset__circle" aria-hidden="true"></span>
+        <span class="preset__name">Ночной сеанс</span>
+        <span class="preset__meta">Тёмно-синий · красный · янтарный</span>
+      </div>
+      <div class="preset" style="--p-bg:#3B2340;--p-accent:#2FA39A;--p-ink:#FFE0C2">
+        <span class="preset__dots" aria-hidden="true"></span>
+        <span class="preset__band" aria-hidden="true"></span>
+        <span class="preset__stripes" aria-hidden="true"></span>
+        <span class="preset__name">Слива</span>
+        <span class="preset__meta">Сливовый · бирюзовый · персиковый</span>
+      </div>
+      <div class="preset" style="--p-bg:#14342B;--p-accent:#D4A72C;--p-ink:#F4E8CF">
+        <span class="preset__band" aria-hidden="true"></span>
+        <span class="preset__circle" aria-hidden="true"></span>
+        <span class="preset__stripes" aria-hidden="true"></span>
+        <span class="preset__name">Хвоя</span>
+        <span class="preset__meta">Тёмно-зелёный · горчичный · кирпичный</span>
+      </div>
+      <div class="preset" style="--p-bg:#3C3631;--p-accent:#B87333;--p-ink:#F4E8D1">
+        <span class="preset__dots" aria-hidden="true"></span>
+        <span class="preset__band" aria-hidden="true"></span>
+        <span class="preset__stripes" aria-hidden="true"></span>
+        <span class="preset__name">Пепел</span>
+        <span class="preset__meta">Серо-коричневый · медный · кремовый</span>
+      </div>
+    </div>
+  </section>
+  <section class="kit-section" id="actions">
+    <div class="kit-section__head">
+      <span class="kit-num">09</span>
+      <h2>Экран действия, лист и отзывы</h2>
+      <p class="kit-desc">Компактная шапка действия с кнопкой «Назад», главный объект на синем поле, форма и лист действия. Поля, переключатели и оценка используют одни токены в обеих темах.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+          <div class="demo-stack">
+            <div class="kit-auth-preview">
+              <section class="auth-card">
+                <span class="auth-card__eyebrow">Киноклуб · без пароля</span>
+                <h3 class="auth-card__title">Вход через Telegram</h3>
+                <p class="auth-card__lead">Откроется Telegram-бот. Подтвердите вход там, и вы вернётесь на нужный экран.</p>
+                <span class="btn btn--primary btn--block auth-card__btn">Войти через Telegram</span>
+              </section>
+            </div>
+            <div class="waiting" style="margin-top:0">
+              <span class="waiting__dot" aria-hidden="true"></span>
+              <span class="waiting__body">
+                <span class="waiting__title">Ожидаем подтверждение в боте…</span>
+                <span class="waiting__text">Ссылка одноразовая. После подтверждения она перестанет работать.</span>
+              </span>
+            </div>
+            <div class="return-note" style="margin-top:0">
+              <span class="return-note__label">Возврат после входа</span>
+              <p class="return-note__text">Вернём вас к карточке фильма «После полуночи».</p>
+            </div>
+            <div class="notice" style="margin-bottom:0">
+              <span class="notice__label">Вход из Mini App не выполнен</span>
+              <p class="notice__text">Не удалось проверить данные входа. Возможно, они устарели. Войдите через сайт.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-row"><b>★</b><span>4,2 · общая оценка фильма</span></div>
+            </div>
+            <dl class="film-credits" style="margin-top:0">
+              <div><dt>Сценаристы</dt><dd>Эндрю Кевин Уокер</dd></div>
+              <div><dt>В ролях</dt><dd>Брэд Питт, Морган Фриман, Гвинет Пэлтроу, Кевин Спейси</dd></div>
+            </dl>
+            <div class="info-card">
+              <div class="info-row"><b>1</b><span>Нажмите «Войти через Telegram».</span></div>
+              <div class="info-row"><b>2</b><span>Подтвердите вход в Telegram-боте.</span></div>
+              <div class="info-row"><b>3</b><span>Вернитесь в приложение. Экран откроется сам.</span></div>
+            </div>
+            <div class="note-film">
+              <div class="note-film__card">
+                <span class="note-film__poster-link"><img class="note-film__poster" src="demo-posters/se7en.jpg" alt=""></span>
+                <div class="note-film__body">
+                  <div class="note-film__top">
+                    <span class="note-film__title-link">
+                      <span class="note-film__title">Семь</span>
+                      <span class="note-film__meta">1995 · триллер</span>
+                    </span>
+                    <span class="btn btn--line btn--sm note-film__change">Изменить</span>
+                  </div>
+                  <div class="rate-row note-film__rating">
+                    <div class="rating__stars"><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star">☆</span></div>
+                    <span class="rating__value">4,0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="btn btn--line btn--block note-publish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="2.6" ry="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5"/></svg> Опубликовать</span>
+            <div class="note-delete-row"><span class="note-delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10v1.5H3V4Zm2-2h6l.6 1.5H14V5H2V3.5h2.4L5 2Zm-.8 4.5h7.6L11.2 14H4.8L4.2 6.5Zm2 1.2v4.6h1V7.7h-1Zm2.6 0v4.6h1V7.7h-1Z" fill="currentColor"/></svg> Удалить заметку</span></div>
+            <div class="note-feed">
+              <section class="note-day">
+                <h2 class="note-day__title">12 декабря</h2>
+                <a class="note-entry" href="#">
+                  <img src="demo-posters/before-sunrise.jpg" alt="">
+                  <span class="note-entry__body">
+                    <span class="note-entry__head">
+                      <h3>Перед рассветом</h3>
+                      <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+                    </span>
+                    <span class="note-entry__text">Тихий разговор о том, что не сказано вслух.</span>
+                    <span class="note-card__status">Опубликовано как отзыв</span>
+                  </span>
+                </a>
+              </section>
+            </div>
+            <div><span class="fab" aria-hidden="true">+</span></div>
+            <article class="review review--own" style="margin-top:0">
+              <div class="review__head">
+                <div class="review__author">
+                  <span class="review__avatar" aria-hidden="true">В</span>
+                  <span>
+                    <span class="review__name">Вы</span>
+                    <span class="review__meta">18 дек · отзыв опубликован</span>
+                  </span>
+                </div>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+              </div>
+              <p class="review__text">«Тихий фильм о ночном городе и случайной встрече. Финал оставляет вопрос, а не ответ».</p>
+              <span class="review__edit">Редактировать заметку →</span>
+            </article>
+            <article class="review" style="margin-top:0">
+              <div class="review__head">
+                <a class="review__author" href="#">
+                  <span class="review__avatar" aria-hidden="true">М</span>
+                  <span>
+                    <span class="review__name">Мария К. <i>→</i></span>
+                    <span class="review__meta">12 дек</span>
+                  </span>
+                </a>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>5,0</b></span>
+              </div>
+              <p class="review__text">«Пересмотрела второй раз и заметила, как много здесь держится на паузах».</p>
+            </article>
+            <section class="sheet">
+              <div class="sheet__grip" aria-hidden="true"></div>
+              <div class="sheet__head">
+                <h3 class="sheet__title">Добавить в плейлист</h3>
+                <span class="sheet__close" aria-hidden="true">×</span>
+              </div>
+              <div class="sheet-item">
+                <img class="film-list__poster" src="demo-posters/before-sunrise.jpg" alt="">
+                <span class="sheet-item__body">
+                  <span class="sheet-item__title">Вечернее кино</span>
+                  <span class="sheet-item__meta">3 фильма · приватный</span>
+                </span>
+                <span class="sheet-item__go" aria-hidden="true">＋</span>
+              </div>
+              <div class="sheet__actions">
+                <span class="btn btn--line btn--block">＋ Создать новый плейлист</span>
+              </div>
+            </section>
+          </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+          <div class="demo-stack">
+            <div class="kit-auth-preview">
+              <section class="auth-card">
+                <span class="auth-card__eyebrow">Киноклуб · без пароля</span>
+                <h3 class="auth-card__title">Вход через Telegram</h3>
+                <p class="auth-card__lead">Откроется Telegram-бот. Подтвердите вход там, и вы вернётесь на нужный экран.</p>
+                <span class="btn btn--primary btn--block auth-card__btn">Войти через Telegram</span>
+              </section>
+            </div>
+            <div class="waiting" style="margin-top:0">
+              <span class="waiting__dot" aria-hidden="true"></span>
+              <span class="waiting__body">
+                <span class="waiting__title">Ожидаем подтверждение в боте…</span>
+                <span class="waiting__text">Ссылка одноразовая. После подтверждения она перестанет работать.</span>
+              </span>
+            </div>
+            <div class="return-note" style="margin-top:0">
+              <span class="return-note__label">Возврат после входа</span>
+              <p class="return-note__text">Вернём вас к карточке фильма «После полуночи».</p>
+            </div>
+            <div class="notice" style="margin-bottom:0">
+              <span class="notice__label">Вход из Mini App не выполнен</span>
+              <p class="notice__text">Не удалось проверить данные входа. Возможно, они устарели. Войдите через сайт.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-row"><b>★</b><span>4,2 · общая оценка фильма</span></div>
+            </div>
+            <dl class="film-credits" style="margin-top:0">
+              <div><dt>Сценаристы</dt><dd>Эндрю Кевин Уокер</dd></div>
+              <div><dt>В ролях</dt><dd>Брэд Питт, Морган Фриман, Гвинет Пэлтроу, Кевин Спейси</dd></div>
+            </dl>
+            <div class="info-card">
+              <div class="info-row"><b>1</b><span>Нажмите «Войти через Telegram».</span></div>
+              <div class="info-row"><b>2</b><span>Подтвердите вход в Telegram-боте.</span></div>
+              <div class="info-row"><b>3</b><span>Вернитесь в приложение. Экран откроется сам.</span></div>
+            </div>
+            <div class="note-film">
+              <div class="note-film__card">
+                <span class="note-film__poster-link"><img class="note-film__poster" src="demo-posters/se7en.jpg" alt=""></span>
+                <div class="note-film__body">
+                  <div class="note-film__top">
+                    <span class="note-film__title-link">
+                      <span class="note-film__title">Семь</span>
+                      <span class="note-film__meta">1995 · триллер</span>
+                    </span>
+                    <span class="btn btn--line btn--sm note-film__change">Изменить</span>
+                  </div>
+                  <div class="rate-row note-film__rating">
+                    <div class="rating__stars"><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star is-on">★</span><span class="rating__star">☆</span></div>
+                    <span class="rating__value">4,0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="btn btn--line btn--block note-publish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="2.6" ry="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5"/></svg> Опубликовать</span>
+            <div class="note-delete-row"><span class="note-delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10v1.5H3V4Zm2-2h6l.6 1.5H14V5H2V3.5h2.4L5 2Zm-.8 4.5h7.6L11.2 14H4.8L4.2 6.5Zm2 1.2v4.6h1V7.7h-1Zm2.6 0v4.6h1V7.7h-1Z" fill="currentColor"/></svg> Удалить заметку</span></div>
+            <div class="note-feed">
+              <section class="note-day">
+                <h2 class="note-day__title">12 декабря</h2>
+                <a class="note-entry" href="#">
+                  <img src="demo-posters/before-sunrise.jpg" alt="">
+                  <span class="note-entry__body">
+                    <span class="note-entry__head">
+                      <h3>Перед рассветом</h3>
+                      <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+                    </span>
+                    <span class="note-entry__text">Тихий разговор о том, что не сказано вслух.</span>
+                    <span class="note-card__status">Опубликовано как отзыв</span>
+                  </span>
+                </a>
+              </section>
+            </div>
+            <div><span class="fab" aria-hidden="true">+</span></div>
+            <article class="review review--own" style="margin-top:0">
+              <div class="review__head">
+                <div class="review__author">
+                  <span class="review__avatar" aria-hidden="true">В</span>
+                  <span>
+                    <span class="review__name">Вы</span>
+                    <span class="review__meta">18 дек · отзыв опубликован</span>
+                  </span>
+                </div>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+              </div>
+              <p class="review__text">«Тихий фильм о ночном городе и случайной встрече. Финал оставляет вопрос, а не ответ».</p>
+              <span class="review__edit">Редактировать заметку →</span>
+            </article>
+            <article class="review" style="margin-top:0">
+              <div class="review__head">
+                <a class="review__author" href="#">
+                  <span class="review__avatar" aria-hidden="true">М</span>
+                  <span>
+                    <span class="review__name">Мария К. <i>→</i></span>
+                    <span class="review__meta">12 дек</span>
+                  </span>
+                </a>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>5,0</b></span>
+              </div>
+              <p class="review__text">«Пересмотрела второй раз и заметила, как много здесь держится на паузах».</p>
+            </article>
+            <section class="sheet">
+              <div class="sheet__grip" aria-hidden="true"></div>
+              <div class="sheet__head">
+                <h3 class="sheet__title">Добавить в плейлист</h3>
+                <span class="sheet__close" aria-hidden="true">×</span>
+              </div>
+              <div class="sheet-item">
+                <img class="film-list__poster" src="demo-posters/before-sunrise.jpg" alt="">
+                <span class="sheet-item__body">
+                  <span class="sheet-item__title">Вечернее кино</span>
+                  <span class="sheet-item__meta">3 фильма · приватный</span>
+                </span>
+                <span class="sheet-item__go" aria-hidden="true">＋</span>
+              </div>
+              <div class="sheet__actions">
+                <span class="btn btn--line btn--block">＋ Создать новый плейлист</span>
+              </div>
+            </section>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="profile">
+    <div class="kit-section__head">
+      <span class="kit-num">10</span>
+      <h2>Профиль, списки и настройки</h2>
+      <p class="kit-desc">Карточки фильмов с действиями, профиль пользователя и ведущего, подборка с кнопкой «Добавить к себе», строки профиля, карточка аватара и ошибка поля. Зона нажатия действий и строк не меньше 44 px.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+          <div class="demo-stack">
+            <div class="film-entries">
+              <article class="film-entry film-entry--compact">
+                <a class="film-entry__main" href="#">
+                  <img class="film-entry__poster" src="demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»">
+                  <div class="film-entry__body">
+                    <div class="film-entry__head">
+                      <h3 class="film-entry__title">После полуночи</h3>
+                      <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,0</b></span>
+                    </div>
+                    <span class="film-entry__meta">1991 · драма · ★ 4,1</span>
+                  </div>
+                </a>
+                <div class="film-entry__foot">
+                  <span class="film-entry__link">Открыть заметку →</span>
+                </div>
+              </article>
+              <article class="film-entry film-entry--compact">
+                <a class="film-entry__main" href="#">
+                  <img class="film-entry__poster" src="demo-posters/before-sunset.jpg" alt="Постер фильма «Перед закатом»">
+                  <div class="film-entry__body">
+                    <div class="film-entry__head">
+                      <h3 class="film-entry__title">Перед закатом</h3>
+                    </div>
+                    <span class="film-entry__meta">2004 · драма · ★ 4,4</span>
+                  </div>
+                </a>
+                <div class="film-entry__foot">
+                  <span class="text-action">Убрать</span>
+                </div>
+              </article>
+            </div>
+            <section class="auth-card profile-hero">
+              <div class="profile-hero__top">
+                <span class="auth-card__eyebrow">Профиль</span>
+              </div>
+              <div class="profile-hero__person">
+                <span class="profile-hero__avatar" aria-hidden="true">М</span>
+                <div class="profile-hero__who">
+                  <h3 class="profile-hero__name">Мария К.</h3>
+                  <span class="profile-hero__meta">@maria_k · 24 фильма</span>
+                </div>
+              </div>
+              <p class="profile-hero__bio">Смотрю медленно, записываю мысли. Люблю тихое кино и разговоры после.</p>
+            </section>
+            <div class="profile-head">
+              <img class="profile-head__photo" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+              <div class="profile-head__body">
+                <span class="profile-head__role">Ведущий клуба</span>
+                <span class="profile-head__name">Ануар Тлегенов</span>
+              </div>
+            </div>
+            <span class="btn btn--line btn--block profile-follow">Добавить к себе</span>
+            <span class="btn btn--line btn--block is-on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z" fill="currentColor"/></svg> Добавлено</span>
+            <a class="mini" href="#" style="max-width:174px">
+              <span class="mini__card">
+                <span class="mini__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+                <span class="mini__veil" aria-hidden="true"></span>
+                <span class="mini__count">4 фильма</span>
+                <span class="mini__title"><b>01</b>Ночь города</span>
+                <span class="mini__meta">Ведущий · Ануар</span>
+              </span>
+            </a>
+            <div class="list-card">
+              <a class="list-row" href="#">
+                <span class="list-row__body">
+                  <span class="list-row__title">Моя подписка</span>
+                  <span class="list-row__meta">Активна · до 14 января</span>
+                </span>
+                <span class="list-row__go" aria-hidden="true">→</span>
+              </a>
+              <a class="list-row" href="#">
+                <span class="list-row__body">
+                  <span class="list-row__title">Настройки</span>
+                  <span class="list-row__meta">Профиль, уведомления, поддержка</span>
+                </span>
+                <span class="list-row__go" aria-hidden="true">→</span>
+              </a>
+            </div>
+            <div class="avatar-card">
+              <span class="avatar-card__img" aria-hidden="true">М</span>
+              <div class="avatar-card__body">
+                <span class="field-label avatar-card__label">Аватар</span>
+                <span class="avatar-card__hint">Своё фото: JPG или PNG.</span>
+                <span class="btn btn--line btn--sm">Загрузить фото</span>
+              </div>
+            </div>
+            <div class="settings-notify">
+              <span class="field-label">Уведомления</span>
+              <div class="switch-pair">
+                <div class="switch-row"><span class="switch-row__label">Новый фильм</span><span class="switch is-on"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Конец обсуждения</span><span class="switch is-on"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Выход материала</span><span class="switch"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Окончание подписки</span><span class="switch is-on"></span></div>
+              </div>
+            </div>
+            <div class="field-error">Проверьте адрес: нужен формат имя@домен.ру.</div>
+          </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+          <div class="demo-stack">
+            <div class="film-entries">
+              <article class="film-entry film-entry--compact">
+                <a class="film-entry__main" href="#">
+                  <img class="film-entry__poster" src="demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»">
+                  <div class="film-entry__body">
+                    <div class="film-entry__head">
+                      <h3 class="film-entry__title">После полуночи</h3>
+                      <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,0</b></span>
+                    </div>
+                    <span class="film-entry__meta">1991 · драма · ★ 4,1</span>
+                  </div>
+                </a>
+                <div class="film-entry__foot">
+                  <span class="film-entry__link">Открыть заметку →</span>
+                </div>
+              </article>
+              <article class="film-entry film-entry--compact">
+                <a class="film-entry__main" href="#">
+                  <img class="film-entry__poster" src="demo-posters/before-sunset.jpg" alt="Постер фильма «Перед закатом»">
+                  <div class="film-entry__body">
+                    <div class="film-entry__head">
+                      <h3 class="film-entry__title">Перед закатом</h3>
+                    </div>
+                    <span class="film-entry__meta">2004 · драма · ★ 4,4</span>
+                  </div>
+                </a>
+                <div class="film-entry__foot">
+                  <span class="text-action">Убрать</span>
+                </div>
+              </article>
+            </div>
+            <section class="auth-card profile-hero">
+              <div class="profile-hero__top">
+                <span class="auth-card__eyebrow">Профиль</span>
+              </div>
+              <div class="profile-hero__person">
+                <span class="profile-hero__avatar" aria-hidden="true">М</span>
+                <div class="profile-hero__who">
+                  <h3 class="profile-hero__name">Мария К.</h3>
+                  <span class="profile-hero__meta">@maria_k · 24 фильма</span>
+                </div>
+              </div>
+              <p class="profile-hero__bio">Смотрю медленно, записываю мысли. Люблю тихое кино и разговоры после.</p>
+            </section>
+            <div class="profile-head">
+              <img class="profile-head__photo" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+              <div class="profile-head__body">
+                <span class="profile-head__role">Ведущий клуба</span>
+                <span class="profile-head__name">Ануар Тлегенов</span>
+              </div>
+            </div>
+            <span class="btn btn--line btn--block profile-follow">Добавить к себе</span>
+            <span class="btn btn--line btn--block is-on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z" fill="currentColor"/></svg> Добавлено</span>
+            <a class="mini" href="#" style="max-width:174px">
+              <span class="mini__card">
+                <span class="mini__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+                <span class="mini__veil" aria-hidden="true"></span>
+                <span class="mini__count">4 фильма</span>
+                <span class="mini__title"><b>01</b>Ночь города</span>
+                <span class="mini__meta">Ведущий · Ануар</span>
+              </span>
+            </a>
+            <div class="list-card">
+              <a class="list-row" href="#">
+                <span class="list-row__body">
+                  <span class="list-row__title">Моя подписка</span>
+                  <span class="list-row__meta">Активна · до 14 января</span>
+                </span>
+                <span class="list-row__go" aria-hidden="true">→</span>
+              </a>
+              <a class="list-row" href="#">
+                <span class="list-row__body">
+                  <span class="list-row__title">Настройки</span>
+                  <span class="list-row__meta">Профиль, уведомления, поддержка</span>
+                </span>
+                <span class="list-row__go" aria-hidden="true">→</span>
+              </a>
+            </div>
+            <div class="avatar-card">
+              <span class="avatar-card__img" aria-hidden="true">М</span>
+              <div class="avatar-card__body">
+                <span class="field-label avatar-card__label">Аватар</span>
+                <span class="avatar-card__hint">Своё фото: JPG или PNG.</span>
+                <span class="btn btn--line btn--sm">Загрузить фото</span>
+              </div>
+            </div>
+            <div class="settings-notify">
+              <span class="field-label">Уведомления</span>
+              <div class="switch-pair">
+                <div class="switch-row"><span class="switch-row__label">Новый фильм</span><span class="switch is-on"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Конец обсуждения</span><span class="switch is-on"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Выход материала</span><span class="switch"></span></div>
+                <div class="switch-row"><span class="switch-row__label">Окончание подписки</span><span class="switch is-on"></span></div>
+              </div>
+            </div>
+            <div class="field-error">Проверьте адрес: нужен формат имя@домен.ру.</div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="club-screening">
+    <div class="kit-section__head">
+      <span class="kit-num">11</span>
+      <h2>Клуб и показ</h2>
+      <p class="kit-desc">Шапка клуба на бумаге без отдельной плашки, одна главная карточка показа с чипом срока над постером и вкладками, лента «От ведущего» с главным материалом, постами и ссылками на внешние источники, кнопка «Обсудить» открывает ветку поста, ветка с вложенными ответами, кнопка голосования с треугольником и счётчиком, заглушка «Удалено», закрытый блок и формы. Подборок на экране клуба нет.</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема</p>
+        <div class="demo-stack kit-col">
+          <div class="kit-club-head">
+            <p class="demo-caption">Шапка клуба: заголовок «Клуб Ануара» в шапке действия, ниже строка ведущего</p>
+            <div class="leader-card club-host">
+              <img class="leader-card__photo" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+              <span class="leader-card__body">
+                <span class="leader-card__role">Ведущий клуба</span>
+                <span class="leader-card__name">Ануар Тлегенов</span>
+              </span>
+              <span class="leader-card__go" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <section class="hero-card screening-hero" aria-label="Пример карточки показа">
+            <span class="hero-card__band" aria-hidden="true"></span>
+            <div class="hero-card__layout">
+              <div>
+                <span class="hero-card__title">После полуночи</span>
+                <p class="hero-card__lead">Медленное кино о ночном городе и разговор о финале.</p>
+              </div>
+              <div class="screening-hero__poster-col">
+                <span class="deadline">Осталось 14 дней</span>
+                <figure class="hero-card__poster"><img src="demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»"></figure>
+              </div>
+            </div>
+            <div class="hero-card__foot screening-hero__foot">
+              <span class="btn btn--secondary btn--sm">✓ Добавлено · 128</span>
+            </div>
+          </section>
+
+          <nav class="tabs" aria-label="Разделы показа">
+            <a class="tabs__btn" href="#">От ведущего</a>
+            <a class="tabs__btn is-active" href="#">Обсуждение</a>
+            <a class="tabs__btn" href="#">Вопросы</a>
+          </nav>
+
+          <div class="badge-row">
+            <span class="status-chip status-chip--active">Активен</span>
+            <span class="status-chip">Архив</span>
+            <span class="badge-host">Ведущий</span>
+          </div>
+
+          <article class="auth-card main-material">
+            <span class="main-material__title">Финальное обсуждение на Twitch</span>
+            <p class="main-material__text">Стрим после окончания показа: разберём финал и ответим на вопросы.</p>
+            <span class="btn btn--primary btn--block main-material__btn">Смотреть на Twitch →</span>
+            <div class="main-material__controls">
+              <button class="move-btn" type="button">Заменить главный материал</button>
+            </div>
+          </article>
+          <div class="host-feed">
+            <article class="host-post host-post--pinned">
+              <span class="host-post__pin" role="img" aria-label="Закреплено"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3Z" fill="currentColor"/></svg></span>
+              <span class="host-post__title">С чего начать: три подсказки перед просмотром</span>
+              <p class="host-post__text">Не ищите сюжетных поворотов: здесь важнее настроение и паузы.</p>
+              <div class="host-post__actions">
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+              <div class="host-post__controls">
+                <button class="move-btn" type="button" disabled>↑ Выше</button>
+                <button class="move-btn" type="button">↓ Ниже</button>
+                <button class="move-btn move-btn--end" type="button">Открепить</button>
+              </div>
+            </article>
+            <article class="host-post host-post--pinned">
+              <span class="host-post__pin" role="img" aria-label="Закреплено"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3Z" fill="currentColor"/></svg></span>
+              <span class="host-post__title">Город, который не спит: разбор «После полуночи»</span>
+              <p class="host-post__text">Финальный разбор: как устроен финал, зачем в кадре часы и почему город здесь важнее героя.</p>
+              <div class="host-post__actions">
+                <span class="host-post__more">Читать эссе на сайте →</span>
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+            </article>
+            <article class="host-post">
+              <span class="host-post__title">Почему в первой сцене так мало света</span>
+              <p class="host-post__text">Так задаётся тон: до полуночи герой ещё не видит город целиком. Сравните эту сцену с финальной.</p>
+              <div class="host-post__actions">
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="post-list">
+            <article class="post post--own">
+              <div class="post__head"><span class="review__avatar" aria-hidden="true">М</span><span class="post__who"><span class="review__name">Мария К. <i>· вы</i></span><span class="review__meta">12 дек · 14:20</span></span></div>
+              <p class="post__text">Финал сработал только на втором просмотре: город так и не отпускает героя.</p>
+              <div class="post__actions">
+                <span class="voice-btn is-voted" aria-label="Вы проголосовали, голосов: 6">▲<b>6</b></span>
+                <span class="text-action">Ответить</span>
+              </div>
+              <div class="replies">
+                <article class="post post--reply">
+                  <div class="post__head"><span class="review__avatar" aria-hidden="true">П</span><span class="post__who"><span class="review__name">Павел</span><span class="review__meta">12 дек · 15:05</span></span></div>
+                  <p class="post__text">Заметил то же самое. И свет в окнах гаснет ровно по секундам.</p>
+                  <div class="post__actions">
+                    <span class="voice-btn" aria-label="Голосовать, голосов: 3">▲<b>3</b></span>
+                    <span class="text-action">Ответить</span>
+                  </div>
+                </article>
+                <div class="removed-stub">Удалено</div>
+                <span class="voice-btn is-locked" aria-label="Голосовать могут подписчики клуба, голосов: 4"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg><b>4</b></span>
+                <span class="voice-count" aria-label="Голосов: 8">▲ 8</span>
+              </div>
+              <span class="text-action replies-more">Показать ответы (2)</span>
+            </article>
+
+            <div class="composer">
+              <span class="field-label">Написать пост</span>
+              <textarea class="input textarea" rows="3" aria-label="Текст поста" placeholder="Что вы думаете о фильме?"></textarea>
+              <div class="composer__actions">
+                <span class="btn btn--primary">Отправить</span>
+                <span class="btn btn--line">Отмена</span>
+              </div>
+            </div>
+
+            <section class="closed-block">
+              <span class="closed-block__icon" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg></span>
+              <span class="closed-block__title">Обсуждение откроется после входа и отметки «Посмотрел»</span>
+              <span class="closed-block__text">Войдите через Telegram и отметьте фильм просмотренным — ветка и вопросы станут доступны.</span>
+              <span class="btn btn--primary btn--block">Войти и открыть обсуждение</span>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема</p>
+        <div class="demo-stack kit-col">
+          <div class="kit-club-head">
+            <p class="demo-caption">Шапка клуба: заголовок «Клуб Ануара» в шапке действия, ниже строка ведущего</p>
+            <div class="leader-card club-host">
+              <img class="leader-card__photo" src="demo-photos/curator.jpg" alt="Фото ведущего Ануара Тлегенова">
+              <span class="leader-card__body">
+                <span class="leader-card__role">Ведущий клуба</span>
+                <span class="leader-card__name">Ануар Тлегенов</span>
+              </span>
+              <span class="leader-card__go" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <section class="hero-card screening-hero" aria-label="Пример карточки показа">
+            <span class="hero-card__band" aria-hidden="true"></span>
+            <div class="hero-card__layout">
+              <div>
+                <span class="hero-card__title">После полуночи</span>
+                <p class="hero-card__lead">Медленное кино о ночном городе и разговор о финале.</p>
+              </div>
+              <div class="screening-hero__poster-col">
+                <span class="deadline">Осталось 14 дней</span>
+                <figure class="hero-card__poster"><img src="demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»"></figure>
+              </div>
+            </div>
+            <div class="hero-card__foot screening-hero__foot">
+              <span class="btn btn--secondary btn--sm">✓ Добавлено · 128</span>
+            </div>
+          </section>
+
+          <nav class="tabs" aria-label="Разделы показа">
+            <a class="tabs__btn" href="#">От ведущего</a>
+            <a class="tabs__btn is-active" href="#">Обсуждение</a>
+            <a class="tabs__btn" href="#">Вопросы</a>
+          </nav>
+
+          <div class="badge-row">
+            <span class="status-chip status-chip--active">Активен</span>
+            <span class="status-chip">Архив</span>
+            <span class="badge-host">Ведущий</span>
+          </div>
+
+          <article class="auth-card main-material">
+            <span class="main-material__title">Финальное обсуждение на Twitch</span>
+            <p class="main-material__text">Стрим после окончания показа: разберём финал и ответим на вопросы.</p>
+            <span class="btn btn--primary btn--block main-material__btn">Смотреть на Twitch →</span>
+            <div class="main-material__controls">
+              <button class="move-btn" type="button">Заменить главный материал</button>
+            </div>
+          </article>
+          <div class="host-feed">
+            <article class="host-post host-post--pinned">
+              <span class="host-post__pin" role="img" aria-label="Закреплено"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3Z" fill="currentColor"/></svg></span>
+              <span class="host-post__title">С чего начать: три подсказки перед просмотром</span>
+              <p class="host-post__text">Не ищите сюжетных поворотов: здесь важнее настроение и паузы.</p>
+              <div class="host-post__actions">
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+              <div class="host-post__controls">
+                <button class="move-btn" type="button" disabled>↑ Выше</button>
+                <button class="move-btn" type="button">↓ Ниже</button>
+                <button class="move-btn move-btn--end" type="button">Открепить</button>
+              </div>
+            </article>
+            <article class="host-post host-post--pinned">
+              <span class="host-post__pin" role="img" aria-label="Закреплено"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3Z" fill="currentColor"/></svg></span>
+              <span class="host-post__title">Город, который не спит: разбор «После полуночи»</span>
+              <p class="host-post__text">Финальный разбор: как устроен финал, зачем в кадре часы и почему город здесь важнее героя.</p>
+              <div class="host-post__actions">
+                <span class="host-post__more">Читать эссе на сайте →</span>
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+            </article>
+            <article class="host-post">
+              <span class="host-post__title">Почему в первой сцене так мало света</span>
+              <p class="host-post__text">Так задаётся тон: до полуночи герой ещё не видит город целиком. Сравните эту сцену с финальной.</p>
+              <div class="host-post__actions">
+                <span class="btn btn--line btn--sm">Обсудить</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="post-list">
+            <article class="post post--own">
+              <div class="post__head"><span class="review__avatar" aria-hidden="true">М</span><span class="post__who"><span class="review__name">Мария К. <i>· вы</i></span><span class="review__meta">12 дек · 14:20</span></span></div>
+              <p class="post__text">Финал сработал только на втором просмотре: город так и не отпускает героя.</p>
+              <div class="post__actions">
+                <span class="voice-btn is-voted" aria-label="Вы проголосовали, голосов: 6">▲<b>6</b></span>
+                <span class="text-action">Ответить</span>
+              </div>
+              <div class="replies">
+                <article class="post post--reply">
+                  <div class="post__head"><span class="review__avatar" aria-hidden="true">П</span><span class="post__who"><span class="review__name">Павел</span><span class="review__meta">12 дек · 15:05</span></span></div>
+                  <p class="post__text">Заметил то же самое. И свет в окнах гаснет ровно по секундам.</p>
+                  <div class="post__actions">
+                    <span class="voice-btn" aria-label="Голосовать, голосов: 3">▲<b>3</b></span>
+                    <span class="text-action">Ответить</span>
+                  </div>
+                </article>
+                <div class="removed-stub">Удалено</div>
+                <span class="voice-btn is-locked" aria-label="Голосовать могут подписчики клуба, голосов: 4"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg><b>4</b></span>
+                <span class="voice-count" aria-label="Голосов: 8">▲ 8</span>
+              </div>
+              <span class="text-action replies-more">Показать ответы (2)</span>
+            </article>
+
+            <div class="composer">
+              <span class="field-label">Написать пост</span>
+              <textarea class="input textarea" rows="3" aria-label="Текст поста" placeholder="Что вы думаете о фильме?"></textarea>
+              <div class="composer__actions">
+                <span class="btn btn--primary">Отправить</span>
+                <span class="btn btn--line">Отмена</span>
+              </div>
+            </div>
+
+            <section class="closed-block">
+              <span class="closed-block__icon" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg></span>
+              <span class="closed-block__title">Обсуждение откроется после входа и отметки «Посмотрел»</span>
+              <span class="closed-block__text">Войдите через Telegram и отметьте фильм просмотренным — ветка и вопросы станут доступны.</span>
+              <span class="btn btn--primary btn--block">Войти и открыть обсуждение</span>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-section" id="playlists-kit">
+    <div class="kit-section__head">
+      <span class="kit-num">12</span>
+      <h2>Плейлисты, подборка и редактор</h2>
+      <p class="kit-desc">Шапки плейлиста и подборки, кнопка «Добавить к себе» с числом на кнопке и состоянием «Добавлено», карточка фильма в подборке со сворачиваемыми заметками и рекомендациями, карточки списков, ссылка, выбор обложки, строка фильма в редакторе с перетаскиванием и оценками, кнопка «Сделать публичным» и карточка подписки, отметка «N новых фильмов».</p>
+    </div>
+    <div class="preview-grid">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема · шапки и действия</p>
+        <div class="demo-stack kit-col">
+          <section class="auth-card list-hero" aria-label="Пример шапки плейлиста">
+            <div class="list-hero__top">
+              <span class="auth-card__eyebrow">Плейлист · публичный</span>
+              <span class="list-hero__count">4 фильма</span>
+            </div>
+            <div class="list-hero__row">
+              <img class="list-hero__cover" src="demo-posters/drive.jpg" alt="Обложка плейлиста «Дорога домой»">
+              <div class="list-hero__body">
+                <span class="list-hero__title">Дорога домой</span>
+                <span class="list-hero__meta">Автор · Павел</span>
+                <p class="list-hero__desc">Четыре фильма о дороге, после которой возвращаться уже не хочется.</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="stack-actions list-actions">
+            <span class="btn btn--line btn--block">Добавить к себе · 14</span>
+            <span class="btn btn--line btn--block is-on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z" fill="currentColor"/></svg> Добавлено · 15</span>
+          </div>
+
+          <p class="hint-note">Подборка — рассказ ведущего с заметкой к каждому фильму. Плейлист — ваш список.</p>
+
+          <section class="auth-card list-hero list-hero--collection" aria-label="Пример шапки подборки">
+            <div class="list-hero__top">
+              <span class="auth-card__eyebrow">Подборка · 4 фильма</span>
+              <span class="badge-host">Ведущий</span>
+            </div>
+            <div class="list-hero__row">
+              <div class="list-hero__body">
+                <span class="list-hero__title"><b>01</b>Ночь города</span>
+                <span class="list-hero__meta">Ануар Тлегенов · ведущий клуба</span>
+              </div>
+              <span class="list-hero__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+            </div>
+            <div class="list-hero__canvas">
+              <span class="list-hero__label">Замысел подборки</span>
+              <p>Один город, одна ночь и четыре способа не вернуться домой. Фильмы идут от быстрой погони к медленному разговору.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема · шапки и действия</p>
+        <div class="demo-stack kit-col">
+          <section class="auth-card list-hero" aria-label="Пример шапки плейлиста">
+            <div class="list-hero__top">
+              <span class="auth-card__eyebrow">Плейлист · публичный</span>
+              <span class="list-hero__count">4 фильма</span>
+            </div>
+            <div class="list-hero__row">
+              <img class="list-hero__cover" src="demo-posters/drive.jpg" alt="Обложка плейлиста «Дорога домой»">
+              <div class="list-hero__body">
+                <span class="list-hero__title">Дорога домой</span>
+                <span class="list-hero__meta">Автор · Павел</span>
+                <p class="list-hero__desc">Четыре фильма о дороге, после которой возвращаться уже не хочется.</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="stack-actions list-actions">
+            <span class="btn btn--line btn--block">Добавить к себе · 14</span>
+            <span class="btn btn--line btn--block is-on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z" fill="currentColor"/></svg> Добавлено · 15</span>
+          </div>
+
+          <p class="hint-note">Подборка — рассказ ведущего с заметкой к каждому фильму. Плейлист — ваш список.</p>
+
+          <section class="auth-card list-hero list-hero--collection" aria-label="Пример шапки подборки">
+            <div class="list-hero__top">
+              <span class="auth-card__eyebrow">Подборка · 4 фильма</span>
+              <span class="badge-host">Ведущий</span>
+            </div>
+            <div class="list-hero__row">
+              <div class="list-hero__body">
+                <span class="list-hero__title"><b>01</b>Ночь города</span>
+                <span class="list-hero__meta">Ануар Тлегенов · ведущий клуба</span>
+              </div>
+              <span class="list-hero__collage" aria-hidden="true"><img src="demo-posters/drive.jpg" alt=""><img src="demo-posters/collateral.jpg" alt=""><img src="demo-posters/se7en.jpg" alt=""><img src="demo-posters/zodiac.jpg" alt=""></span>
+            </div>
+            <div class="list-hero__canvas">
+              <span class="list-hero__label">Замысел подборки</span>
+              <p>Один город, одна ночь и четыре способа не вернуться домой. Фильмы идут от быстрой погони к медленному разговору.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="preview-grid" style="margin-top:16px">
+      <div class="theme-panel theme-light">
+        <p class="theme-panel__label">Светлая тема · списки и редактор</p>
+        <div class="demo-stack kit-col">
+          <div class="special-list">
+            <div class="special-card">
+              <span class="special-card__ico" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4C5.5 4 2 7.2 1 10c1 2.8 4.5 6 9 6s8-3.2 9-6c-1-2.8-4.5-6-9-6Zm0 9.6A3.6 3.6 0 1 1 10 6.4a3.6 3.6 0 0 1 0 7.2Zm0-5.4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" fill="currentColor"/></svg></span>
+              <span class="special-card__body">
+                <span class="special-card__title">Просмотренные</span>
+                <span class="special-card__meta">24 фильма · особый плейлист</span>
+              </span>
+              <span class="special-card__go" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <article class="pl-item">
+            <div class="pl-item__main">
+              <img class="pl-item__cover" src="demo-posters/before-sunrise.jpg" alt="Обложка плейлиста «Вечернее кино»">
+              <span class="pl-item__body">
+                <span class="pl-item__title">Вечернее кино</span>
+                <span class="pl-item__meta">3 фильма</span>
+                <span class="vis-badge vis-badge--private">Приватный</span>
+              </span>
+            </div>
+            <span class="pl-item__edit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 1.9 14.1 4.4 5.9 12.6 2.6 13.4l.8-3.3 8.2-8.2ZM2 14.5h12V16H2v-1.5Z" fill="currentColor"/></svg></span>
+          </article>
+          <div class="badge-row">
+            <span class="vis-badge vis-badge--private">Приватный</span>
+            <span class="vis-badge vis-badge--public">Публичный</span>
+          </div>
+
+          <div class="link-copy">
+            <span class="field-label">Ссылка на плейлист</span>
+            <div class="link-copy__row">
+              <code class="link-copy__url">/p/vechernee-kino</code>
+              <span class="btn btn--line btn--sm">Скопировать ссылку</span>
+            </div>
+            <span class="field-hint">Ссылка работает и для приватного плейлиста.</span>
+          </div>
+
+          <div class="cover-grid" role="group" aria-label="Выбор обложки">
+            <button class="cover-opt is-selected" type="button" aria-pressed="true" aria-label="Обложка: постер фильма «Перед рассветом»">
+              <img src="demo-posters/before-sunrise.jpg" alt="">
+              <span class="cover-opt__check" aria-hidden="true">✓</span>
+            </button>
+            <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Перед закатом»">
+              <img src="demo-posters/before-sunset.jpg" alt="">
+            </button>
+            <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Перед полуночью»">
+              <img src="demo-posters/before-midnight.jpg" alt="">
+            </button>
+          </div>
+
+          <div class="edit-film">
+            <span class="drag-handle" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></span>
+            <img class="edit-film__poster" src="demo-posters/before-sunrise.jpg" alt="Постер фильма «Перед рассветом»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <span class="edit-film__title">Перед рассветом</span>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+              </div>
+              <span class="edit-film__meta">1995 · драма · ★ 4,6</span>
+            </div>
+            <span class="edit-film__remove">Убрать</span>
+          </div>
+          <span class="btn btn--line btn--block note-publish editor-publish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="2.6" ry="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5"/></svg> Сделать публичным</span>
+
+          <article class="collection-film is-clamped">
+            <div class="collection-film__head">
+              <img class="collection-film__poster" src="demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+              <span class="collection-film__body">
+                <span class="collection-film__title">Драйв</span>
+                <span class="collection-film__meta">2011 · криминал</span>
+              </span>
+              <span class="collection-film__go" aria-hidden="true">→</span>
+            </div>
+            <div class="collection-film__notes">
+              <div>
+                <span class="collection-note__label">Заметка ведущего</span>
+                <p class="collection-note__text">Погоня без музыки и почти без слов: город здесь важнее героя. В первых сценах почти нет диалогов, и шум двигателя работает как продолжение разговора.</p>
+              </div>
+              <div>
+                <span class="collection-note__label">Рекомендация</span>
+                <p class="collection-note__text">Смотрите первым: эта картина задаёт темп всей подборке и сразу задаёт правило — меньше объяснений, больше внимания к деталям.</p>
+              </div>
+            </div>
+            <span class="collection-film__more">Показать полностью</span>
+          </article>
+          <section class="sub-card" aria-label="Пример карточки подписки">
+            <div class="sub-card__head">
+              <span class="field-label">Подписка на клуб</span>
+              <span class="sub-card__save">Выгода 29% за год</span>
+            </div>
+            <div class="sub-card__price"><b>349 ₽</b><span>в месяц</span></div>
+            <p class="sub-card__note">Или 2 990 ₽ за год. Автопродления нет: подписка действует до конца оплаченного периода.</p>
+            <span class="btn btn--primary btn--block">Оформить</span>
+          </section>
+        </div>
+      </div>
+      <div class="theme-panel theme-dark">
+        <p class="theme-panel__label">Тёмная тема · списки и редактор</p>
+        <div class="demo-stack kit-col">
+          <div class="special-list">
+            <div class="special-card">
+              <span class="special-card__ico" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4C5.5 4 2 7.2 1 10c1 2.8 4.5 6 9 6s8-3.2 9-6c-1-2.8-4.5-6-9-6Zm0 9.6A3.6 3.6 0 1 1 10 6.4a3.6 3.6 0 0 1 0 7.2Zm0-5.4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" fill="currentColor"/></svg></span>
+              <span class="special-card__body">
+                <span class="special-card__title">Просмотренные</span>
+                <span class="special-card__meta">24 фильма · особый плейлист</span>
+              </span>
+              <span class="special-card__go" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <article class="pl-item">
+            <div class="pl-item__main">
+              <img class="pl-item__cover" src="demo-posters/before-sunrise.jpg" alt="Обложка плейлиста «Вечернее кино»">
+              <span class="pl-item__body">
+                <span class="pl-item__title">Вечернее кино</span>
+                <span class="pl-item__meta">3 фильма</span>
+                <span class="vis-badge vis-badge--private">Приватный</span>
+              </span>
+            </div>
+            <span class="pl-item__edit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 1.9 14.1 4.4 5.9 12.6 2.6 13.4l.8-3.3 8.2-8.2ZM2 14.5h12V16H2v-1.5Z" fill="currentColor"/></svg></span>
+          </article>
+          <div class="badge-row">
+            <span class="vis-badge vis-badge--private">Приватный</span>
+            <span class="vis-badge vis-badge--public">Публичный</span>
+          </div>
+
+          <div class="link-copy">
+            <span class="field-label">Ссылка на плейлист</span>
+            <div class="link-copy__row">
+              <code class="link-copy__url">/p/vechernee-kino</code>
+              <span class="btn btn--line btn--sm">Скопировать ссылку</span>
+            </div>
+            <span class="field-hint">Ссылка работает и для приватного плейлиста.</span>
+          </div>
+
+          <div class="cover-grid" role="group" aria-label="Выбор обложки">
+            <button class="cover-opt is-selected" type="button" aria-pressed="true" aria-label="Обложка: постер фильма «Перед рассветом»">
+              <img src="demo-posters/before-sunrise.jpg" alt="">
+              <span class="cover-opt__check" aria-hidden="true">✓</span>
+            </button>
+            <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Перед закатом»">
+              <img src="demo-posters/before-sunset.jpg" alt="">
+            </button>
+            <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Перед полуночью»">
+              <img src="demo-posters/before-midnight.jpg" alt="">
+            </button>
+          </div>
+
+          <div class="edit-film">
+            <span class="drag-handle" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></span>
+            <img class="edit-film__poster" src="demo-posters/before-sunrise.jpg" alt="Постер фильма «Перед рассветом»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <span class="edit-film__title">Перед рассветом</span>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,5</b></span>
+              </div>
+              <span class="edit-film__meta">1995 · драма · ★ 4,6</span>
+            </div>
+            <span class="edit-film__remove">Убрать</span>
+          </div>
+          <span class="btn btn--line btn--block note-publish editor-publish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="2.6" ry="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5"/></svg> Сделать публичным</span>
+
+          <article class="collection-film is-clamped">
+            <div class="collection-film__head">
+              <img class="collection-film__poster" src="demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+              <span class="collection-film__body">
+                <span class="collection-film__title">Драйв</span>
+                <span class="collection-film__meta">2011 · криминал</span>
+              </span>
+              <span class="collection-film__go" aria-hidden="true">→</span>
+            </div>
+            <div class="collection-film__notes">
+              <div>
+                <span class="collection-note__label">Заметка ведущего</span>
+                <p class="collection-note__text">Погоня без музыки и почти без слов: город здесь важнее героя. В первых сценах почти нет диалогов, и шум двигателя работает как продолжение разговора.</p>
+              </div>
+              <div>
+                <span class="collection-note__label">Рекомендация</span>
+                <p class="collection-note__text">Смотрите первым: эта картина задаёт темп всей подборке и сразу задаёт правило — меньше объяснений, больше внимания к деталям.</p>
+              </div>
+            </div>
+            <span class="collection-film__more">Показать полностью</span>
+          </article>
+          <section class="sub-card" aria-label="Пример карточки подписки">
+            <div class="sub-card__head">
+              <span class="field-label">Подписка на клуб</span>
+              <span class="sub-card__save">Выгода 29% за год</span>
+            </div>
+            <div class="sub-card__price"><b>349 ₽</b><span>в месяц</span></div>
+            <p class="sub-card__note">Или 2 990 ₽ за год. Автопродления нет: подписка действует до конца оплаченного периода.</p>
+            <span class="btn btn--primary btn--block">Оформить</span>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="editable.js" defer></script>
+</body>
+</html>

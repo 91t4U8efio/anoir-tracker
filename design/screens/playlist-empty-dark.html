@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пустой плейлист «Выходные» · Афиша · телефон · тёмная тема</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-dark list-page">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="playlists-dark.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Плейлист</h1>
+    </div>
+  </header>
+  <main class="wrap main">
+    <section class="auth-card list-hero" aria-labelledby="list-title">
+      <div class="list-hero__top">
+        <span class="auth-card__eyebrow">Плейлист · приватный</span>
+        <span class="list-hero__count">0 фильмов</span>
+      </div>
+      <div class="list-hero__row">
+        <span class="list-hero__cover poster-fallback" role="img" aria-label="Обложка ещё не выбрана"></span>
+        <div class="list-hero__body">
+          <h2 class="list-hero__title" id="list-title">Выходные</h2>
+          <span class="list-hero__meta">Автор · Мария К.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="empty-state list-empty">
+      <p class="empty-state__title">В плейлисте пока нет фильмов</p>
+      <p class="empty-state__text">Добавьте фильмы из картотеки — они появятся здесь по порядку, а постер одного из них станет обложкой.</p>
+      <a class="btn btn--primary btn--sm" href="catalogue-dark.html">＋ Добавить фильм</a>
+    </div>
+
+    <div class="stack-actions list-actions">
+      <a class="btn btn--line btn--block" href="playlist-edit-dark.html">Редактировать</a>
+    </div>
+
+    <div class="link-copy list-actions">
+      <span class="field-label">Ссылка на плейлист</span>
+      <div class="link-copy__row">
+        <code class="link-copy__url">/p/vyhodnye</code>
+        <button class="btn btn--line btn--sm" type="button">Скопировать ссылку</button>
+      </div>
+      <span class="field-hint">Приватный плейлист открывается только по ссылке: в картотеке и поиске его нет.</span>
+    </div>
+
+    <div class="note-delete-row">
+      <a class="note-delete" href="playlist-delete-dark.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10v1.5H3V4Zm2-2h6l.6 1.5H14V5H2V3.5h2.4L5 2Zm-.8 4.5h7.6L11.2 14H4.8L4.2 6.5Zm2 1.2v4.6h1V7.7h-1Zm2.6 0v4.6h1V7.7h-1Z" fill="currentColor"/></svg> Удалить плейлист</a>
+    </div>
+
+  </main>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab is-active" href="catalogue-dark.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab" href="shelf-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

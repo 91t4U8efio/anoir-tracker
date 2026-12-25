@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Показ · Гость · Афиша · телефон</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-light screening-page">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="club.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Показ</h1>
+    </div>
+  </header>
+  <main class="wrap main">
+    <section class="hero-card screening-hero" aria-labelledby="screening-title">
+      <span class="hero-card__band" aria-hidden="true"></span>
+      <div class="hero-card__layout">
+        <div>
+          <h2 class="hero-card__title" id="screening-title">После полуночи</h2>
+          <p class="hero-card__lead">Медленное кино о ночном городе и разговор о финале.</p>
+        </div>
+        <div class="screening-hero__poster-col">
+          <span class="deadline">Осталось 14 дней</span>
+          <figure class="hero-card__poster"><img class="" src="../demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»"></figure>
+        </div>
+      </div>
+      <div class="hero-card__foot screening-hero__foot">
+        <a class="btn btn--primary btn--sm" href="login.html">Добавить к себе · 128</a>
+      </div>
+    </section>
+    <nav class="tabs" aria-label="Разделы показа">
+      <a class="tabs__btn" href="screening-host.html">От ведущего</a>
+      <a class="tabs__btn is-active" href="screening.html" aria-current="page">Обсуждение</a>
+      <a class="tabs__btn" href="screening-questions.html">Вопросы</a>
+    </nav>
+    <section class="closed-block" aria-labelledby="closed-title">
+      <span class="closed-block__icon" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" fill="currentColor"/></svg></span>
+      <h2 class="closed-block__title" id="closed-title">Обсуждение откроется после входа и добавления показа к себе</h2>
+      <p class="closed-block__text">Войдите через Telegram и добавьте показ к себе — ветка и вопросы станут доступны.</p>
+      <a class="btn btn--primary btn--block" href="login.html">Войти и открыть обсуждение</a>
+    </section>
+  </main>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab is-active" href="catalogue.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab" href="shelf.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

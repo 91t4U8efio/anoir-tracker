@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактирование плейлиста · Афиша · телефон</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-light editor-page">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="playlist-trip.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title actionbar__title--long">Редактирование плейлиста</h1>
+    </div>
+  </header>
+  <main class="wrap main">
+    <form class="editor-form" id="playlist-form" action="playlist-trip.html" method="get">
+      <label class="field">
+        <span class="field-label">Название</span>
+        <input class="input" id="pl-title" name="title" type="text" value="Поездка за город" placeholder="Например, «Вечернее кино»" required>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Описание</span>
+        <textarea class="input textarea textarea--sm" id="pl-desc" name="description" rows="3" placeholder="Коротко о том, зачем эти фильмы">Четыре истории о дороге, после которых хочется пересмотреть маршрут.</textarea>
+      </label>
+
+      <fieldset class="fieldset-reset cover-field">
+        <legend class="field-label">Обложка</legend>
+        <div class="cover-grid" role="group" aria-label="Выбор обложки">
+          <button class="cover-opt is-selected" type="button" aria-pressed="true" aria-label="Обложка: постер фильма «Драйв»">
+            <img src="../demo-posters/drive.jpg" alt="">
+            <span class="cover-opt__check" aria-hidden="true">✓</span>
+          </button>
+          <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Соучастник»">
+            <img src="../demo-posters/collateral.jpg" alt="">
+            
+          </button>
+          <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Семь»">
+            <img src="../demo-posters/se7en.jpg" alt="">
+            
+          </button>
+          <button class="cover-opt" type="button" aria-pressed="false" aria-label="Обложка: постер фильма «Зодиак»">
+            <img src="../demo-posters/zodiac.jpg" alt="">
+            
+          </button>
+        </div>
+        <span class="field-hint">Обложка — постер одного из фильмов плейлиста.</span>
+      </fieldset>
+
+      <section aria-labelledby="edit-films-title">
+        <div class="section-head">
+          <h2 class="section-title" id="edit-films-title">Фильмы</h2>
+          <span class="meta" style="margin:0">4 фильма</span>
+        </div>
+        <p class="field-hint edit-films__hint">Перетащите фильмы, чтобы изменить порядок.</p>
+        <ol class="edit-films">
+          <li class="edit-film">
+            <button class="drag-handle" type="button" aria-label="Перетащить фильм «Драйв»"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></button>
+            <img class="edit-film__poster" src="../demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <h3 class="edit-film__title">Драйв</h3>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>5,0</b></span>
+              </div>
+              <span class="edit-film__meta">2011 · криминал · ★ 4,3</span>
+            </div>
+            <button class="edit-film__remove" type="button" aria-label="Убрать фильм «Драйв» из плейлиста">Убрать</button>
+          </li>
+          <li class="edit-film">
+            <button class="drag-handle" type="button" aria-label="Перетащить фильм «Соучастник»"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></button>
+            <img class="edit-film__poster" src="../demo-posters/collateral.jpg" alt="Постер фильма «Соучастник»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <h3 class="edit-film__title">Соучастник</h3>
+                
+              </div>
+              <span class="edit-film__meta">2004 · триллер · ★ 4,0</span>
+            </div>
+            <button class="edit-film__remove" type="button" aria-label="Убрать фильм «Соучастник» из плейлиста">Убрать</button>
+          </li>
+          <li class="edit-film">
+            <button class="drag-handle" type="button" aria-label="Перетащить фильм «Семь»"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></button>
+            <img class="edit-film__poster" src="../demo-posters/se7en.jpg" alt="Постер фильма «Семь»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <h3 class="edit-film__title">Семь</h3>
+                <span class="review__score"><span class="review__star" aria-hidden="true">★</span> <b>4,0</b></span>
+              </div>
+              <span class="edit-film__meta">1995 · триллер · ★ 4,2</span>
+            </div>
+            <button class="edit-film__remove" type="button" aria-label="Убрать фильм «Семь» из плейлиста">Убрать</button>
+          </li>
+          <li class="edit-film">
+            <button class="drag-handle" type="button" aria-label="Перетащить фильм «Зодиак»"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></g></svg></button>
+            <img class="edit-film__poster" src="../demo-posters/zodiac.jpg" alt="Постер фильма «Зодиак»">
+            <div class="edit-film__body">
+              <div class="edit-film__head">
+                <h3 class="edit-film__title">Зодиак</h3>
+                
+              </div>
+              <span class="edit-film__meta">2007 · детектив · ★ 3,9</span>
+            </div>
+            <button class="edit-film__remove" type="button" aria-label="Убрать фильм «Зодиак» из плейлиста">Убрать</button>
+          </li>
+        </ol>
+        <a class="btn btn--line btn--block" href="catalogue.html">＋ Добавить фильм</a>
+      </section>
+
+      <div class="link-copy">
+        <span class="field-label">Ссылка на плейлист</span>
+        <div class="link-copy__row">
+          <code class="link-copy__url">/p/poezdka-za-gorod</code>
+          <button class="btn btn--line btn--sm" type="button">Скопировать ссылку</button>
+        </div>
+        <span class="field-hint">Ссылка работает и для приватного плейлиста: её можно отправить любому.</span>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">Сохранить</button>
+      <button class="btn btn--line btn--block note-publish editor-publish" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="2.6" ry="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5"/></svg> Сделать публичным</button>
+      <div class="note-delete-row">
+        <a class="note-delete" href="playlist-delete-trip.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10v1.5H3V4Zm2-2h6l.6 1.5H14V5H2V3.5h2.4L5 2Zm-.8 4.5h7.6L11.2 14H4.8L4.2 6.5Zm2 1.2v4.6h1V7.7h-1Zm2.6 0v4.6h1V7.7h-1Z" fill="currentColor"/></svg> Удалить плейлист</a>
+      </div>
+    </form>
+  </main>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab" href="catalogue.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab is-active" href="shelf.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Моя полка · Афиша · телефон · тёмная тема</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-dark">
+<div class="phone">
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="shelf-dark.html"><i></i>Киноклуб</a>
+      <a class="iconbtn" href="profile-dark.html" aria-label="Профиль" title="Профиль">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="6.7" r="3.2" fill="currentColor"/>
+          <path d="M3.8 18c0-3.7 2.6-5.9 6.2-5.9s6.2 2.2 6.2 5.9H3.8Z" fill="currentColor"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <div class="page-head">
+      <h1>Моя полка</h1>
+    </div>
+
+    <section class="block" aria-labelledby="notes-title">
+      <div class="section-head">
+        <h2 class="section-title" id="notes-title">Заметки</h2>
+        <a class="link-more" href="notes-dark.html">Все заметки →</a>
+      </div>
+      <a class="note-card note-card--link" href="note-edit-sunrise-dark.html">
+        <img src="../demo-posters/before-sunrise.jpg" alt="Постер фильма «Перед рассветом»">
+        <div class="note-card__body">
+          <h3>Перед рассветом</h3>
+          <p class="meta">12 дек · ★ 4,5</p>
+          <p class="note-card__text">Тихий разговор о том, что не сказано вслух.</p>
+        </div>
+      </a>
+      <a class="note-card note-card--link" href="note-edit-after-midnight-dark.html">
+        <img src="../demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»">
+        <div class="note-card__body">
+          <h3>После полуночи</h3>
+          <p class="meta">8 дек · ★ 4,0</p>
+          <p class="note-card__text">Атмосфера держит, но финал хочется обсудить.</p>
+        </div>
+      </a>
+      <a class="note-card note-card--link" href="note-edit-drive-dark.html">
+        <img src="../demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+        <div class="note-card__body">
+          <h3>Драйв</h3>
+          <p class="meta">3 дек · ★ 5,0</p>
+          <p class="note-card__text">Музыка и молчание героя работают сильнее слов.</p>
+        </div>
+      </a>
+    </section>
+
+    <section class="block" aria-labelledby="watchlist-title">
+      <div class="section-head">
+        <h2 class="section-title" id="watchlist-title">Хочу посмотреть</h2>
+        <a class="link-more" href="watchlist-dark.html">Весь список →</a>
+      </div>
+      <div class="film-list">
+        <a class="film-list__item" href="film-before-midnight-dark.html">
+          <img class="film-list__poster" src="../demo-posters/before-midnight.jpg" alt="Постер фильма «Перед полуночью»">
+          <span class="film-list__body">
+            <span class="film-list__title">Перед полуночью</span>
+            <span class="film-list__meta">2013 · драма · ★ 4,2</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-death-dark.html">
+          <img class="film-list__poster" src="../demo-posters/certified-copy.jpg" alt="Постер фильма «Смерть ей к лицу»">
+          <span class="film-list__body">
+            <span class="film-list__title">Смерть ей к лицу</span>
+            <span class="film-list__meta">1992 · комедия · ★ 3,8</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-zodiac-dark.html">
+          <img class="film-list__poster" src="../demo-posters/zodiac.jpg" alt="Постер фильма «Зодиак»">
+          <span class="film-list__body">
+            <span class="film-list__title">Зодиак</span>
+            <span class="film-list__meta">2007 · детектив · ★ 3,9</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-collateral-dark.html">
+          <img class="film-list__poster" src="../demo-posters/collateral.jpg" alt="Постер фильма «Соучастник»">
+          <span class="film-list__body">
+            <span class="film-list__title">Соучастник</span>
+            <span class="film-list__meta">2004 · триллер · ★ 4,0</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="collections-title">
+      <div class="section-head">
+        <h2 class="section-title" id="collections-title">Подборки</h2>
+        <a class="link-more" href="catalogue-dark.html">Все →</a>
+      </div>
+      <div class="mini-grid">
+        <a class="mini" href="collection-dark.html">
+          <span class="mini__card">
+            <span class="mini__collage" aria-hidden="true">
+              <img src="../demo-posters/drive.jpg" alt="">
+              <img src="../demo-posters/collateral.jpg" alt="">
+              <img src="../demo-posters/se7en.jpg" alt="">
+              <img src="../demo-posters/zodiac.jpg" alt="">
+            </span>
+            <span class="mini__veil" aria-hidden="true"></span>
+            <span class="new-mark mini__new">2 новых фильма</span>
+            <span class="mini__count">4 фильма</span>
+            <span class="mini__title"><b>01</b>Ночь города</span>
+            <span class="mini__meta">Ведущий · Ануар</span>
+          </span>
+        </a>
+        <a class="mini" href="collection-quiet-dark.html">
+          <span class="mini__card">
+            <span class="mini__collage" aria-hidden="true">
+              <img src="../demo-posters/before-midnight.jpg" alt="">
+              <img src="../demo-posters/before-sunrise.jpg" alt="">
+              <img src="../demo-posters/before-sunset.jpg" alt="">
+              <img src="../demo-posters/certified-copy.jpg" alt="">
+            </span>
+            <span class="mini__veil" aria-hidden="true"></span>
+            <span class="mini__count">4 фильма</span>
+            <span class="mini__title"><b>02</b>Тихие финалы</span>
+            <span class="mini__meta">Ведущий · Ануар</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="playlists-title">
+      <div class="section-head">
+        <h2 class="section-title" id="playlists-title">Мои плейлисты</h2>
+        <a class="link-more" href="playlists-dark.html">Все плейлисты →</a>
+      </div>
+      <div class="playlists">
+        <a class="playlist" href="playlist-own-dark.html">
+          <img src="../demo-posters/before-sunrise.jpg" alt="Обложка плейлиста «Вечернее кино»">
+          <span>Вечернее кино</span>
+          <em>3 фильма · приватный</em>
+        </a>
+        <a class="playlist" href="playlist-trip-dark.html">
+          <img src="../demo-posters/drive.jpg" alt="Обложка плейлиста «Поездка за город»">
+          <span>Поездка за город</span>
+          <em>4 фильма · приватный</em>
+        </a>
+        <a class="playlist" href="playlist-own-night-dark.html">
+          <img src="../demo-posters/cycle-past-midnight.jpg" alt="Обложка плейлиста «Ночные города»">
+          <span>Ночные города</span>
+          <em>4 фильма · публичный</em>
+        </a>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="foreign-playlists-title">
+      <div class="section-head">
+        <h2 class="section-title" id="foreign-playlists-title">Чужие плейлисты</h2>
+        <a class="link-more" href="catalogue-dark.html?type=playlists">Все →</a>
+      </div>
+      <div class="playlists">
+        <a class="playlist playlist--foreign" href="playlist-dark.html">
+          <img src="../demo-posters/drive.jpg" alt="Обложка плейлиста «Дорога домой»">
+          <span>Дорога домой</span>
+          <em>Павел · 4 фильма · 1 новый фильм</em>
+        </a>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="clubs-title">
+      <div class="section-head">
+        <h2 class="section-title" id="clubs-title">Клубы</h2>
+        <a class="link-more" href="catalogue-dark.html">Все →</a>
+      </div>
+      <a class="club-card club-preset-night" href="club-dark.html">
+        <span class="club-card__head">
+          <span class="club-card__eyebrow">Идёт показ</span>
+          <span class="deadline">Осталось 14 дней</span>
+        </span>
+        <h3 class="club-card__title">Клуб Ануара</h3>
+        <p class="club-card__meta">Ведущий: Ануар Тлегенов · фильм «После полуночи»</p>
+        <span class="club-card__foot">
+          <span class="club-card__marked" aria-label="Добавили: 128"><b>128</b></span>
+          <span class="club-card__go">Открыть клуб →</span>
+        </span>
+      </a>
+    </section>
+
+    <section class="block" aria-labelledby="watched-title">
+      <div class="section-head">
+        <h2 class="section-title" id="watched-title">Просмотренные</h2>
+        <a class="link-more" href="watched-dark.html">Все →</a>
+      </div>
+      <div class="film-list">
+        <a class="film-list__item" href="film-sunrise-dark.html">
+          <img class="film-list__poster" src="../demo-posters/before-sunrise.jpg" alt="Постер фильма «Перед рассветом»">
+          <span class="film-list__body">
+            <span class="film-list__title">Перед рассветом</span>
+            <span class="film-list__meta">1995 · драма · ★ 4,6</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-after-midnight-dark.html">
+          <img class="film-list__poster" src="../demo-posters/cycle-past-midnight.jpg" alt="Постер фильма «После полуночи»">
+          <span class="film-list__body">
+            <span class="film-list__title">После полуночи</span>
+            <span class="film-list__meta">1991 · драма · ★ 4,1</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-drive-dark.html">
+          <img class="film-list__poster" src="../demo-posters/drive.jpg" alt="Постер фильма «Драйв»">
+          <span class="film-list__body">
+            <span class="film-list__title">Драйв</span>
+            <span class="film-list__meta">2011 · криминал · ★ 4,3</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-seven-dark.html">
+          <img class="film-list__poster" src="../demo-posters/se7en.jpg" alt="Постер фильма «Семь»">
+          <span class="film-list__body">
+            <span class="film-list__title">Семь</span>
+            <span class="film-list__meta">1995 · триллер · ★ 4,2</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+        <a class="film-list__item" href="film-sunset-dark.html">
+          <img class="film-list__poster" src="../demo-posters/before-sunset.jpg" alt="Постер фильма «Перед закатом»">
+          <span class="film-list__body">
+            <span class="film-list__title">Перед закатом</span>
+            <span class="film-list__meta">2004 · драма · ★ 4,4</span>
+          </span>
+          <span class="film-list__go" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab" href="catalogue-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab is-active" href="shelf-dark.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои плейлисты · Пусто · Афиша · телефон · тёмная тема</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="afisha-screens.css">
+</head>
+<body class="theme-dark playlists-page">
+<div class="phone">
+  <header class="actionbar">
+    <div class="wrap actionbar__inner">
+      <a class="back" href="shelf-dark.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.4 5.2 10l6.6 6.6 1.3-1.3L7.8 10l5.3-5.3-1.3-1.3Z" fill="currentColor"/></svg>
+        Назад
+      </a>
+      <h1 class="actionbar__title">Мои плейлисты</h1>
+    </div>
+  </header>
+  <main class="wrap main">
+    <div class="special-list">
+      <a class="special-card" href="watched-dark.html">
+        <span class="special-card__ico" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4C5.5 4 2 7.2 1 10c1 2.8 4.5 6 9 6s8-3.2 9-6c-1-2.8-4.5-6-9-6Zm0 9.6A3.6 3.6 0 1 1 10 6.4a3.6 3.6 0 0 1 0 7.2Zm0-5.4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" fill="currentColor"/></svg></span>
+        <span class="special-card__body">
+          <span class="special-card__title">Просмотренные</span>
+          <span class="special-card__meta">24 фильма · особый плейлист</span>
+        </span>
+        <span class="special-card__go" aria-hidden="true">→</span>
+      </a>
+      <a class="special-card" href="watchlist-dark.html">
+        <span class="special-card__ico" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h10v16l-5-3.4L5 18V2Z" fill="currentColor"/></svg></span>
+        <span class="special-card__body">
+          <span class="special-card__title">Хочу посмотреть</span>
+          <span class="special-card__meta">4 фильма · особый плейлист</span>
+        </span>
+        <span class="special-card__go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <section class="block" aria-labelledby="playlists-title">
+      <div class="section-head">
+        <h2 class="section-title" id="playlists-title">Плейлисты</h2>
+      </div>
+      <div class="empty-state">
+        <p class="empty-state__title">Плейлистов пока нет</p>
+        <p class="empty-state__text">Соберите фильмы в список: например, «Вечернее кино» или «Поездка за город». Особые списки выше считаются отдельно.</p>
+        <a class="btn btn--primary btn--sm" href="playlist-new-dark.html">＋ Создать</a>
+      </div>
+    </section>
+  </main>
+</div>
+<nav class="tabbar" aria-label="Основная навигация">
+  <a class="tab" href="feed-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="5" y="1.8" width="10" height="16.4" fill="currentColor"/>
+      <g class="cut">
+        <rect x="7.4" y="4.1" width="5.2" height="3.1"/>
+        <rect x="7.4" y="8.45" width="5.2" height="3.1"/>
+        <rect x="7.4" y="12.8" width="5.2" height="3.1"/>
+        <rect x="5.7" y="3.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="3.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="7.6" width="1.2" height="1.3"/>
+        <rect x="13.1" y="7.6" width="1.2" height="1.3"/>
+        <rect x="5.7" y="12.1" width="1.2" height="1.3"/>
+        <rect x="13.1" y="12.1" width="1.2" height="1.3"/>
+        <rect x="5.7" y="15.9" width="1.2" height="1.3"/>
+        <rect x="13.1" y="15.9" width="1.2" height="1.3"/>
+      </g>
+    </svg>
+    <span>Лента</span>
+  </a>
+  <a class="tab" href="catalogue-dark.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="6.2" y="2.2" width="11.6" height="10.4" fill="currentColor" opacity=".4"/>
+      <rect x="4.1" y="4.7" width="11.6" height="10.4" fill="currentColor" opacity=".68"/>
+      <rect x="2" y="7.2" width="11.6" height="10.6" fill="currentColor"/>
+      <rect x="4.6" y="9.8" width="6.4" height="1.3" class="cut"/>
+      <rect x="4.6" y="12.1" width="4.4" height="1.3" class="cut"/>
+    </svg>
+    <span>Картотека</span>
+  </a>
+  <a class="tab is-active" href="shelf-dark.html" aria-current="page">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1.5" y="15.2" width="17" height="1.8" fill="currentColor"/>
+      <rect x="2.8" y="3.8" width="2.6" height="11.4" fill="currentColor"/>
+      <rect x="6.1" y="5" width="2.4" height="10.2" fill="currentColor"/>
+      <rect x="10" y="3" width="7" height="12.2" rx="1" fill="currentColor"/>
+      <g class="cut">
+        <circle cx="13.5" cy="8.8" r="2.3"/>
+        <rect x="11.4" y="12.6" width="4.2" height="0.9"/>
+        <rect x="3.6" y="6.2" width="1" height="3"/>
+      </g>
+    </svg>
+    <span>Моя полка</span>
+  </a>
+</nav>
+<script src="../editable.js" defer></script>
+</body>
+</html>
