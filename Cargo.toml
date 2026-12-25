@@ -1,0 +1,30 @@
+[package]
+name = "anoir"
+version = "0.1.0"
+edition = "2021"
+description = "ANOIR demo frontend (Leptos CSR)"
+publish = false
+
+[lib]
+name = "anoir"
+path = "src/lib.rs"
+
+[[bin]]
+name = "anoir"
+path = "src/main.rs"
+
+[dependencies]
+console_error_panic_hook = "0.1"
+leptos = { version = "0.8.23", features = ["csr"] }
+leptos_router = "0.8.17"
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Document",
+    "DomTokenList",
+    "Element",
+    "HtmlElement",
+    "Location",
+    "MouseEvent",
+    "Storage",
+    "Window",
+] }

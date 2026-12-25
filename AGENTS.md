@@ -23,8 +23,19 @@ ANOIR — русскоязычный кинотрекер с киноклубо�
 - `design/` — макеты, снимки, CSS и шрифты. Файлы `*-edited.html` и `edits-log.md` не изменять: это история правок.
 - `.pi/settings.json` — настройка Pi для репозитория: уровень размышления `low`. Не менять без указания руководителя.
 - `LEAD.md` — контекст руководителя, исполнителю не нужен.
-
-Будут добавлены задачами: `Cargo.toml`, `Trunk.toml`, `index.html`, `src/`, `styles/`, `public/`, `tools/check.sh`, `tools/ui-check.mjs`, `docs/screens/`, `package.json`.
+- `Cargo.toml`, `Cargo.lock`, `Trunk.toml`, `index.html` — Cargo-проект Leptos CSR и точка сборки Trunk.
+- `src/main.rs` — точка входа WASM: `mount()` из `anoir::app`.
+- `src/lib.rs` — экспортирует модули `app`, `routes`, `theme`.
+- `src/app.rs` — `App`, `mount()`: оболочка (верхняя панель с брендом и «Войти»/профилем, заглушки всех маршрутов в `.page-head h1`, нижняя панель с активной вкладкой), применение темы.
+- `src/routes.rs` — `Page`, `Tab`, `title_for_path`, `tab_for_path`: заголовки экранов и активная вкладка по пути.
+- `src/theme.rs` — `Theme`, `STORAGE_KEY`, `parse_query_theme`, `resolve_theme`, `stored_theme`, `store_theme`, `apply_theme`, `toggle_theme`: тема из `?theme=`, `localStorage` или светлая по умолчанию.
+- `styles/app.css` — перенесённые из `design/screens/afisha-screens.css` токены тем, шрифты, оболочка и правила экранов.
+- `public/fonts/` — локальные шрифты Oswald, Golos Text и JetBrains Mono (копии из `design/fonts/`).
+- `tools/check.sh` — `cargo fmt`, `cargo clippy`, `cargo test`, `trunk build --release`.
+- `tools/ui-check.mjs` — проверка UI в Playwright Chromium: сборка, статический сервер с SPA-фолбэком, темы, ширины 360/390/430, снимки 390×844 в `docs/screens/`.
+- `package.json`, `package-lock.json` — devDependency `playwright` 1.57.0.
+- `.github/workflows/ci.yml` — CI: Rust с wasm32, Trunk, Node, Chromium, обе проверки.
+- `docs/screens/` — снимки экранов, создаваемые `tools/ui-check.mjs`.
 
 ## Правила исполнителя
 
@@ -51,9 +62,7 @@ ANOIR — русскоязычный кинотрекер с киноклубо�
 
 ## Проверки
 
-После задачи T-01 в репозитории появятся:
-
-- `tools/check.sh` — `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `trunk build --release`;
-- `tools/ui-check.mjs <маршруты>` — проверка вида в Chromium через Playwright, снимки в `docs/screens/`.
-
-Те же проверки запускает GitHub Actions. До T-01 этих команд нет.
+- `tools/check.sh` — `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `trunk build --release`; запускается из корня репозитория и завершается сам.
+- `node tools/ui-check.mjs <маршруты>` (например, `node tools/ui-check.mjs /`) — собирает проект, поднимает локальный сервер над `dist/`, проверяет обе темы на ширинах 360, 390 и 430 px в Chromium через Playwright и сохраняет снимки 390×844 в `docs/screens/`.
+- Перед первым запуском UI-проверки: `npm ci` и `npx playwright install chromium` (локально Chromium уже в кеше).
+- Те же проверки запускает GitHub Actions (`.github/workflows/ci.yml`).
