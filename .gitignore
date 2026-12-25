@@ -1,6 +1,7 @@
 /target
 /dist
 /node_modules
-.machinist/
+.machinist/*
+!.machinist/merge-policy.md
 *.log
 .DS_Store
