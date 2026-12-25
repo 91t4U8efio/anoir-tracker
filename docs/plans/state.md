@@ -4,7 +4,7 @@
 
 ## Сейчас
 
-- Этап: демо-фронтенд на Leptos. T-01 принята и смержена; по указанию владельца работа остановлена после первой задачи. T-02–T-17 ожидают.
+- Этап: демо-фронтенд на Leptos. T-01 принята и смержена; идёт T-02 (issue #3, создан 25.12.2026). T-03–T-17 ожидают.
 - Репозиторий продукта: приватный GitHub `91t4U8efio/anoir-tracker`, ветка `main`. После T-01 в main есть Cargo-проект Leptos CSP (`Cargo.toml`, `Cargo.lock`, `Trunk.toml`, `index.html`, `src/`), стили и локальные шрифты, `tools/check.sh`, `tools/ui-check.mjs`, `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, снимки `docs/screens/root-mobile.png` и `root-dark-mobile.png`, обновлённый `AGENTS.md`.
 - Рабочий каталог Machinist `anoir-factory` создан и хранится в приватном GitHub `91t4U8efio/anoir-factory`. Пайплайн `leptos` исправлен после T-01: checkout → implement → review → revise → verify → publish → merge-gate → merge. Автомерж выключен. Панель и раннер запущены, слот 1.
 - Защита `main`: не включена. GitHub вернул 403 «Upgrade to GitHub Pro or make this repository public to enable this feature» и на branch protection, и на rulesets: приватный репозиторий на бесплатном тарифе. Нужно решение владельца: GitHub Pro, публичный репозиторий или ручной регламент без защиты ветки.
