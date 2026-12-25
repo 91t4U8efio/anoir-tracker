@@ -4,9 +4,9 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos_router::hooks::{use_location, use_navigate};
 
-use crate::auth::{login_href, percent_encode};
-use crate::demo::{SessionRole, Visibility};
+use crate::demo::Visibility;
 use crate::film::{format_rating, next_rating, poster_available, review_date_label, review_text};
+use crate::params::percent_encode;
 use crate::routes::Page;
 use crate::store::DemoStore;
 
@@ -108,14 +108,8 @@ pub fn FilmPage() -> impl IntoView {
                 };
 
                 let navigate = use_navigate();
-                let is_guest = store_main.role() == SessionRole::Guest;
-                let film_path = format!("/films/{id}");
-                let login_target = login_href(Some(&film_path), None);
-
                 let note = store_main.note_for_film(&id);
-                let note_href = if is_guest {
-                    login_target.clone()
-                } else if let Some(note) = &note {
+                let note_href = if let Some(note) = &note {
                     format!("/notes/{}/edit", note.id)
                 } else {
                     format!("/notes/new?film={}", percent_encode(&id))
@@ -185,49 +179,28 @@ pub fn FilmPage() -> impl IntoView {
 
                 // Кнопка «Хочу посмотреть».
                 let store_want = store_main.clone();
-                let nav_want = navigate.clone();
-                let login_want = login_target.clone();
                 let id_want = id.clone();
                 let want_click = move |_| {
-                    if store_want.role() == SessionRole::Guest {
-                        nav_want(&login_want, Default::default());
-                    } else {
-                        store_want.toggle_watchlist(&id_want);
-                    }
+                    store_want.toggle_watchlist(&id_want);
                 };
 
                 // Кнопка «Посмотрел».
                 let store_watched = store_main.clone();
-                let nav_watched = navigate.clone();
-                let login_watched = login_target.clone();
                 let id_watched = id.clone();
                 let watched_click = move |_| {
-                    if store_watched.role() == SessionRole::Guest {
-                        nav_watched(&login_watched, Default::default());
-                    } else {
-                        store_watched.toggle_watched(&id_watched);
-                    }
+                    store_watched.toggle_watched(&id_watched);
                 };
 
                 // Кнопка «Добавить в плейлист».
-                let store_sheet = store_main.clone();
-                let nav_sheet = navigate.clone();
-                let login_sheet = login_target.clone();
                 let sheet_click = move |_| {
-                    if store_sheet.role() == SessionRole::Guest {
-                        nav_sheet(&login_sheet, Default::default());
-                    } else {
-                        feedback.set(None);
-                        sheet_open.set(true);
-                    }
+                    feedback.set(None);
+                    sheet_open.set(true);
                 };
 
                 let id_stars = id.clone();
                 let stars = (1u8..=5)
                     .map(|star| {
                         let store_star = store_main.clone();
-                        let nav_star = navigate.clone();
-                        let login_star = login_target.clone();
                         let id_star = id_stars.clone();
                         let current = rating;
                         let is_on = current.is_some_and(|value| value >= f32::from(star));
@@ -244,10 +217,6 @@ pub fn FilmPage() -> impl IntoView {
                         let pressed = if is_on || is_half { "true" } else { "false" };
                         let aria = format!("Оценка {star}");
                         let click = move |_| {
-                            if store_star.role() == SessionRole::Guest {
-                                nav_star(&login_star, Default::default());
-                                return;
-                            }
                             let current = store_star
                                 .note_for_film(&id_star)
                                 .and_then(|note| note.rating);
@@ -296,7 +265,7 @@ pub fn FilmPage() -> impl IntoView {
                             .next()
                             .map(|ch| ch.to_uppercase().collect::<String>())
                             .unwrap_or_default();
-                        let is_own = current_user_id == Some(note.user_id.as_str());
+                        let is_own = current_user_id == note.user_id;
                         let card_class = if is_own { "review review--own" } else { "review" };
                         let date = review_date_label(&note.watched_on);
                         let score = note.rating.map(|rating| {
@@ -466,10 +435,7 @@ pub fn FilmPage() -> impl IntoView {
                     (playlist, count, cover)
                 })
                 .collect();
-            let limit_reached = store_sheet.playlist_limit_reached();
-            let film_path = format!("/films/{id}");
             let create_href = format!("/playlists/new?film={}", percent_encode(&id));
-            let subscribe_href = format!("/subscribe?next={}", percent_encode(&film_path));
 
             let items = playlists
                 .into_iter()
@@ -517,38 +483,6 @@ pub fn FilmPage() -> impl IntoView {
                 })
                 .collect_view();
 
-            let create_action = if limit_reached {
-                view! {
-                    <div class="notice" style="margin:10px 0 0">
-                        <span class="notice__label">"Лимит бесплатного"</span>
-                        <p class="notice__text">
-                            "Достигнут лимит 3 плейлиста. Новый плейлист доступен по подписке на клуб."
-                        </p>
-                    </div>
-                    <div class="sheet__actions">
-                        <NavLink href=subscribe_href class="btn btn--line btn--block">
-                            <svg viewBox="0 0 16 16" aria-hidden="true">
-                                <path
-                                    d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"
-                                    fill="currentColor"
-                                />
-                            </svg>
-                            "Создать новый плейлист"
-                        </NavLink>
-                    </div>
-                }
-                .into_any()
-            } else {
-                view! {
-                    <div class="sheet__actions">
-                        <NavLink href=create_href class="btn btn--line btn--block">
-                            "＋ Создать новый плейлист"
-                        </NavLink>
-                    </div>
-                }
-                .into_any()
-            };
-
             Some(view! {
                 <div class="sheet-scrim" on:click=move |_| sheet_open.set(false)>
                     <section
@@ -573,7 +507,11 @@ pub fn FilmPage() -> impl IntoView {
                             </button>
                         </div>
                         <div class="sheet__list">{items}</div>
-                        {create_action}
+                        <div class="sheet__actions">
+                            <NavLink href=create_href class="btn btn--line btn--block">
+                                "＋ Создать новый плейлист"
+                            </NavLink>
+                        </div>
                     </section>
                 </div>
             })

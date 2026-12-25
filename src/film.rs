@@ -1,8 +1,7 @@
 //! Правила карточки фильма S-06: оценки, отметки, плейлисты и отзывы.
 
 use crate::demo::{
-    demo_date, DemoData, Film, FilmNote, FilmWatch, PlaylistItem, SessionRole, WatchlistItem,
-    DEMO_NOW,
+    demo_date, DemoData, Film, FilmNote, FilmWatch, PlaylistItem, WatchlistItem, DEMO_NOW,
 };
 
 /// Результат добавления фильма в плейлист.
@@ -262,11 +261,6 @@ pub fn add_film_to_playlist(
     PlaylistAdd::Added
 }
 
-/// Достигнут ли лимит бесплатного: 3 своих плейлиста.
-pub fn playlist_limit_reached(role: SessionRole, own_playlists: usize) -> bool {
-    role == SessionRole::Free && own_playlists >= 3
-}
-
 /// Опубликованные отзывы фильма: только `is_published`, без удалённых, в порядке данных.
 pub fn published_reviews(data: &DemoData, film_id: &str) -> Vec<FilmNote> {
     data.film_notes
@@ -483,16 +477,6 @@ mod tests {
             .iter()
             .filter(|playlist| playlist.owner_id == "maria")
             .all(|playlist| playlist.kind == PlaylistKind::User));
-    }
-
-    #[test]
-    fn free_playlist_limit_is_three() {
-        assert!(playlist_limit_reached(SessionRole::Free, 3));
-        assert!(playlist_limit_reached(SessionRole::Free, 4));
-        assert!(!playlist_limit_reached(SessionRole::Free, 2));
-        assert!(!playlist_limit_reached(SessionRole::Paid, 3));
-        assert!(!playlist_limit_reached(SessionRole::Host, 3));
-        assert!(!playlist_limit_reached(SessionRole::Guest, 3));
     }
 
     #[test]

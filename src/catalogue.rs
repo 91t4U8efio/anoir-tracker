@@ -1,10 +1,10 @@
 //! Картотека: чистые функции поиска, фильтрации и сбора данных для витрин и полных списков.
 
-use crate::auth::{percent_encode, query_param};
 use crate::demo::{
     Club, ClubScreening, DemoData, Film, Influencer, PlaylistKind, ScreeningStatus, Visibility,
     DEMO_NOW,
 };
+use crate::params::{percent_encode, query_param};
 
 /// Тип раздела картотеки. Порядок вариантов задаёт порядок витрин и групп поиска.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

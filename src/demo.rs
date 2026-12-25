@@ -62,32 +62,6 @@ pub fn demo_datetime(offset_days: i32, time: &str) -> String {
     format!("{}T{time}Z", demo_date(offset_days))
 }
 
-/// Роль сессии в демо.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SessionRole {
-    Guest,
-    Free,
-    Paid,
-    Host,
-}
-
-impl SessionRole {
-    /// Идентификатор текущего пользователя для роли.
-    pub fn user_id(self) -> Option<&'static str> {
-        match self {
-            SessionRole::Guest => None,
-            SessionRole::Free | SessionRole::Paid => Some("maria"),
-            SessionRole::Host => Some("anuar"),
-        }
-    }
-
-    /// Есть ли у роли платные права (платный или ведущий).
-    pub fn is_paid(self) -> bool {
-        matches!(self, SessionRole::Paid | SessionRole::Host)
-    }
-}
-
 /// Роль аккаунта пользователя в модели данных.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -409,7 +383,6 @@ pub struct DemoData {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PersistedState {
     pub version: u32,
-    pub role: SessionRole,
     pub data: DemoData,
 }
 

@@ -5,9 +5,7 @@ use leptos_router::components::{Route, Router, Routes};
 use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::path;
 
-use crate::auth::{login_href, parse_login, LoginState};
-use crate::catalogue_page::{CataloguePage, GuestHome};
-use crate::demo::SessionRole;
+use crate::catalogue_page::CataloguePage;
 use crate::film_page::FilmPage;
 use crate::routes::{Page, Tab};
 use crate::store::DemoStore;
@@ -53,7 +51,6 @@ fn Shell() -> impl IntoView {
     });
 
     let active = move || page.get().tab();
-    let is_login = move || page.get() == Page::Login;
     let is_film = move || matches!(page.get(), Page::Film(_));
 
     let history = RwSignal::new(Vec::<String>::new());
@@ -70,16 +67,7 @@ fn Shell() -> impl IntoView {
     view! {
         <div class="phone">
             {move || {
-                if is_login() {
-                    view! {
-                        <header class="actionbar">
-                            <div class="wrap actionbar__inner">
-                                <h1 class="actionbar__title">"Вход"</h1>
-                            </div>
-                        </header>
-                    }
-                    .into_any()
-                } else if is_film() {
+                if is_film() {
                     view! { <FilmActionbar/> }.into_any()
                 } else {
                     view! { <Topbar/> }.into_any()
@@ -87,10 +75,8 @@ fn Shell() -> impl IntoView {
             }}
 
             <Routes fallback=|| view! { <StubPage/> }>
-                <Route path=path!("/") view=RootPage/>
-                <Route path=path!("/login") view=LoginPage/>
+                <Route path=path!("/") view=StubPage/>
                 <Route path=path!("/demo") view=DemoPage/>
-                <Route path=path!("/subscribe") view=SubscribePage/>
                 <Route path=path!("/films") view=CataloguePage/>
                 <Route path=path!("/films/:id") view=FilmPage/>
                 <Route path=path!("/notes") view=StubPage/>
@@ -158,18 +144,11 @@ fn FilmActionbar() -> impl IntoView {
 
 #[component]
 fn Topbar() -> impl IntoView {
-    let store = expect_context::<DemoStore>();
     view! {
         <header class="topbar">
             <div class="wrap topbar__inner">
                 <AppLink href="/" class="brand"><i></i>"Киноклуб"</AppLink>
-                {move || {
-                    if store.role() == SessionRole::Guest {
-                        view! { <GuestButton/> }.into_any()
-                    } else {
-                        view! { <UserButton/> }.into_any()
-                    }
-                }}
+                <UserButton/>
             </div>
         </header>
     }
@@ -199,35 +178,6 @@ fn AppLink(
 }
 
 #[component]
-fn GuestButton() -> impl IntoView {
-    let location = use_location();
-    let pathname = location.pathname;
-    let search = location.search;
-    let navigate = use_navigate();
-    let target = move || {
-        let mut current = pathname.get_untracked();
-        let query = search.get_untracked();
-        if !query.is_empty() {
-            if !query.starts_with('?') {
-                current.push('?');
-            }
-            current.push_str(&query);
-        }
-        login_href(Some(&current), None)
-    };
-    let href = target;
-    let onclick = move |ev: web_sys::MouseEvent| {
-        if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
-            return;
-        }
-        ev.prevent_default();
-        let next = target();
-        navigate(&next, Default::default());
-    };
-    view! { <a href=href class="login" on:click=onclick>"Войти"</a> }
-}
-
-#[component]
 fn UserButton() -> impl IntoView {
     view! {
         <AppLink href="/profile" class="iconbtn" aria_label="Профиль" title="Профиль">
@@ -238,168 +188,6 @@ fn UserButton() -> impl IntoView {
         </AppLink>
     }
 }
-
-#[component]
-fn LoginPage() -> impl IntoView {
-    let location = use_location();
-    let search = location.search;
-    view! {
-        <main class="wrap main">
-            {move || match parse_login(&search.get()).state {
-                LoginState::Ready => view! { <LoginReady/> }.into_any(),
-                LoginState::Expired => view! { <LoginExpired/> }.into_any(),
-                LoginState::MiniApp => view! { <LoginMiniApp/> }.into_any(),
-            }}
-        </main>
-    }
-}
-
-#[component]
-fn LoginReady() -> impl IntoView {
-    let location = use_location();
-    let search = location.search;
-    let store = expect_context::<DemoStore>();
-    let navigate = use_navigate();
-    let onclick = move |_: web_sys::MouseEvent| {
-        let destination = parse_login(&search.get_untracked()).destination();
-        store.set_role(SessionRole::Paid);
-        navigate(&destination, Default::default());
-    };
-    view! {
-        <section class="auth-card" aria-labelledby="login-title">
-            <span class="auth-card__eyebrow">"Киноклуб · без пароля"</span>
-            <h2 class="auth-card__title" id="login-title">"Вход через Telegram"</h2>
-            <p class="auth-card__lead">
-                "Откроется Telegram-бот. Подтвердите вход там, и вы вернётесь на нужный экран."
-            </p>
-            <button class="btn btn--primary btn--block auth-card__btn" type="button" on:click=onclick>
-                "Войти через Telegram"
-            </button>
-        </section>
-
-        <div class="waiting" role="status">
-            <span class="waiting__dot" aria-hidden="true"></span>
-            <span class="waiting__body">
-                <span class="waiting__title">"Ожидаем подтверждение в боте…"</span>
-                <span class="waiting__text">
-                    "Ссылка одноразовая. После подтверждения она перестанет работать."
-                </span>
-            </span>
-        </div>
-
-        <section class="block" aria-labelledby="steps-title">
-            <div class="section-head">
-                <h2 class="section-title" id="steps-title">"Как войти"</h2>
-            </div>
-            <div class="info-card">
-                <div class="info-row"><b>"1"</b><span>"Нажмите «Войти через Telegram»."</span></div>
-                <div class="info-row"><b>"2"</b><span>"Подтвердите вход в Telegram-боте."</span></div>
-                <div class="info-row">
-                    <b>"3"</b>
-                    <span>"Вернитесь в приложение. Экран откроется сам."</span>
-                </div>
-            </div>
-        </section>
-    }
-}
-
-#[component]
-fn LoginNotice(kind: LoginNoticeKind) -> impl IntoView {
-    let location = use_location();
-    let search = location.search;
-    let navigate = use_navigate();
-    let label = match kind {
-        LoginNoticeKind::Expired => "Ссылка не действует",
-        LoginNoticeKind::MiniApp => "Вход из Mini App не выполнен",
-    };
-    let text = match kind {
-        LoginNoticeKind::Expired => {
-            "Одноразовая ссылка истекла или уже использована. Получите новую ссылку и подтвердите вход в боте."
-        }
-        LoginNoticeKind::MiniApp => {
-            "Не удалось проверить данные входа. Возможно, они устарели. Войдите через сайт."
-        }
-    };
-    let eyebrow = match kind {
-        LoginNoticeKind::Expired => "Киноклуб · без пароля",
-        LoginNoticeKind::MiniApp => "Киноклуб · запасной вход",
-    };
-    let title = match kind {
-        LoginNoticeKind::Expired => "Вход через Telegram",
-        LoginNoticeKind::MiniApp => "Вход через сайт",
-    };
-    let lead = match kind {
-        LoginNoticeKind::Expired => {
-            "Новая ссылка откроет Telegram-бота. Подтвердите вход там, и вы вернётесь на нужный экран."
-        }
-        LoginNoticeKind::MiniApp => {
-            "Войдите через Telegram на сайте. После входа вернём вас в приложение."
-        }
-    };
-    let button = match kind {
-        LoginNoticeKind::Expired => "Получить новую ссылку",
-        LoginNoticeKind::MiniApp => "Войти через сайт",
-    };
-    let href = move || {
-        let params = parse_login(&search.get());
-        login_href(params.next.as_deref(), params.intent.as_deref())
-    };
-    let target = href;
-    let onclick = move |ev: web_sys::MouseEvent| {
-        if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
-            return;
-        }
-        ev.prevent_default();
-        let href = target();
-        navigate(&href, Default::default());
-    };
-    view! {
-        <div class="notice" role="alert">
-            <span class="notice__label">{label}</span>
-            <p class="notice__text">{text}</p>
-        </div>
-
-        <section class="auth-card" aria-labelledby="login-title">
-            <span class="auth-card__eyebrow">{eyebrow}</span>
-            <h2 class="auth-card__title" id="login-title">{title}</h2>
-            <p class="auth-card__lead">{lead}</p>
-            <a class="btn btn--primary btn--block auth-card__btn" href=href on:click=onclick>
-                {button}
-            </a>
-        </section>
-    }
-}
-
-#[derive(Clone, Copy)]
-enum LoginNoticeKind {
-    Expired,
-    MiniApp,
-}
-
-#[component]
-fn LoginExpired() -> impl IntoView {
-    view! { <LoginNotice kind=LoginNoticeKind::Expired/> }
-}
-
-#[component]
-fn LoginMiniApp() -> impl IntoView {
-    view! { <LoginNotice kind=LoginNoticeKind::MiniApp/> }
-}
-
-const ROLES: [(SessionRole, &str, &str); 4] = [
-    (SessionRole::Guest, "Гость", "без входа"),
-    (
-        SessionRole::Free,
-        "Бесплатный",
-        "Мария К. без активной подписки",
-    ),
-    (
-        SessionRole::Paid,
-        "Платный",
-        "Мария К. с активной подпиской",
-    ),
-    (SessionRole::Host, "Ведущий", "Ануар Тлегенов"),
-];
 
 #[component]
 fn DemoPage() -> impl IntoView {
@@ -417,45 +205,6 @@ fn DemoPage() -> impl IntoView {
             <div class="page-head">
                 <h1>"Демо"</h1>
             </div>
-
-            <section class="block" aria-labelledby="demo-role-title">
-                <div class="section-head">
-                    <h2 class="section-title" id="demo-role-title">"Роль"</h2>
-                </div>
-                <div class="info-card">
-                    {ROLES
-                        .into_iter()
-                        .map(|(role, title, hint)| {
-                            let store_on = store.clone();
-                            let is_on = move || store_on.role() == role;
-                            let store_pressed = store.clone();
-                            let pressed = move || {
-                                if store_pressed.role() == role {
-                                    "true"
-                                } else {
-                                    "false"
-                                }
-                            };
-                            let store_click = store.clone();
-                            view! {
-                                <button
-                                    type="button"
-                                    class="info-row demo-option"
-                                    class:is-on=is_on
-                                    aria-pressed=pressed
-                                    on:click=move |_| store_click.set_role(role)
-                                >
-                                    <b>{role_mark(role)}</b>
-                                    <span>
-                                        <span class="demo-option__title">{title}</span>
-                                        <span class="demo-option__hint">{hint}</span>
-                                    </span>
-                                </button>
-                            }
-                        })
-                        .collect_view()}
-                </div>
-            </section>
 
             <section class="block" aria-labelledby="demo-theme-title">
                 <div class="section-head">
@@ -499,42 +248,6 @@ fn DemoPage() -> impl IntoView {
                 </button>
             </section>
         </main>
-    }
-}
-
-fn role_mark(role: SessionRole) -> &'static str {
-    match role {
-        SessionRole::Guest => "—",
-        SessionRole::Free => "F",
-        SessionRole::Paid => "P",
-        SessionRole::Host => "H",
-    }
-}
-
-#[component]
-fn SubscribePage() -> impl IntoView {
-    view! {
-        <main class="wrap main">
-            <div class="page-head">
-                <h1>"Подписка на клуб"</h1>
-            </div>
-            <p class="page-lead">"Оплата подписки в демо недоступна."</p>
-            <div class="block" style="margin-top: 14px">
-                <AppLink href="/demo" class="btn btn--primary">"Открыть демо"</AppLink>
-            </div>
-        </main>
-    }
-}
-
-#[component]
-fn RootPage() -> impl IntoView {
-    let store = expect_context::<DemoStore>();
-    move || {
-        if store.role() == SessionRole::Guest {
-            view! { <GuestHome/> }.into_any()
-        } else {
-            view! { <StubPage/> }.into_any()
-        }
     }
 }
 

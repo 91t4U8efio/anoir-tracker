@@ -6,7 +6,7 @@ use leptos::prelude::{Get, GetUntracked, ReadSignal, RwSignal, Set, Update};
 
 use crate::demo::{
     Club, DemoData, Film, FilmNote, Influencer, PersistedState, Playlist, PlaylistItem, Post,
-    PostVote, Question, QuestionVote, SessionRole, User,
+    PostVote, Question, QuestionVote, User,
 };
 use crate::demo_data::initial_data;
 
@@ -16,11 +16,13 @@ pub const STATE_VERSION: u32 = 1;
 /// Ключ демо-состояния в `localStorage`. Ключ темы `anoir.theme` не затрагивается.
 pub const STORAGE_KEY: &str = "anoir.demo.v1";
 
-/// Начальное состояние: роль `paid` и начальные данные.
+/// Идентификатор единственного пользователя демо: Мария К. с активной подпиской.
+pub const CURRENT_USER_ID: &str = "maria";
+
+/// Начальное состояние: начальные данные платного пользователя.
 pub fn initial_state() -> PersistedState {
     PersistedState {
         version: STATE_VERSION,
-        role: SessionRole::Paid,
         data: initial_data(),
     }
 }
@@ -35,20 +37,6 @@ pub fn parse_state(raw: &str) -> Option<PersistedState> {
 /// Сериализует состояние для `localStorage`.
 pub fn serialize_state(state: &PersistedState) -> String {
     serde_json::to_string(state).expect("demo state is always serializable")
-}
-
-/// Проверяет `next`: только локальный путь, начинается с одного `/` и не с `//`.
-/// Управляющие ASCII-символы и обратный слэш отклоняются.
-pub fn is_valid_next(next: &str) -> bool {
-    let Some(rest) = next.strip_prefix('/') else {
-        return false;
-    };
-    !rest.starts_with('/') && !next.chars().any(|c| c.is_ascii_control() || c == '\\')
-}
-
-/// Возвращает безопасный `next` или `None`, если путь отклонён.
-pub fn validate_next(next: &str) -> Option<String> {
-    is_valid_next(next).then(|| next.to_string())
 }
 
 /// Хранилище браузера или тестовый бэкенд.
@@ -147,35 +135,13 @@ impl DemoStore {
         self.state.get().data
     }
 
-    /// Текущая роль сессии.
-    pub fn role(&self) -> SessionRole {
-        self.state.get().role
-    }
-
-    /// Переключает роль и сохраняет состояние.
-    pub fn set_role(&self, role: SessionRole) {
-        self.state.update(|state| {
-            state.role = role;
-            if let Some(maria) = state.data.users.iter_mut().find(|user| user.id == "maria") {
-                if let Some(subscription) = &mut maria.subscription {
-                    match role {
-                        SessionRole::Free => subscription.active = false,
-                        SessionRole::Paid => subscription.active = true,
-                        SessionRole::Guest | SessionRole::Host => {}
-                    }
-                }
-            }
-        });
-        self.save();
-    }
-
     /// Изменяет данные и сохраняет состояние.
     pub fn update_data(&self, f: impl FnOnce(&mut DemoData)) {
         self.state.update(|state| f(&mut state.data));
         self.save();
     }
 
-    /// Сбрасывает состояние к начальным данным и роли `paid`.
+    /// Сбрасывает состояние к начальным данным.
     pub fn reset(&self) {
         self.state.set(initial_state());
         self.save();
@@ -186,32 +152,19 @@ impl DemoStore {
         self.storage.set(STORAGE_KEY, &raw);
     }
 
-    /// Идентификатор текущего пользователя или `None` для гостя.
-    pub fn current_user_id(&self) -> Option<&'static str> {
-        self.role().user_id()
+    /// Идентификатор текущего пользователя демо.
+    pub fn current_user_id(&self) -> &'static str {
+        CURRENT_USER_ID
     }
 
-    /// Текущий пользователь с учётом роли. У бесплатного подписка неактивна.
+    /// Текущий пользователь демо.
     pub fn current_user(&self) -> Option<User> {
-        let state = self.state.get();
-        let user_id = state.role.user_id()?;
-        let mut user = state
+        self.state
+            .get()
             .data
             .users
-            .iter()
-            .find(|user| user.id == user_id)?
-            .clone();
-        if state.role == SessionRole::Free {
-            if let Some(subscription) = &mut user.subscription {
-                subscription.active = false;
-            }
-        }
-        Some(user)
-    }
-
-    /// Есть ли у текущей роли платные права.
-    pub fn is_paid(&self) -> bool {
-        self.role().is_paid()
+            .into_iter()
+            .find(|user| user.id == CURRENT_USER_ID)
     }
 
     /// Все фильмы.
@@ -232,9 +185,7 @@ impl DemoStore {
     /// Заметки текущего пользователя без мягко удалённых, сначала новые.
     pub fn notes(&self) -> Vec<FilmNote> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         let mut notes: Vec<FilmNote> = state
             .data
             .film_notes
@@ -252,9 +203,7 @@ impl DemoStore {
     /// «Хочу посмотреть» текущего пользователя в порядке добавления.
     pub fn watchlist(&self) -> Vec<Film> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         let mut items: Vec<_> = state
             .data
             .watchlist_items
@@ -278,9 +227,7 @@ impl DemoStore {
     /// «Просмотренные»: объединение заметок, личных отметок и отметок показа без дублей.
     pub fn watched(&self) -> Vec<Film> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         let mut sources: Vec<(String, String)> = Vec::new();
 
         for note in &state.data.film_notes {
@@ -329,9 +276,7 @@ impl DemoStore {
     /// Свои пользовательские плейлисты текущего пользователя.
     pub fn own_playlists(&self) -> Vec<Playlist> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         state
             .data
             .playlists
@@ -370,9 +315,7 @@ impl DemoStore {
     /// Отслеживания текущего пользователя: плейлисты, подборки, клубы и ведущие.
     pub fn follows(&self) -> Follows {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Follows::default();
-        };
+        let user_id = CURRENT_USER_ID;
         let playlist_ids: Vec<String> = state
             .data
             .playlist_follows
@@ -435,9 +378,7 @@ impl DemoStore {
     /// Новые фильмы отслеживаемой подборки или плейлиста: добавленные после `last_seen_at`.
     pub fn new_film_ids(&self, playlist_id: &str) -> Vec<String> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         let Some(follow) = state
             .data
             .playlist_follows
@@ -479,9 +420,7 @@ impl DemoStore {
     /// Голоса текущего пользователя за посты.
     pub fn post_votes(&self) -> Vec<PostVote> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         state
             .data
             .post_votes
@@ -493,9 +432,7 @@ impl DemoStore {
     /// Голоса текущего пользователя за вопросы.
     pub fn question_votes(&self) -> Vec<QuestionVote> {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return Vec::new();
-        };
+        let user_id = CURRENT_USER_ID;
         state
             .data
             .question_votes
@@ -518,8 +455,7 @@ impl DemoStore {
     /// Заметка текущего пользователя к фильму без мягко удалённых.
     pub fn note_for_film(&self, film_id: &str) -> Option<FilmNote> {
         let state = self.state.get();
-        let user_id = state.role.user_id()?;
-        crate::film::find_note(&state.data, user_id, film_id).cloned()
+        crate::film::find_note(&state.data, CURRENT_USER_ID, film_id).cloned()
     }
 
     /// Опубликованные отзывы фильма любых авторов в порядке данных.
@@ -529,78 +465,54 @@ impl DemoStore {
 
     /// Ставит оценку фильму текущего пользователя.
     pub fn rate_film(&self, film_id: &str, rating: f32) {
-        let Some(user_id) = self.current_user_id() else {
-            return;
-        };
         self.update_data(|data| {
-            crate::film::set_rating(data, user_id, film_id, Some(rating));
+            crate::film::set_rating(data, CURRENT_USER_ID, film_id, Some(rating));
         });
     }
 
     /// Снимает оценку фильма у текущего пользователя.
     pub fn clear_film_rating(&self, film_id: &str) {
-        let Some(user_id) = self.current_user_id() else {
-            return;
-        };
         self.update_data(|data| {
-            crate::film::set_rating(data, user_id, film_id, None);
+            crate::film::set_rating(data, CURRENT_USER_ID, film_id, None);
         });
     }
 
     /// Отмечен ли фильм просмотренным текущим пользователем.
     pub fn is_watched(&self, film_id: &str) -> bool {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return false;
-        };
+        let user_id = CURRENT_USER_ID;
         crate::film::is_watched(&state.data, user_id, film_id)
     }
 
     /// Есть ли фильм в «Хочу посмотреть» текущего пользователя.
     pub fn is_in_watchlist(&self, film_id: &str) -> bool {
         let state = self.state.get();
-        let Some(user_id) = state.role.user_id() else {
-            return false;
-        };
+        let user_id = CURRENT_USER_ID;
         crate::film::is_in_watchlist(&state.data, user_id, film_id)
     }
 
     /// Переключает отметку «Посмотрел» на карточке фильма.
     pub fn toggle_watched(&self, film_id: &str) {
-        let Some(user_id) = self.current_user_id() else {
-            return;
-        };
         self.update_data(|data| {
-            crate::film::toggle_watched(data, user_id, film_id);
+            crate::film::toggle_watched(data, CURRENT_USER_ID, film_id);
         });
     }
 
     /// Переключает фильм в «Хочу посмотреть».
     pub fn toggle_watchlist(&self, film_id: &str) {
-        let Some(user_id) = self.current_user_id() else {
-            return;
-        };
         self.update_data(|data| {
-            crate::film::toggle_watchlist(data, user_id, film_id);
+            crate::film::toggle_watchlist(data, CURRENT_USER_ID, film_id);
         });
     }
 
     /// Добавляет фильм в конец своего плейлиста. `true` — фильм добавлен.
     pub fn add_film_to_playlist(&self, playlist_id: &str, film_id: &str) -> bool {
-        let Some(user_id) = self.current_user_id() else {
-            return false;
-        };
         let mut added = false;
         self.update_data(|data| {
-            added = crate::film::add_film_to_playlist(data, user_id, playlist_id, film_id)
+            added = crate::film::add_film_to_playlist(data, CURRENT_USER_ID, playlist_id, film_id)
                 == crate::film::PlaylistAdd::Added;
         });
         added
-    }
-
-    /// Достигнут ли лимит бесплатного на создание плейлистов.
-    pub fn playlist_limit_reached(&self) -> bool {
-        crate::film::playlist_limit_reached(self.role(), self.own_playlists().len())
     }
 
     /// Все видимые вопросы показа.
@@ -666,7 +578,6 @@ pub(crate) mod tests {
             let store = store();
             let state = store.snapshot();
             assert_eq!(state.version, STATE_VERSION);
-            assert_eq!(state.role, SessionRole::Paid);
             let data = &state.data;
 
             // Фильмы и пользователи.
@@ -985,35 +896,26 @@ pub(crate) mod tests {
         untrack(|| {
             let storage = Arc::new(MemoryStorage::default());
             let store = DemoStore::with_storage(storage.clone());
-            assert_eq!(store.role(), SessionRole::Paid);
+            assert_eq!(store.current_user_id(), CURRENT_USER_ID);
+            assert_eq!(store.current_user().unwrap().display_name, "Мария К.");
 
-            store.set_role(SessionRole::Host);
-            let saved = storage.get(STORAGE_KEY).expect("состояние сохранено");
-            assert!(saved.contains("\"host\""));
-            assert!(storage.get("anoir.theme").is_none());
-            assert_eq!(STORAGE_KEY, "anoir.demo.v1");
-
-            let reloaded = DemoStore::with_storage(storage.clone());
-            assert_eq!(reloaded.role(), SessionRole::Host);
-            assert_eq!(
-                reloaded.current_user().unwrap().display_name,
-                "Ануар Тлегенов"
-            );
-
-            reloaded.set_role(SessionRole::Paid);
-            reloaded.update_data(|data| {
+            store.update_data(|data| {
                 data.users
                     .iter_mut()
                     .find(|user| user.id == "maria")
                     .unwrap()
                     .bio = "Новое описание".to_string();
             });
-            let reloaded_again = DemoStore::with_storage(storage.clone());
-            assert_eq!(reloaded_again.current_user().unwrap().bio, "Новое описание");
+            let saved = storage.get(STORAGE_KEY).expect("состояние сохранено");
+            assert!(saved.contains("\"maria\""));
+            assert!(storage.get("anoir.theme").is_none());
+            assert_eq!(STORAGE_KEY, "anoir.demo.v1");
 
-            reloaded_again.reset();
+            let reloaded = DemoStore::with_storage(storage.clone());
+            assert_eq!(reloaded.current_user().unwrap().bio, "Новое описание");
+
+            reloaded.reset();
             let after_reset = DemoStore::with_storage(storage);
-            assert_eq!(after_reset.role(), SessionRole::Paid);
             assert_eq!(after_reset.snapshot(), initial_state());
         });
     }
@@ -1026,10 +928,10 @@ pub(crate) mod tests {
                 "{".to_string(),
                 "null".to_string(),
                 "[]".to_string(),
-                r#"{"version":1,"role":"paid"}"#.to_string(),
-                r#"{"version":1,"role":"unknown","data":{}}"#.to_string(),
-                r#"{"version":1,"role":"paid","data":"oops"}"#.to_string(),
-                r#"{"version":1,"role":"paid","data":{"users":"oops"}}"#.to_string(),
+                r#"{"version":1}"#.to_string(),
+                r#"{"version":1,"data":{}}"#.to_string(),
+                r#"{"version":1,"data":"oops"}"#.to_string(),
+                r#"{"version":1,"data":{"users":"oops"}}"#.to_string(),
             ];
             let mut unknown_version = serde_json::to_value(initial_state()).unwrap();
             unknown_version["version"] = serde_json::json!(999);
@@ -1045,75 +947,11 @@ pub(crate) mod tests {
                 let storage = Arc::new(MemoryStorage::default());
                 storage.set(STORAGE_KEY, &raw);
                 let store = DemoStore::with_storage(storage);
-                assert_eq!(store.role(), SessionRole::Paid, "raw: {raw}");
+                assert_eq!(store.current_user_id(), CURRENT_USER_ID, "raw: {raw}");
                 assert_eq!(store.films().len(), 9, "raw: {raw}");
                 assert_eq!(store.notes().len(), 4, "raw: {raw}");
                 assert_eq!(store.watched().len(), 5, "raw: {raw}");
             }
-        });
-    }
-
-    #[test]
-    fn role_switching_and_persistence() {
-        untrack(|| {
-            let storage = Arc::new(MemoryStorage::default());
-            let store = DemoStore::with_storage(storage.clone());
-
-            store.set_role(SessionRole::Guest);
-            assert!(store.current_user().is_none());
-            assert!(store.notes().is_empty());
-            assert!(store.watchlist().is_empty());
-            assert!(store.watched().is_empty());
-            assert!(store.own_playlists().is_empty());
-            assert!(!store.is_paid());
-
-            store.set_role(SessionRole::Free);
-            let maria = store.current_user().unwrap();
-            assert_eq!(maria.id, "maria");
-            assert_eq!(maria.display_name, "Мария К.");
-            assert!(!maria.subscription.unwrap().active);
-            assert!(!store.is_paid());
-            assert_eq!(store.notes().len(), 4);
-            assert!(
-                !store
-                    .snapshot()
-                    .data
-                    .users
-                    .iter()
-                    .find(|user| user.id == "maria")
-                    .unwrap()
-                    .subscription
-                    .as_ref()
-                    .unwrap()
-                    .active
-            );
-
-            store.set_role(SessionRole::Paid);
-            let maria = store.current_user().unwrap();
-            assert!(maria.subscription.unwrap().active);
-            assert!(store.is_paid());
-            assert!(
-                store
-                    .snapshot()
-                    .data
-                    .users
-                    .iter()
-                    .find(|user| user.id == "maria")
-                    .unwrap()
-                    .subscription
-                    .as_ref()
-                    .unwrap()
-                    .active
-            );
-
-            store.set_role(SessionRole::Host);
-            let anuar = store.current_user().unwrap();
-            assert_eq!(anuar.id, "anuar");
-            assert_eq!(anuar.display_name, "Ануар Тлегенов");
-            assert!(store.is_paid());
-
-            let reloaded = DemoStore::with_storage(storage);
-            assert_eq!(reloaded.role(), SessionRole::Host);
         });
     }
 
@@ -1148,7 +986,6 @@ pub(crate) mod tests {
             assert!(saved.is_in_watchlist("sunrise"));
             assert_eq!(saved.playlist_items("vechernee-kino").len(), 4);
 
-            saved.set_role(SessionRole::Guest);
             saved.rate_film("zodiac", 5.0);
             saved.toggle_watchlist("zodiac");
             assert!(saved
@@ -1156,42 +993,9 @@ pub(crate) mod tests {
                 .data
                 .film_notes
                 .iter()
-                .all(|note| !(note.user_id == "maria" && note.film_id == "zodiac")));
-        });
-    }
-
-    #[test]
-    fn next_validation_accepts_only_local_paths() {
-        untrack(|| {
-            for valid in [
-                "/",
-                "/films",
-                "/films/drive",
-                "/club/anuar/screenings/active?tab=posts#q",
-                "/subscribe?next=%2F",
-            ] {
-                assert!(is_valid_next(valid), "должен приниматься: {valid}");
-                assert_eq!(validate_next(valid).as_deref(), Some(valid));
-            }
-            for invalid in [
-                "",
-                "films",
-                "//host",
-                "http://example.com",
-                "https://example.com/path",
-                "javascript:alert(1)",
-                "/\\host",
-                "///host",
-                "/\\",
-                "/\t/evil",
-                "/\n/evil",
-                "/\r/evil",
-                "/films/\u{0000}",
-                "/films?next=\\host",
-            ] {
-                assert!(!is_valid_next(invalid), "должен отклоняться: {invalid}");
-                assert_eq!(validate_next(invalid), None);
-            }
+                .any(|note| note.user_id == "maria"
+                    && note.film_id == "zodiac"
+                    && note.rating == Some(5.0)));
         });
     }
 }

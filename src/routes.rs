@@ -12,7 +12,6 @@ pub enum Tab {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Page {
     Shelf,
-    Login,
     Demo,
     Catalogue,
     Film(String),
@@ -31,7 +30,6 @@ pub enum Page {
     Screening { slug: String, id: String },
     Profile,
     Settings,
-    Subscribe,
     NotFound,
 }
 
@@ -54,7 +52,6 @@ impl Page {
         let seg = normalized_segments(path);
         match seg.as_slice() {
             [] => Page::Shelf,
-            ["login"] => Page::Login,
             ["demo"] => Page::Demo,
             ["feed"] => Page::Feed,
             ["films"] => Page::Catalogue,
@@ -76,7 +73,6 @@ impl Page {
             },
             ["profile"] => Page::Profile,
             ["settings"] => Page::Settings,
-            ["subscribe"] => Page::Subscribe,
             _ => Page::NotFound,
         }
     }
@@ -85,7 +81,6 @@ impl Page {
     pub fn title(&self) -> &'static str {
         match self {
             Page::Shelf => "Моя полка",
-            Page::Login => "Вход",
             Page::Demo => "Демо",
             Page::Catalogue => "Картотека",
             Page::Film(_) => "Карточка фильма",
@@ -104,7 +99,6 @@ impl Page {
             Page::Screening { .. } => "Показ",
             Page::Profile => "Профиль",
             Page::Settings => "Настройки",
-            Page::Subscribe => "Подписка на клуб",
             Page::NotFound => "Страница не найдена",
         }
     }
@@ -130,7 +124,7 @@ impl Page {
             | Page::PlaylistEdit(_)
             | Page::Profile
             | Page::Settings => Some(Tab::Shelf),
-            Page::Login | Page::Demo | Page::Subscribe | Page::NotFound => None,
+            Page::Demo | Page::NotFound => None,
         }
     }
 }
@@ -153,7 +147,6 @@ mod tests {
     fn all_documented_routes_have_titles() {
         let cases = [
             ("/", "Моя полка"),
-            ("/login", "Вход"),
             ("/demo", "Демо"),
             ("/films", "Картотека"),
             ("/films/drive", "Карточка фильма"),
@@ -172,7 +165,6 @@ mod tests {
             ("/club/anuar/screenings/s-1", "Показ"),
             ("/profile", "Профиль"),
             ("/settings", "Настройки"),
-            ("/subscribe", "Подписка на клуб"),
         ];
         for (path, title) in cases {
             assert_eq!(title_for_path(path), title, "path {path}");
@@ -226,7 +218,7 @@ mod tests {
         ] {
             assert_eq!(tab_for_path(path), Some(Tab::Shelf), "path {path}");
         }
-        for path in ["/login", "/demo", "/subscribe", "/unknown"] {
+        for path in ["/demo", "/unknown"] {
             assert_eq!(tab_for_path(path), None, "path {path}");
         }
     }

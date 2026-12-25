@@ -1,11 +1,11 @@
-//! Экраны картотеки S-05 (`/films`) и гостевой главной S-02 (`/`).
+//! Экран картотеки S-05 (`/films`).
 
 use leptos::prelude::*;
 use leptos_router::hooks::{use_location, use_navigate};
 
 use crate::catalogue::{
-    active_clubs, films_href, Catalogue, CatalogueQuery, CatalogueResults, CatalogueType,
-    ClubCardData, CollectionCardData, HostCardData, PlaylistCardData,
+    films_href, Catalogue, CatalogueQuery, CatalogueResults, CatalogueType, ClubCardData,
+    CollectionCardData, HostCardData, PlaylistCardData,
 };
 use crate::demo::Film;
 use crate::store::DemoStore;
@@ -588,76 +588,6 @@ pub fn CataloguePage() -> impl IntoView {
                     } else {
                         view! { <ShowcaseSections results=results/> }.into_any()
                     }
-                }
-            }}
-        </main>
-    }
-}
-
-/// Гостевая главная S-02.
-#[component]
-pub fn GuestHome() -> impl IntoView {
-    let store = expect_context::<DemoStore>();
-    let input = RwSignal::new(String::new());
-    let navigate = use_navigate();
-    let submit_navigate = navigate.clone();
-    let submit = move |text: String| {
-        let q = (!text.trim().is_empty()).then_some(text.as_str());
-        let href = films_href(q, None);
-        submit_navigate(&href, Default::default());
-    };
-    let clear = move || input.set(String::new());
-
-    let clubs_store = store.clone();
-    let collections_store = store.clone();
-    view! {
-        <main class="wrap main">
-            {search_form(input, submit, clear)}
-
-            {move || {
-                let data = clubs_store.data();
-                let clubs = active_clubs(&data);
-                if clubs.is_empty() {
-                    None
-                } else {
-                    Some(
-                        view! {
-                            <section class="shelf" aria-labelledby="active-clubs-title">
-                                <div class="section-head">
-                                    <h2 class="section-title" id="active-clubs-title">
-                                        "Активные клубы"
-                                    </h2>
-                                </div>
-                                {club_list(clubs)}
-                            </section>
-                        }
-                        .into_any(),
-                    )
-                }
-            }}
-
-            {move || {
-                let data = collections_store.data();
-                let collections = Catalogue::new(&data).showcase().collections;
-                if collections.is_empty() {
-                    None
-                } else {
-                    Some(
-                        view! {
-                            <section class="shelf" aria-labelledby="host-collections-title">
-                                <div class="section-head">
-                                    <h2 class="section-title" id="host-collections-title">
-                                        "Подборки ведущих"
-                                    </h2>
-                                    <CardLink href="/films?type=collections" class="link-more">
-                                        "Все →"
-                                    </CardLink>
-                                </div>
-                                {collection_list(collections)}
-                            </section>
-                        }
-                        .into_any(),
-                    )
                 }
             }}
         </main>

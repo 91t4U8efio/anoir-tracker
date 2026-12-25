@@ -268,11 +268,6 @@ async function runBehavior(browser, baseUrl, allViolations, name, body) {
 }
 
 async function behaviorChecks(browser, baseUrl, allViolations) {
-  const pathOf = (page) => page.evaluate(() => location.pathname + location.search);
-  const roleOption = (page, title) =>
-    page.locator('.demo-option').filter({
-      has: page.locator('.demo-option__title', { hasText: new RegExp(`^${title}$`) }),
-    });
   const demoData = (page) =>
     page.evaluate(() => {
       const raw = localStorage.getItem('anoir.demo.v1');
@@ -283,108 +278,6 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.waitForSelector('.page-head h1', { timeout: 10000 });
     await page.getByRole('button', { name: 'Сбросить демо-данные' }).click();
   };
-  const saveInitial = async (page) => {
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Платный').click();
-  };
-
-  await runBehavior(browser, baseUrl, allViolations, 'вход и next', async (page) => {
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Гость').click();
-    await page.waitForSelector('.topbar .login', { timeout: 5000 });
-
-    await page.goto(`${baseUrl}/feed?x=1`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.topbar .login', { timeout: 10000 });
-    await page.locator('.topbar .login').click();
-    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
-    check(
-      new URL(page.url()).searchParams.get('next') === '/feed?x=1',
-      `кнопка «Войти» не сохранила текущий путь: ${page.url()}`,
-    );
-
-    await page.goto(`${baseUrl}/login?next=/feed`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.actionbar__title', { timeout: 10000 });
-    check((await page.locator('.topbar').count()) === 0, 'на /login осталась верхняя панель .topbar');
-    check(
-      (await page.locator('.actionbar__title').first().textContent())?.trim() === 'Вход',
-      'на /login нет заголовка «Вход» в .actionbar__title',
-    );
-    await page.getByRole('button', { name: 'Войти через Telegram' }).click();
-    await page.waitForURL((url) => url.pathname === '/feed', { timeout: 5000 });
-    check((await pathOf(page)) === '/feed', `после входа ожидался /feed: ${await pathOf(page)}`);
-    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    check(
-      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
-      'после входа и перезагрузки нет кнопки профиля',
-    );
-    const storedRole = await page.evaluate(() => {
-      const raw = localStorage.getItem('anoir.demo.v1');
-      return raw ? JSON.parse(raw).role : null;
-    });
-    check(storedRole === 'paid', `после входа роль не paid, а ${storedRole}`);
-  });
-
-  await runBehavior(browser, baseUrl, allViolations, 'вход без next и опасный next', async (page) => {
-    for (const query of ['', '?next=//evil.com', '?next=https://evil.com']) {
-      await page.goto(`${baseUrl}/login${query}`, { waitUntil: 'networkidle', timeout: 30000 });
-      await page.waitForSelector('.actionbar__title', { timeout: 10000 });
-      await page.getByRole('button', { name: 'Войти через Telegram' }).click();
-      await page.waitForURL((url) => url.pathname === '/', { timeout: 5000 });
-      check((await pathOf(page)) === '/', `для /login${query} ожидался /: ${await pathOf(page)}`);
-    }
-  });
-
-  await runBehavior(browser, baseUrl, allViolations, 'истёкшая ссылка', async (page) => {
-    await page.goto(`${baseUrl}/login?state=expired&next=%2Ffeed&intent=follow`, {
-      waitUntil: 'networkidle',
-      timeout: 30000,
-    });
-    await page.waitForSelector('.notice', { timeout: 10000 });
-    check(
-      (await page.locator('.notice__label').first().textContent())?.trim() === 'Ссылка не действует',
-      'нет сообщения «Ссылка не действует»',
-    );
-    const link = page.getByRole('link', { name: 'Получить новую ссылку' });
-    check((await link.count()) === 1, 'нет ссылки «Получить новую ссылку»');
-    await link.click();
-    await page.waitForURL((url) => url.pathname === '/login' && url.search.includes('next='), {
-      timeout: 5000,
-    });
-    const url = new URL(page.url());
-    check(!url.searchParams.has('state'), `state не убран: ${page.url()}`);
-    check(url.searchParams.get('next') === '/feed', `next потерян: ${page.url()}`);
-    check(url.searchParams.get('intent') === 'follow', `intent потерян: ${page.url()}`);
-    await page.waitForSelector('.auth-card__btn', { timeout: 5000 });
-    check(
-      (await page.locator('.auth-card__btn').first().textContent())?.trim() ===
-        'Войти через Telegram',
-      'кнопка новой ссылки не вернула обычный вход',
-    );
-  });
-
-  await runBehavior(browser, baseUrl, allViolations, 'ошибка Mini App', async (page) => {
-    await page.goto(`${baseUrl}/login?state=miniapp&next=%2Ffeed`, {
-      waitUntil: 'networkidle',
-      timeout: 30000,
-    });
-    await page.waitForSelector('.notice', { timeout: 10000 });
-    check(
-      (await page.locator('.notice__label').first().textContent())?.trim() ===
-        'Вход из Mini App не выполнен',
-      'нет сообщения об ошибке Mini App',
-    );
-    const link = page.getByRole('link', { name: 'Войти через сайт' });
-    check((await link.count()) === 1, 'нет ссылки «Войти через сайт»');
-    await link.click();
-    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
-    const url = new URL(page.url());
-    check(!url.searchParams.has('state'), `state не убран: ${page.url()}`);
-    check(url.searchParams.get('next') === '/feed', `next потерян: ${page.url()}`);
-    await page.waitForSelector('.auth-card__btn', { timeout: 5000 });
-  });
 
   await runBehavior(browser, baseUrl, allViolations, 'экран /demo', async (page) => {
     await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -395,18 +288,17 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     );
     check((await page.locator('.tab.is-active').count()) === 0, 'на /demo активна вкладка');
     check((await page.locator('.topbar .brand').count()) === 1, 'на /demo нет верхней панели');
-    check((await page.locator('.tabbar .tab').count()) === 3, 'на /demo нет нижней панели');
-
-    await roleOption(page, 'Гость').click();
-    await page.waitForSelector('.topbar .login', { timeout: 5000 });
-    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    check((await page.locator('.topbar .login').count()) === 1, 'роль гость не сохранилась');
     check(
-      (await roleOption(page, 'Гость').getAttribute('aria-pressed')) ===
-        'true',
-      'гость не отмечен после перезагрузки',
+      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
+      'на /demo нет кнопки профиля платного пользователя',
     );
+    check((await page.locator('.topbar .login').count()) === 0, 'на /demo осталась кнопка «Войти»');
+    check((await page.locator('.demo-option').count()) === 0, 'на /demo осталось переключение ролей');
+    check(
+      (await page.locator('main').textContent()).includes('Демо'),
+      'на /demo пустой экран',
+    );
+    check((await page.locator('.tabbar .tab').count()) === 3, 'на /demo нет нижней панели');
 
     await page.getByRole('button', { name: 'Тёмная' }).click();
     await page.waitForFunction(() => document.body.classList.contains('theme-dark'), null, {
@@ -421,11 +313,22 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     });
 
     await page.getByRole('button', { name: 'Сбросить демо-данные' }).click();
-    await page.waitForSelector('.topbar .iconbtn[aria-label="Профиль"]', { timeout: 5000 });
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.film_notes.push({ id: 'test-marker' });
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await page.getByRole('button', { name: 'Сбросить демо-данные' }).click();
+    const hasMarker = await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      return state.data.film_notes.some((note) => note.id === 'test-marker');
+    });
+    check(!hasMarker, 'сброс не очистил демо-данные');
     check(
-      (await roleOption(page, 'Платный').getAttribute('aria-pressed')) ===
-        'true',
-      'после сброса не отмечена роль платный',
+      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
+      'после сброса нет кнопки профиля',
     );
     check(
       await page.evaluate(() => document.body.classList.contains('theme-dark')),
@@ -433,10 +336,6 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     );
     await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    check(
-      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
-      'после сброса и перезагрузки нет кнопки профиля',
-    );
     await page.waitForFunction(() => document.body.classList.contains('theme-dark'), null, {
       timeout: 5000,
     });
@@ -593,34 +492,6 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
       await page.waitForURL((url) => url.pathname === expected, { timeout: 5000 });
       check(new URL(page.url()).pathname === expected, `карточка «${text}» ведёт не на ${expected}`);
     }
-  });
-
-  await runBehavior(browser, baseUrl, allViolations, 'гостевая главная S-02', async (page) => {
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    check((await page.locator('.page-head h1').textContent()).trim() === 'Моя полка', 'у платного на / не заглушка «Моя полка»');
-    check((await page.locator('.shelf').count()) === 0, 'у платного на / показана гостевая главная');
-
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Гость').click();
-    await page.waitForSelector('.topbar .login', { timeout: 5000 });
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.search', { timeout: 10000 });
-    check((await page.locator('.page-head').count()) === 0, 'на S-02 есть крупный заголовок .page-head');
-    check((await page.locator('.topbar .login').count()) === 1, 'на S-02 нет кнопки «Войти»');
-    const titles = (await page.locator('main .shelf .section-title').allTextContents()).map((t) => t.trim());
-    check(titles.includes('Активные клубы'), `на S-02 нет блока «Активные клубы»: ${JSON.stringify(titles)}`);
-    check(titles.includes('Подборки ведущих'), `на S-02 нет блока «Подборки ведущих»: ${JSON.stringify(titles)}`);
-    check((await page.locator('.club-card').count()) === 1, 'на S-02 нет карточки активного клуба');
-    check((await page.locator('.mini').count()) === 2, 'на S-02 нет подборок ведущих');
-    check((await page.locator('a[href="/films?type=collections"]').count()) === 1, 'на S-02 нет ссылки «Все» на подборки');
-    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'на S-02 не активна вкладка «Моя полка»');
-    await page.locator('.search input[name="q"]').fill('Семь');
-    await page.getByRole('button', { name: 'Найти' }).click();
-    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('q') === 'Семь', { timeout: 5000 });
-    check((await page.locator('.topbar .login').count()) === 1, 'у гостя на /films нет кнопки «Войти»');
-    check((await page.locator('.film-list__title').allTextContents()).some((t) => t.trim() === 'Семь'), 'поиск с S-02 не нашёл фильм');
   });
 
   await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: все маршруты, заголовок и «Назад»', async (page) => {
@@ -850,72 +721,6 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await resetDemo(page);
   });
 
-  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: лимит бесплатного', async (page) => {
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Бесплатный').click();
-    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
-    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
-    await page.waitForSelector('.sheet', { timeout: 5000 });
-    check((await page.locator('.sheet .notice__label').textContent()).trim() === 'Лимит бесплатного', 'нет сообщения «Лимит бесплатного»');
-    check(
-      (await page.locator('.sheet .notice__text').textContent()).trim() ===
-        'Достигнут лимит 3 плейлиста. Новый плейлист доступен по подписке на клуб.',
-      'неверный текст лимита бесплатного',
-    );
-    const createLink = page.locator('.sheet__actions a');
-    check((await createLink.textContent()).trim() === 'Создать новый плейлист', 'неверная подпись создания плейлиста при лимите');
-    check((await createLink.locator('svg').count()) === 1, 'у кнопки создания при лимите нет замка');
-    check(
-      (await createLink.getAttribute('href')) === '/subscribe?next=%2Ffilms%2Fseven',
-      `кнопка лимита ведёт не на /subscribe?next=…: ${await createLink.getAttribute('href')}`,
-    );
-
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Платный').click();
-    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
-    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
-    await page.waitForSelector('.sheet', { timeout: 5000 });
-    check((await page.locator('.sheet .notice').count()) === 0, 'у платного показан лимит бесплатного');
-    const createHref = await page.locator('.sheet__actions a').getAttribute('href');
-    check(createHref === '/playlists/new?film=seven', `платный ведёт на неверное создание плейлиста: ${createHref}`);
-    await resetDemo(page);
-  });
-
-  await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: гость', async (page) => {
-    await page.goto(`${baseUrl}/demo`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.page-head h1', { timeout: 10000 });
-    await roleOption(page, 'Гость').click();
-    await page.waitForSelector('.topbar .login', { timeout: 5000 });
-    const before = await demoData(page);
-    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
-    check((await page.locator('.film-actions a.btn--primary').getAttribute('href')) === '/login?next=%2Ffilms%2Fseven', 'ссылка заметки у гостя не ведёт на вход с next');
-    await page.getByRole('button', { name: 'Оценка 2' }).click();
-    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
-    check(new URL(page.url()).searchParams.get('next') === '/films/seven', `гость после оценки попал не на next=/films/seven: ${page.url()}`);
-    let after = await demoData(page);
-    check(JSON.stringify(after.film_notes) === JSON.stringify(before.film_notes), 'гость изменил заметки при нажатии на звезду');
-
-    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
-    await page.locator('.film-actions__pair button').first().click();
-    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
-    check(new URL(page.url()).searchParams.get('next') === '/films/seven', `гость после «Хочу посмотреть» попал не на next=/films/seven: ${page.url()}`);
-    after = await demoData(page);
-    check(JSON.stringify(after.watchlist_items) === JSON.stringify(before.watchlist_items), 'гость изменил watchlist_items');
-
-    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
-    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
-    await page.waitForURL((url) => url.pathname === '/login', { timeout: 5000 });
-    check((await page.locator('.sheet').count()) === 0, 'у гостя открылся лист плейлиста');
-    await resetDemo(page);
-  });
-
   await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: отзывы и пустое состояние', async (page) => {
     await page.goto(`${baseUrl}/films/sunrise`, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForSelector('.review', { timeout: 10000 });
@@ -939,7 +744,7 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.waitForURL((url) => url.pathname === '/notes/note-sunrise/edit', { timeout: 5000 });
 
     // Пустое состояние блока отзывов.
-    await saveInitial(page);
+    await resetDemo(page);
     await page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
       for (const note of state.data.film_notes) {
@@ -958,7 +763,7 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
   });
 
   await runBehavior(browser, baseUrl, allViolations, 'карточка фильма: заглушка постера', async (page) => {
-    await saveInitial(page);
+    await resetDemo(page);
     const setPoster = async (url) => {
       await page.evaluate((nextUrl) => {
         const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
