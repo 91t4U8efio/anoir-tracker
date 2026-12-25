@@ -1,0 +1,374 @@
+#!/usr/bin/env node
+// Проверка интерфейса ANOIR в Playwright Chromium: сборка, статический сервер,
+// ширины 360/390/430, обе темы, доступность и снимки 390×844.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const SCREENS_DIR = path.join(ROOT, 'docs', 'screens');
+const WIDTHS = [360, 390, 430];
+const HEIGHT = 844;
+const THEMES = ['light', 'dark'];
+
+const routes = process.argv.slice(2);
+if (routes.length === 0) routes.push('/');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+function build() {
+  console.log('• Сборка: trunk build --release');
+  const result = spawnSync('trunk', ['build', '--release'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (result.error) {
+    console.error(`Не удалось запустить trunk: ${result.error.message}`);
+    process.exit(1);
+  }
+  if (result.status !== 0) {
+    console.error(`trunk build завершился с кодом ${result.status}`);
+    process.exit(1);
+  }
+}
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    try {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      const pathname = decodeURIComponent(url.pathname);
+      let filePath = path.resolve(DIST, `.${pathname}`);
+      if (!filePath.startsWith(DIST + path.sep) && filePath !== DIST) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': MIME[ext] ?? 'application/octet-stream',
+          'Cache-Control': 'no-store',
+        });
+        fs.createReadStream(filePath).pipe(res);
+        return;
+      }
+      if (path.extname(pathname)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not found');
+        return;
+      }
+      // Клиентский маршрут: возвращаем index.html.
+      const index = path.join(DIST, 'index.html');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      fs.createReadStream(index).pipe(res);
+    } catch (error) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(String(error));
+    }
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      resolve({ server, port: address.port });
+    });
+  });
+}
+
+function withTheme(route, theme) {
+  const hashIndex = route.indexOf('#');
+  const hash = hashIndex >= 0 ? route.slice(hashIndex) : '';
+  const base = hashIndex >= 0 ? route.slice(0, hashIndex) : route;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}theme=${theme}${hash}`;
+}
+
+function screenshotName(route, theme) {
+  const pathOnly = route.split(/[?#]/)[0];
+  const slug =
+    pathOnly
+      .replace(/^\/+|\/+$/g, '')
+      .replace(/[^a-zA-Z0-9а-яА-Я_-]+/g, '-') || 'root';
+  return `${slug}${theme === 'dark' ? '-dark' : ''}-mobile.png`;
+}
+
+function isLocalHost(hostname) {
+  return (
+    hostname === '127.0.0.1' ||
+    hostname === 'localhost' ||
+    hostname === '::1' ||
+    hostname === '[::1]'
+  );
+}
+
+async function auditPage(page) {
+  return page.evaluate(() => {
+    const violations = [];
+    const visible = (el) => {
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      if (parseFloat(style.opacity || '1') === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+
+    // Горизонтальная прокрутка.
+    const doc = document.documentElement;
+    const maxScroll = Math.max(doc.scrollWidth, document.body.scrollWidth);
+    if (maxScroll > window.innerWidth + 1) {
+      violations.push(
+        `горизонтальная прокрутка: scrollWidth=${maxScroll}, ширина=${window.innerWidth}`,
+      );
+    }
+
+    // Зоны нажатия (с учётом расширения псевдоэлементами).
+    const tapTargets = document.querySelectorAll(
+      'a[href], button, [role="button"], input, select, textarea, summary',
+    );
+    for (const el of tapTargets) {
+      if (!visible(el)) continue;
+      const rect = el.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.top;
+      let right = rect.right;
+      let bottom = rect.bottom;
+      for (const pseudo of ['::before', '::after']) {
+        const cs = getComputedStyle(el, pseudo);
+        if (!cs.content || cs.content === 'none' || cs.position !== 'absolute') continue;
+        const t = parseFloat(cs.top);
+        const r = parseFloat(cs.right);
+        const b = parseFloat(cs.bottom);
+        const l = parseFloat(cs.left);
+        if (Number.isFinite(t) && t < 0) top = Math.min(top, rect.top + t);
+        if (Number.isFinite(b) && b < 0) bottom = Math.max(bottom, rect.bottom - b);
+        if (Number.isFinite(l) && l < 0) left = Math.min(left, rect.left + l);
+        if (Number.isFinite(r) && r < 0) right = Math.max(right, rect.right - r);
+      }
+      const width = right - left;
+      const height = bottom - top;
+      if (width < 43.5 || height < 43.5) {
+        const label =
+          (el.getAttribute('aria-label') || el.textContent || el.tagName)
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 40);
+        violations.push(
+          `зона нажатия меньше 44 px: <${el.tagName.toLowerCase()}> «${label}» ${width.toFixed(1)}×${height.toFixed(1)}`,
+        );
+      }
+    }
+
+    // Минимальный размер шрифта видимого текста.
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const checked = new Set();
+    let node;
+    while ((node = walker.nextNode())) {
+      const text = (node.textContent || '').trim();
+      if (!text) continue;
+      const el = node.parentElement;
+      if (!el || checked.has(el) || !visible(el)) continue;
+      checked.add(el);
+      const style = getComputedStyle(el);
+      const size = parseFloat(style.fontSize);
+      const family = style.fontFamily || '';
+      const cls =
+        typeof el.className === 'string'
+          ? el.className
+          : el.getAttribute('class') || '';
+      if (size < 9.95) {
+        violations.push(
+          `шрифт меньше 10 px: <${el.tagName.toLowerCase()} class="${cls}"> «${text.slice(0, 30)}» ${size}px`,
+        );
+      } else if (
+        size < 12.95 &&
+        family.includes('Golos') &&
+        !el.closest('.tab') &&
+        !/(meta|eyebrow|badge|hint|label|count|note|date|role)/i.test(cls)
+      ) {
+        violations.push(
+          `пояснение меньше 13 px: <${el.tagName.toLowerCase()} class="${cls}"> «${text.slice(0, 30)}» ${size}px`,
+        );
+      }
+    }
+
+    // Основной текст на странице не должен быть меньше 15 px.
+    const bodySize = parseFloat(getComputedStyle(document.body).fontSize);
+    if (bodySize < 14.95) {
+      violations.push(`основной текст body меньше 15 px: ${bodySize}px`);
+    }
+
+    // Последний элемент не должен быть перекрыт нижней панелью.
+    const tabbar = document.querySelector('.tabbar');
+    const main = document.querySelector('main');
+    if (tabbar && main) {
+      const page = document.querySelector('.phone') || document.body;
+      const last = main.lastElementChild || main;
+      if (last) {
+        // Проверяем в конце прокрутки: контент можно поднять выше панели.
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const lastRect = last.getBoundingClientRect();
+        const barRect = tabbar.getBoundingClientRect();
+        if (lastRect.bottom > barRect.top + 1) {
+          violations.push(
+            `нижняя панель перекрывает последний элемент: низ=${lastRect.bottom.toFixed(1)}, верх панели=${barRect.top.toFixed(1)}`,
+          );
+        }
+        window.scrollTo(0, 0);
+      }
+      if (page === document.body) {
+        // Ничего: у страницы всегда есть .phone.
+      }
+    }
+
+    return violations;
+  });
+}
+
+async function main() {
+  build();
+  fs.mkdirSync(SCREENS_DIR, { recursive: true });
+  const { server, port } = await startServer();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const browser = await chromium.launch({ headless: true });
+  const allViolations = [];
+  const screenshotRoutes = new Set();
+
+  try {
+    for (const route of routes) {
+      for (const theme of THEMES) {
+        for (const width of WIDTHS) {
+          const context = await browser.newContext({
+            viewport: { width, height: HEIGHT },
+            deviceScaleFactor: 1,
+          });
+          const page = await context.newPage();
+          const where = `${route} · ${theme} · ${width}px`;
+          const add = (message) => allViolations.push(`[${where}] ${message}`);
+
+          const consoleErrors = [];
+          page.on('console', (msg) => {
+            if (msg.type() === 'error') consoleErrors.push(msg.text());
+          });
+          page.on('pageerror', (err) => consoleErrors.push(err.message));
+          page.on('request', (req) => {
+            const url = req.url();
+            if (!url.startsWith('http://') && !url.startsWith('https://')) return;
+            const parsed = new URL(url);
+            if (!isLocalHost(parsed.hostname)) {
+              add(`запрос к внешнему домену: ${url}`);
+            }
+          });
+          page.on('response', (res) => {
+            if (res.status() >= 400) add(`HTTP ${res.status()} для ${res.url()}`);
+          });
+
+          const url = `${baseUrl}${withTheme(route, theme)}`;
+          try {
+            await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+            await page.waitForSelector('.page-head h1', { timeout: 10000 });
+            await page.evaluate(() => document.fonts.ready);
+
+            const heading = (await page.locator('.page-head h1').first().textContent())?.trim();
+            if (!heading) add('пустой заголовок .page-head h1');
+
+            const bodyClass = await page.evaluate(() => document.body.className);
+            if (!bodyClass.includes(`theme-${theme}`)) {
+              add(`на <body> нет theme-${theme}: "${bodyClass}"`);
+            }
+
+            const fontStatus = await page.evaluate(() => document.fonts.status);
+            if (fontStatus !== 'loaded') add(`шрифты не загружены: status=${fontStatus}`);
+
+            await page.evaluate(() => window.scrollTo(0, 0));
+            for (const message of await auditPage(page)) add(message);
+
+            for (const message of consoleErrors) add(`ошибка консоли: ${message}`);
+
+            if (width === 390) {
+              await page.evaluate(() => window.scrollTo(0, 0));
+              await page.evaluate(() => document.fonts.ready);
+              const file = path.join(SCREENS_DIR, screenshotName(route, theme));
+              await page.screenshot({ path: file, fullPage: false });
+              screenshotRoutes.add(path.relative(ROOT, file));
+              console.log(`✓ снимок ${path.relative(ROOT, file)}`);
+            }
+          } catch (error) {
+            add(`исключение: ${error instanceof Error ? error.message : String(error)}`);
+          } finally {
+            await context.close();
+          }
+        }
+      }
+    }
+
+    // Сохранённый выбор темы и приоритет параметра ?theme=.
+    const themeContext = await browser.newContext({ viewport: { width: 390, height: HEIGHT } });
+    const themePage = await themeContext.newPage();
+    try {
+      await themePage.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+      await themePage.evaluate(() => localStorage.setItem('anoir.theme', 'dark'));
+      await themePage.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+      await themePage.waitForSelector('.page-head h1', { timeout: 10000 });
+      const storedClass = await themePage.evaluate(() => document.body.className);
+      if (!storedClass.includes('theme-dark')) {
+        allViolations.push(
+          `[тема] сохранённый выбор dark не применён: <body class="${storedClass}">`,
+        );
+      }
+      await themePage.goto(`${baseUrl}/?theme=light`, { waitUntil: 'networkidle', timeout: 30000 });
+      await themePage.waitForSelector('.page-head h1', { timeout: 10000 });
+      const queryClass = await themePage.evaluate(() => document.body.className);
+      if (!queryClass.includes('theme-light')) {
+        allViolations.push(
+          `[тема] ?theme=light не главнее сохранённого выбора: <body class="${queryClass}">`,
+        );
+      }
+    } catch (error) {
+      allViolations.push(
+        `[тема] исключение: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      await themeContext.close();
+    }
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+
+  if (allViolations.length > 0) {
+    console.error(`\nНайдено нарушений: ${allViolations.length}`);
+    for (const violation of allViolations) console.error(`  ✗ ${violation}`);
+    process.exit(1);
+  }
+  console.log(`\n✓ Проверено маршрутов: ${routes.length}, тем: ${THEMES.length}, ширин: ${WIDTHS.length}`);
+  console.log(`✓ Снимков: ${screenshotRoutes.size}`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
