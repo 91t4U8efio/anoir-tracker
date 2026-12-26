@@ -2359,6 +2359,16 @@ a:focus-visible, button:focus-visible {
 }
 .list-row:last-child { border-bottom: 0; }
 .list-row:active { opacity: 0.72; }
+button.list-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+button.list-row:last-child { border-bottom: 0; }
+img.profile-hero__avatar, img.avatar-card__img { object-fit: cover; }
 .list-row__body { min-width: 0; flex: 1; }
 .list-row__title {
   display: block;

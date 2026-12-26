@@ -37,4 +37,4 @@ jobs:
         run: tools/check.sh
 
       - name: UI checks
-        run: node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /notes/note-sunrise/edit /watched /watchlist /playlists /playlists/new /playlists/vechernee-kino/edit /p/vechernee-kino /p/doroga-domoy /p/night-city /p/quiet-endings /u/anuar /club/anuar /club/anuar/screenings/active /club/anuar/screenings/seven
+        run: node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /notes/note-sunrise/edit /watched /watchlist /playlists /playlists/new /playlists/vechernee-kino/edit /p/vechernee-kino /p/doroga-domoy /p/night-city /p/quiet-endings /u/anuar /club/anuar /club/anuar/screenings/active /club/anuar/screenings/seven /profile /settings
