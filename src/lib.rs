@@ -19,6 +19,8 @@ pub mod playlist_editor;
 pub mod playlist_editor_page;
 pub mod playlists_page;
 pub mod routes;
+pub mod screening;
+pub mod screening_page;
 pub mod shelf_page;
 pub mod store;
 pub mod theme;

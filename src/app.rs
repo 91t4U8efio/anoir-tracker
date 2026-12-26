@@ -18,6 +18,7 @@ use crate::playlist_editor::PlaylistDraft;
 use crate::playlist_editor_page::PlaylistEditorPage;
 use crate::playlists_page::{PlaylistPage, PlaylistsPage};
 use crate::routes::{Page, Tab};
+use crate::screening_page::ScreeningPage;
 use crate::shelf_page::ShelfPage;
 use crate::store::DemoStore;
 use crate::theme::{apply_theme, resolve_theme, store_theme, stored_theme, Theme};
@@ -91,6 +92,7 @@ fn Shell() -> impl IntoView {
         let _ = classes.remove_1("feed-page");
         let _ = classes.remove_1("influencer-page");
         let _ = classes.remove_1("club-page");
+        let _ = classes.remove_1("screening-page");
         match page.get() {
             Page::Feed => {
                 let _ = classes.add_1("feed-page");
@@ -112,6 +114,9 @@ fn Shell() -> impl IntoView {
             }
             Page::Club(_) => {
                 let _ = classes.add_1("club-page");
+            }
+            Page::Screening { .. } => {
+                let _ = classes.add_1("screening-page");
             }
             _ => {}
         }
@@ -189,6 +194,10 @@ fn Shell() -> impl IntoView {
                         .unwrap_or_else(|| "Клуб".to_string());
                     view! { <Actionbar title=title fallback="/films"/> }.into_any()
                 }
+                Page::Screening { slug, .. } => {
+                    let fallback = format!("/club/{slug}");
+                    view! { <Actionbar title="Показ" fallback=fallback/> }.into_any()
+                }
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -209,7 +218,7 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/feed") view=FeedPage/>
                 <Route path=path!("/u/:slug") view=HostPage/>
                 <Route path=path!("/club/:slug") view=ClubPage/>
-                <Route path=path!("/club/:slug/screenings/:id") view=StubPage/>
+                <Route path=path!("/club/:slug/screenings/:id") view=ScreeningPage/>
                 <Route path=path!("/profile") view=StubPage/>
                 <Route path=path!("/settings") view=StubPage/>
             </Routes>

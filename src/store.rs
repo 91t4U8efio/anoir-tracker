@@ -643,6 +643,31 @@ impl DemoStore {
         }
     }
 
+    /// Добавлен ли показ к себе текущим пользователем.
+    pub fn is_screening_watched(&self, screening_id: &str) -> bool {
+        crate::screening::is_screening_watched(
+            &self.state.get().data,
+            CURRENT_USER_ID,
+            screening_id,
+        )
+    }
+
+    /// Добавляет активный показ к себе. Повторный вызов и архив ничего не меняют.
+    pub fn add_screening_watch(&self, screening_id: &str) -> bool {
+        let mut changed = false;
+        self.state.update(|state| {
+            changed = crate::screening::add_screening_watch(
+                &mut state.data,
+                CURRENT_USER_ID,
+                screening_id,
+            );
+        });
+        if changed {
+            self.save();
+        }
+        changed
+    }
+
     /// Новые фильмы отслеживаемой подборки или плейлиста: добавленные после `last_seen_at`.
     pub fn new_film_ids(&self, playlist_id: &str) -> Vec<String> {
         let state = self.state.get();
