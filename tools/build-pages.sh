@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BASE_PATH="${1:-${BASE_PATH:-/anoir-tracker/}}"
+BASE_PATH="${1:-${BASE_PATH:-/kino-tracker/}}"
 
 if [[ "$BASE_PATH" != /* || "$BASE_PATH" != */ ]]; then
   echo "Ошибка: BASE_PATH должен начинаться и заканчиваться '/': $BASE_PATH" >&2

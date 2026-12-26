@@ -698,7 +698,7 @@ mod tests {
         );
         assert!(select_root_material(&data, "seven", Some("material-city")).is_none());
 
-        let (club, _) = find_screening(&data, "anuar", "active").unwrap();
+        let (club, _) = find_screening(&data, "kino-club", "active").unwrap();
         let existing = host_root_post(&data, "active", &club.host_id, tips).unwrap();
         assert_eq!(existing.id, "post-host-root");
         assert_eq!(
@@ -715,7 +715,7 @@ mod tests {
     #[test]
     fn sorts_roots_newest_first_and_replies_oldest_first() {
         let data = initial_data();
-        let roots = ordinary_root_posts(&data, "active", "anuar");
+        let roots = ordinary_root_posts(&data, "active", "curator");
         let ids: Vec<&str> = roots.iter().map(|post| post.id.as_str()).collect();
         assert_eq!(ids, ["post-maria-root", "post-igor-root", "post-anya-root"]);
         assert!(roots.iter().all(|post| post.parent_id.is_none()));
@@ -834,7 +834,7 @@ mod tests {
         let material = select_root_material(&data, "active", Some("material-city"))
             .unwrap()
             .clone();
-        let root_id = root_post_id(&data, "active", "anuar", &material);
+        let root_id = root_post_id(&data, "active", "curator", &material);
         assert_eq!(root_id, "material-root-material-city");
         assert!(reply_target_exists(&data, "active", &root_id));
         let reply_id =
@@ -1137,7 +1137,7 @@ mod tests {
         let second_id = create_post(&mut data, "maria", "active", "второй пост").unwrap();
         assert_ne!(post_id, second_id);
         assert_eq!(visible_posts_count(&data, "active"), 14);
-        let roots = ordinary_root_posts(&data, "active", "anuar");
+        let roots = ordinary_root_posts(&data, "active", "curator");
         // Новый пост с DEMO_NOW идёт первым среди корней.
         assert_eq!(roots[0].id, post_id);
         assert_eq!(roots[1].id, second_id);

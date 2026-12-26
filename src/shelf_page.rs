@@ -795,8 +795,8 @@ mod tests {
 
             assert_eq!(model.clubs.len(), 1);
             let club = &model.clubs[0];
-            assert_eq!(club.slug, "anuar");
-            assert_eq!(club.title, "Клуб Ануара");
+            assert_eq!(club.slug, "kino-club");
+            assert_eq!(club.title, "Киноклуб");
             assert_eq!(club.status_label, "Идёт показ");
             assert_eq!(club.deadline_label.as_deref(), Some("Осталось 14 дней"));
             assert_eq!(club.watchers_count, 128);

@@ -41,18 +41,18 @@ tools/check.sh
 ```bash
 npm ci
 npx playwright install chromium
-node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /notes/note-sunrise/edit /watched /watchlist /playlists /playlists/new /playlists/vechernee-kino/edit /p/vechernee-kino /p/doroga-domoy /p/night-city /p/quiet-endings /u/anuar /club/anuar /club/anuar/screenings/active /club/anuar/screenings/seven /profile /settings
+node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /notes/note-sunrise/edit /watched /watchlist /playlists /playlists/new /playlists/vechernee-kino/edit /p/vechernee-kino /p/doroga-domoy /p/night-city /p/quiet-endings /u/curator /club/kino-club /club/kino-club/screenings/active /club/kino-club/screenings/seven /profile /settings
 ```
 
 `node tools/ui-check.mjs` собирает проект, поднимает локальный сервер над `dist/`, проверяет маршруты в обеих темах на ширинах 360, 390 и 430 px, поведение экранов, PWA-манифест, иконки, service worker, установимость и офлайн-режим. Снимки 390×844 сохраняются в `docs/screens/`.
 
-Проверка сборки под базовым путём GitHub Pages `/anoir-tracker/`:
+Проверка сборки под базовым путём GitHub Pages `/kino-tracker/`:
 
 ```bash
 node tools/pages-check.mjs
 ```
 
-Скрипт сам запускает `tools/build-pages.sh`, эмулирует project site GitHub Pages (сайт доступен только под `/anoir-tracker/`, глубокие маршруты получают `404.html` со статусом 404), проверяет все 23 маршрута, клиентские переходы, `href` с базой, шрифты и изображения, ширины 360/390 px, обе темы, манифест, service worker, кэш и офлайн-режим под базой.
+Скрипт сам запускает `tools/build-pages.sh`, эмулирует project site GitHub Pages (сайт доступен только под `/kino-tracker/`, глубокие маршруты получают `404.html` со статусом 404), проверяет все 23 маршрута, клиентские переходы, `href` с базой, шрифты и изображения, ширины 360/390 px, обе темы, манифест, service worker, кэш и офлайн-режим под базой.
 
 ## Снимки
 
@@ -77,19 +77,19 @@ node tools/pages-check.mjs
 - `p-doroga-domoy-mobile.png`, `p-doroga-domoy-dark-mobile.png` — `/p/doroga-domoy`;
 - `p-night-city-mobile.png`, `p-night-city-dark-mobile.png` — `/p/night-city`;
 - `p-quiet-endings-mobile.png`, `p-quiet-endings-dark-mobile.png` — `/p/quiet-endings`;
-- `u-anuar-mobile.png`, `u-anuar-dark-mobile.png` — `/u/anuar`;
-- `club-anuar-mobile.png`, `club-anuar-dark-mobile.png` — `/club/anuar`;
-- `club-anuar-screenings-active-mobile.png`, `club-anuar-screenings-active-dark-mobile.png` — `/club/anuar/screenings/active`;
-- `club-anuar-screenings-seven-mobile.png`, `club-anuar-screenings-seven-dark-mobile.png` — `/club/anuar/screenings/seven`;
+- `u-curator-mobile.png`, `u-curator-dark-mobile.png` — `/u/curator`;
+- `club-kino-club-mobile.png`, `club-kino-club-dark-mobile.png` — `/club/kino-club`;
+- `club-kino-club-screenings-active-mobile.png`, `club-kino-club-screenings-active-dark-mobile.png` — `/club/kino-club/screenings/active`;
+- `club-kino-club-screenings-seven-mobile.png`, `club-kino-club-screenings-seven-dark-mobile.png` — `/club/kino-club/screenings/seven`;
 - `profile-mobile.png`, `profile-dark-mobile.png` — `/profile`;
 - `settings-mobile.png`, `settings-dark-mobile.png` — `/settings`.
 
 Ключевые состояния:
 
-- `club-anuar-screenings-active-posts-mobile.png`, `club-anuar-screenings-active-posts-dark-mobile.png` — вкладка «Обсуждение»;
-- `club-anuar-screenings-active-questions-mobile.png`, `club-anuar-screenings-active-questions-dark-mobile.png` — вкладка «Вопросы»;
-- `club-anuar-screenings-active-post-form-mobile.png`, `club-anuar-screenings-active-post-form-dark-mobile.png` — форма нового поста;
-- `club-anuar-screenings-active-question-form-mobile.png`, `club-anuar-screenings-active-question-form-dark-mobile.png` — форма нового вопроса;
+- `club-kino-club-screenings-active-posts-mobile.png`, `club-kino-club-screenings-active-posts-dark-mobile.png` — вкладка «Обсуждение»;
+- `club-kino-club-screenings-active-questions-mobile.png`, `club-kino-club-screenings-active-questions-dark-mobile.png` — вкладка «Вопросы»;
+- `club-kino-club-screenings-active-post-form-mobile.png`, `club-kino-club-screenings-active-post-form-dark-mobile.png` — форма нового поста;
+- `club-kino-club-screenings-active-question-form-mobile.png`, `club-kino-club-screenings-active-question-form-dark-mobile.png` — форма нового вопроса;
 - `profile-support-mobile.png`, `profile-support-dark-mobile.png` — лист поддержки на `/profile`;
 - `settings-error-mobile.png`, `settings-error-dark-mobile.png` — ошибки формы настроек.
 
@@ -103,9 +103,9 @@ node tools/pages-check.mjs
 2. `/feed` — «Лента». Переключите режимы «Моё» и «Платформа», затем фильтры «Всё · Клубы · Подборки · Отзывы». Покажите подгрузку карточек.
 3. `/films` — «Картотека». Покажите витрины, поиск и полный список. Найдите фильм через поиск.
 4. `/films/seven` — карточка фильма «Семь». Поставьте оценку, отметьте «Посмотрел» и «Хочу посмотреть», добавьте фильм в плейлист, покажите отзывы.
-5. `/u/anuar` — ведущий Ануар. Покажите профиль, подборки и переключите слежение.
-6. `/club/anuar` — клуб. Покажите активный показ, архив и слежение за клубом.
-7. `/club/anuar/screenings/active` — активный показ. Покажите шапку, кнопку «Добавить к себе», вкладки «От ведущего», «Обсуждение» и «Вопросы». В ленте покажите главный материал, голоса, ответы, сворачивание веток и форму нового поста или вопроса. Откройте архивный показ `/club/anuar/screenings/seven` и покажите режим только для чтения.
+5. `/u/curator` — страница ведущего. Покажите профиль, подборки и переключите слежение.
+6. `/club/kino-club` — клуб. Покажите активный показ, архив и слежение за клубом.
+7. `/club/kino-club/screenings/active` — активный показ. Покажите шапку, кнопку «Добавить к себе», вкладки «От ведущего», «Обсуждение» и «Вопросы». В ленте покажите главный материал, голоса, ответы, сворачивание веток и форму нового поста или вопроса. Откройте архивный показ `/club/kino-club/screenings/seven` и покажите режим только для чтения.
 8. `/p/night-city` — подборка. Покажите карточки фильмов, «Показать полностью» у длинного текста и подписку на подборку.
 9. `/playlists` — «Мои плейлисты». Откройте редактор `/playlists/vechernee-kino/edit`: измените порядок фильмов, выберите обложку и переключите приватность.
 10. `/notes` — заметки. Создайте заметку через `/notes/new`, затем откройте `/notes/note-sunrise/edit`. Покажите правку, публикацию и удаление через лист подтверждения.
@@ -128,16 +128,16 @@ node tools/pages-check.mjs
 
 Демо публикуется как project site GitHub Pages:
 
-- адрес: `https://91t4U8efio.github.io/anoir-tracker/`;
-- базовый путь: `/anoir-tracker/`.
+- адрес: `https://91t4U8efio.github.io/kino-tracker/`;
+- базовый путь: `/kino-tracker/`.
 
 Обычная сборка `trunk build --release` и проверки `tools/check.sh` и `tools/ui-check.mjs` по-прежнему рассчитаны на корень `/`. Для Pages собирайте отдельно:
 
 ```bash
-BASE_PATH=/anoir-tracker/ tools/build-pages.sh
+BASE_PATH=/kino-tracker/ tools/build-pages.sh
 ```
 
-Результат лежит в `dist-pages/`: `index.html` с `<base href="/anoir-tracker/">`, `404.html` (SPA-фолбэк GitHub Pages), `.nojekyll`, `manifest.json`, `sw.js`, иконки, шрифты, постеры, фото и хешированные JS/CSS/WASM. Можно передать базовый путь первым аргументом: `tools/build-pages.sh /anoir-tracker/`; `BASE_PATH=/` даёт обычную корневую сборку.
+Результат лежит в `dist-pages/`: `index.html` с `<base href="/kino-tracker/">`, `404.html` (SPA-фолбэк GitHub Pages), `.nojekyll`, `manifest.json`, `sw.js`, иконки, шрифты, постеры, фото и хешированные JS/CSS/WASM. Можно передать базовый путь первым аргументом: `tools/build-pages.sh /kino-tracker/`; `BASE_PATH=/` даёт обычную корневую сборку.
 
 Проверка под базовым путём перед публикацией:
 
@@ -159,4 +159,4 @@ PAGES_DRY_RUN=1 tools/publish-pages.sh
 
 После первой публикации включите GitHub Pages в настройках репозитория: источник — ветка `gh-pages`, папка `/` (корень). У публичного репозитория на GitHub Free Pages работает; пока репозиторий публичный, владелец включает защиту ветки `main` с обязательным CI. После показа репозиторий снова становится приватным, и Pages и защита ветки на Free отключаются. Скрипт не использует секреты и не пишет токены: доступ к `origin` нужен уже настроенный в git.
 
-Локальная проверка под базой: `node tools/pages-check.mjs` поднимает локальный сервер, эмулирующий `/anoir-tracker/`, и проверяет маршруты, переходы, ассеты, PWA и офлайн. Ограничения те же, что и у демо: данные хранятся только в `localStorage` этого браузера, бэкенда и синхронизации между устройствами нет.
+Локальная проверка под базой: `node tools/pages-check.mjs` поднимает локальный сервер, эмулирующий `/kino-tracker/`, и проверяет маршруты, переходы, ассеты, PWA и офлайн. Ограничения те же, что и у демо: данные хранятся только в `localStorage` этого браузера, бэкенда и синхронизации между устройствами нет.

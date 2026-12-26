@@ -308,14 +308,14 @@ mod tests {
     #[test]
     fn finds_club_and_splits_active_and_archive() {
         let mut data = initial_data();
-        let club = find_club(&data, "anuar").unwrap().clone();
-        assert_eq!(club.title, "Клуб Ануара");
+        let club = find_club(&data, "kino-club").unwrap().clone();
+        assert_eq!(club.title, "Киноклуб");
         assert!(find_club(&data, "nope").is_none());
         assert_eq!(
-            active_screening(&data, "anuar").map(|item| item.id.as_str()),
+            active_screening(&data, "kino-club").map(|item| item.id.as_str()),
             Some("active")
         );
-        let archive_ids: Vec<&str> = archive_screenings(&data, "anuar")
+        let archive_ids: Vec<&str> = archive_screenings(&data, "kino-club")
             .into_iter()
             .map(|item| item.id.as_str())
             .collect();
@@ -326,14 +326,14 @@ mod tests {
                 screening.status = ScreeningStatus::Archive;
             }
         }
-        assert!(active_screening(&data, "anuar").is_none());
-        assert_eq!(archive_screenings(&data, "anuar").len(), 4);
+        assert!(active_screening(&data, "kino-club").is_none());
+        assert_eq!(archive_screenings(&data, "kino-club").len(), 4);
     }
 
     #[test]
     fn archive_items_have_dates_and_links() {
         let data = initial_data();
-        let club = find_club(&data, "anuar").unwrap();
+        let club = find_club(&data, "kino-club").unwrap();
         assert_eq!(
             format_screening_dates("2026-11-10T09:00:00Z", "2026-11-23T09:00:00Z"),
             "10 ноя — 23 ноя"
@@ -356,17 +356,17 @@ mod tests {
                 (
                     "Семь",
                     "1995 · 10 ноя — 23 ноя",
-                    "/club/anuar/screenings/seven"
+                    "/club/kino-club/screenings/seven"
                 ),
                 (
                     "Драйв",
                     "2011 · 27 окт — 9 ноя",
-                    "/club/anuar/screenings/drive"
+                    "/club/kino-club/screenings/drive"
                 ),
                 (
                     "Зодиак",
                     "2007 · 13 окт — 26 окт",
-                    "/club/anuar/screenings/zodiac"
+                    "/club/kino-club/screenings/zodiac"
                 )
             ]
         );
@@ -376,54 +376,54 @@ mod tests {
     fn club_and_influencer_follows_persist_and_are_idempotent() {
         untrack(|| {
             let (store, storage) = memory_store();
-            assert!(store.is_club_followed("anuar"));
-            assert!(store.is_influencer_followed("anuar"));
+            assert!(store.is_club_followed("kino-club"));
+            assert!(store.is_influencer_followed("curator"));
             assert_eq!(feed_cards(&store, FeedMode::Mine).len(), 4);
 
-            assert!(store.unfollow_club("anuar"));
-            assert!(!store.unfollow_club("anuar"));
-            assert!(!store.is_club_followed("anuar"));
+            assert!(store.unfollow_club("kino-club"));
+            assert!(!store.unfollow_club("kino-club"));
+            assert!(!store.is_club_followed("kino-club"));
             assert!(!store.follow_club("missing"));
             assert_eq!(feed_cards(&store, FeedMode::Mine).len(), 3);
             let reloaded = DemoStore::with_storage(storage.clone());
-            assert!(!reloaded.is_club_followed("anuar"));
+            assert!(!reloaded.is_club_followed("kino-club"));
             assert_eq!(feed_cards(&reloaded, FeedMode::Mine).len(), 3);
 
-            assert!(reloaded.follow_club("anuar"));
-            assert!(!reloaded.follow_club("anuar"));
+            assert!(reloaded.follow_club("kino-club"));
+            assert!(!reloaded.follow_club("kino-club"));
             let club_follow = reloaded
                 .snapshot()
                 .data
                 .club_follows
                 .into_iter()
-                .find(|follow| follow.club_id == "anuar")
+                .find(|follow| follow.club_id == "kino-club")
                 .unwrap();
             assert_eq!(club_follow.created_at, "2026-12-25T09:00:00Z");
             assert_eq!(feed_cards(&reloaded, FeedMode::Mine).len(), 4);
 
-            assert!(reloaded.unfollow_influencer("anuar"));
-            assert!(!reloaded.unfollow_influencer("anuar"));
-            assert!(!reloaded.is_influencer_followed("anuar"));
+            assert!(reloaded.unfollow_influencer("curator"));
+            assert!(!reloaded.unfollow_influencer("curator"));
+            assert!(!reloaded.is_influencer_followed("curator"));
             assert_eq!(feed_cards(&reloaded, FeedMode::Mine).len(), 3);
             let reloaded = DemoStore::with_storage(storage.clone());
-            assert!(!reloaded.is_influencer_followed("anuar"));
+            assert!(!reloaded.is_influencer_followed("curator"));
             assert_eq!(feed_cards(&reloaded, FeedMode::Mine).len(), 3);
 
-            assert!(reloaded.follow_influencer("anuar"));
-            assert!(!reloaded.follow_influencer("anuar"));
+            assert!(reloaded.follow_influencer("curator"));
+            assert!(!reloaded.follow_influencer("curator"));
             assert!(!reloaded.follow_influencer("missing"));
             let influencer_follow = reloaded
                 .snapshot()
                 .data
                 .influencer_follows
                 .into_iter()
-                .find(|follow| follow.influencer_id == "anuar")
+                .find(|follow| follow.influencer_id == "curator")
                 .unwrap();
             assert_eq!(influencer_follow.created_at, "2026-12-25T09:00:00Z");
             assert_eq!(feed_cards(&reloaded, FeedMode::Mine).len(), 4);
             let reloaded = DemoStore::with_storage(storage);
-            assert!(reloaded.is_influencer_followed("anuar"));
-            assert!(reloaded.is_club_followed("anuar"));
+            assert!(reloaded.is_influencer_followed("curator"));
+            assert!(reloaded.is_club_followed("kino-club"));
         });
     }
 
@@ -435,18 +435,18 @@ mod tests {
                 data.influencer_follows.clear();
                 data.influencers[0].is_active = false;
             });
-            assert!(!store.follow_influencer("anuar"));
-            assert!(!store.is_influencer_followed("anuar"));
+            assert!(!store.follow_influencer("curator"));
+            assert!(!store.is_influencer_followed("curator"));
         });
     }
 
     #[test]
     fn club_host_links_active_or_fallback_influencer() {
         let mut data = initial_data();
-        let club = find_club(&data, "anuar").unwrap().clone();
-        assert_eq!(club_host(&data, &club).unwrap().slug, "anuar");
+        let club = find_club(&data, "kino-club").unwrap().clone();
+        assert_eq!(club_host(&data, &club).unwrap().slug, "curator");
         data.influencers[0].is_active = false;
-        assert_eq!(club_host(&data, &club).unwrap().slug, "anuar");
-        assert!(find_active_influencer(&data, "anuar").is_none());
+        assert_eq!(club_host(&data, &club).unwrap().slug, "curator");
+        assert!(find_active_influencer(&data, "curator").is_none());
     }
 }

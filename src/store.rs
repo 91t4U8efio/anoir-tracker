@@ -13,7 +13,7 @@ use crate::demo_data::initial_data;
 use crate::screening_discussion::{ReplyDraft, ScreeningDrafts};
 
 /// Версия формата сохранённого состояния.
-pub const STATE_VERSION: u32 = 1;
+pub const STATE_VERSION: u32 = 2;
 
 /// Ключ демо-состояния в `localStorage`. Ключ темы `anoir.theme` не затрагивается.
 pub const STORAGE_KEY: &str = "anoir.demo.v1";
@@ -1135,15 +1135,15 @@ pub(crate) mod tests {
             let subscription = maria.subscription.as_ref().unwrap();
             assert!(subscription.active);
             assert_eq!(subscription.until, "2027-01-14");
-            let anuar = data.users.iter().find(|user| user.id == "anuar").unwrap();
-            assert_eq!(anuar.role, UserRole::Host);
+            let curator = data.users.iter().find(|user| user.id == "curator").unwrap();
+            assert_eq!(curator.role, UserRole::Host);
             let influencer = data
                 .influencers
                 .iter()
-                .find(|influencer| influencer.user_id == "anuar")
+                .find(|influencer| influencer.user_id == "curator")
                 .unwrap();
-            assert_eq!(influencer.slug, "anuar");
-            assert_eq!(influencer.code, "ANUAR");
+            assert_eq!(influencer.slug, "curator");
+            assert_eq!(influencer.code, "CURATOR");
 
             // Заметки, просмотренные, хочу посмотреть.
             assert_eq!(store.notes().len(), 4);
@@ -1266,8 +1266,8 @@ pub(crate) mod tests {
                 follows.playlist_ids,
                 ["doroga-domoy", "night-city", "quiet-endings"]
             );
-            assert_eq!(follows.club_ids, ["anuar"]);
-            assert_eq!(follows.influencer_ids, ["anuar"]);
+            assert_eq!(follows.club_ids, ["kino-club"]);
+            assert_eq!(follows.influencer_ids, ["curator"]);
             assert_eq!(follows.playlists.len(), 3);
             assert_eq!(follows.clubs.len(), 1);
             assert_eq!(follows.influencers.len(), 1);
@@ -1278,9 +1278,9 @@ pub(crate) mod tests {
             // Клуб, показы, материалы.
             assert_eq!(data.clubs.len(), 1);
             let club = &data.clubs[0];
-            assert_eq!(club.id, "anuar");
-            assert_eq!(club.title, "Клуб Ануара");
-            assert_eq!(club.host_id, "anuar");
+            assert_eq!(club.id, "kino-club");
+            assert_eq!(club.title, "Киноклуб");
+            assert_eq!(club.host_id, "curator");
             let active: Vec<&ClubScreening> = data
                 .club_screenings
                 .iter()
@@ -1325,7 +1325,7 @@ pub(crate) mod tests {
                 .collect();
             assert_eq!(deleted.len(), 1);
             assert_eq!(deleted[0].parent_id.as_deref(), Some("post-igor-root"));
-            assert_eq!(deleted[0].deleted_by_id.as_deref(), Some("anuar"));
+            assert_eq!(deleted[0].deleted_by_id.as_deref(), Some("curator"));
             let visible_questions = store.visible_questions("active");
             assert_eq!(visible_questions.len(), 4);
             assert_eq!(

@@ -561,18 +561,18 @@ mod tests {
     fn finds_only_active_influencer_by_slug() {
         let mut data = initial_data();
         assert_eq!(
-            find_active_influencer(&data, "anuar").map(|item| item.id.as_str()),
-            Some("anuar")
+            find_active_influencer(&data, "curator").map(|item| item.id.as_str()),
+            Some("curator")
         );
         assert!(find_active_influencer(&data, "nope").is_none());
         data.influencers[0].is_active = false;
-        assert!(find_active_influencer(&data, "anuar").is_none());
+        assert!(find_active_influencer(&data, "curator").is_none());
     }
 
     #[test]
     fn host_collections_keep_catalogue_order_and_numbers() {
         let data = initial_data();
-        let collections = host_collections(&data, "anuar");
+        let collections = host_collections(&data, "curator");
         let items: Vec<(&str, usize, &str)> = collections
             .iter()
             .map(|item| (item.id.as_str(), item.number, item.title.as_str()))
@@ -590,9 +590,9 @@ mod tests {
     #[test]
     fn host_profile_lookup_and_screening_hero() {
         let mut data = initial_data();
-        let influencer = find_active_influencer(&data, "anuar").unwrap().clone();
+        let influencer = find_active_influencer(&data, "curator").unwrap().clone();
         let user = influencer_user(&data, &influencer).unwrap();
-        assert_eq!(user.bio, "Автор канала ANOIR. Подборки и показы в клубе.");
+        assert_eq!(user.bio, "Ведущий киноклуба. Подборки и показы.");
         assert_eq!(avatar_initials("Ануар Тлегенов"), "АТ");
         let club = host_club(&data, &influencer).unwrap().clone();
         let screening = host_active_screening(&data, &influencer).unwrap().clone();
@@ -600,7 +600,7 @@ mod tests {
         assert_eq!(hero.film_title, "После полуночи");
         assert_eq!(hero.deadline, "Осталось 14 дней");
         assert_eq!(hero.watchers_count, 128);
-        assert_eq!(hero.href, "/club/anuar/screenings/active");
+        assert_eq!(hero.href, "/club/kino-club/screenings/active");
         assert_eq!(
             hero.host_note,
             "Медленное кино о ночном городе и разговор о финале."
@@ -619,7 +619,7 @@ mod tests {
         for screening in &mut data.club_screenings {
             screening.status = ScreeningStatus::Archive;
         }
-        let influencer = find_active_influencer(&data, "anuar").unwrap();
+        let influencer = find_active_influencer(&data, "curator").unwrap();
         assert!(host_active_screening(&data, influencer).is_none());
     }
 }

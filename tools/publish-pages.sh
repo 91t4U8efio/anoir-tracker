@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BASE_PATH="${BASE_PATH:-/anoir-tracker/}"
+BASE_PATH="${BASE_PATH:-/kino-tracker/}"
 "$ROOT/tools/build-pages.sh" "$BASE_PATH"
 
 FILES="$(find dist-pages -type f | wc -l | tr -d ' ')"

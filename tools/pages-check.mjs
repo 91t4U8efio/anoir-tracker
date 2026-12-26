@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Проверка сборки ANOIR под базовым путём GitHub Pages (/anoir-tracker/):
+// Проверка сборки ANOIR под базовым путём GitHub Pages (/kino-tracker/):
 // эмуляция project site, все маршруты, клиентские переходы, PWA и офлайн.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,8 +10,8 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist-pages');
-const BASE_PATH = '/anoir-tracker/';
-const BASE_PREFIX = '/anoir-tracker';
+const BASE_PATH = '/kino-tracker/';
+const BASE_PREFIX = '/kino-tracker';
 const HEIGHT = 844;
 
 const MIME = {
@@ -51,10 +51,10 @@ const ROUTES = [
   { path: '/p/doroga-domoy', heading: 'Плейлист' },
   { path: '/p/night-city', heading: 'Подборка' },
   { path: '/p/quiet-endings', heading: 'Подборка' },
-  { path: '/u/anuar', heading: 'Ануар Тлегенов' },
-  { path: '/club/anuar', heading: 'Клуб Ануара' },
-  { path: '/club/anuar/screenings/active?tab=posts&post=material-tips', heading: 'Показ' },
-  { path: '/club/anuar/screenings/seven', heading: 'Показ' },
+  { path: '/u/curator', heading: 'Ануар Тлегенов' },
+  { path: '/club/kino-club', heading: 'Киноклуб' },
+  { path: '/club/kino-club/screenings/active?tab=posts&post=material-tips', heading: 'Показ' },
+  { path: '/club/kino-club/screenings/seven', heading: 'Показ' },
   { path: '/profile', heading: 'Профиль' },
   { path: '/settings', heading: 'Настройки' },
 ];
@@ -64,7 +64,7 @@ const KEY_SCREENS = [
   '/films/seven',
   '/profile',
   '/settings',
-  '/club/anuar/screenings/active',
+  '/club/kino-club/screenings/active',
   '/p/night-city',
 ];
 
@@ -407,14 +407,14 @@ async function checkTransitions(browser, baseUrl, violations) {
     await waitHeading(page, 'Профиль');
 
     // Клуб → показ → «Обсудить» с query.
-    await page.goto(`${baseUrl}${BASE_PREFIX}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
-    await waitHeading(page, 'Клуб Ануара');
+    await page.goto(`${baseUrl}${BASE_PREFIX}/club/kino-club`, { waitUntil: 'networkidle', timeout: 30000 });
+    await waitHeading(page, 'Киноклуб');
     await page.locator('.hero-card a.btn--primary').click();
-    await page.waitForURL((url) => url.pathname === `${BASE_PREFIX}/club/anuar/screenings/active`, { timeout: 10000 });
+    await page.waitForURL((url) => url.pathname === `${BASE_PREFIX}/club/kino-club/screenings/active`, { timeout: 10000 });
     await waitHeading(page, 'Показ');
     await page.locator('.host-post__actions a', { hasText: 'Обсудить' }).first().click();
     await page.waitForURL(
-      (url) => url.pathname === `${BASE_PREFIX}/club/anuar/screenings/active` && url.searchParams.get('tab') === 'posts',
+      (url) => url.pathname === `${BASE_PREFIX}/club/kino-club/screenings/active` && url.searchParams.get('tab') === 'posts',
       { timeout: 10000 },
     );
     const discussionUrl = new URL(page.url());
@@ -427,7 +427,7 @@ async function checkTransitions(browser, baseUrl, violations) {
     await waitHeading(page, 'Картотека');
     check((await page.locator('#catalogue-search').inputValue()) === 'семь', '?q= не попал в поле поиска');
     check((await page.locator('.film-list__item').filter({ hasText: 'Семь' }).count()) >= 1, '?q=семь не нашёл фильм «Семь»');
-    await page.goto(`${baseUrl}${BASE_PREFIX}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(`${baseUrl}${BASE_PREFIX}/club/kino-club/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForSelector('.post-list > .post', { timeout: 10000 });
     check(
       (await page.locator('.tabs__btn[aria-current="page"]').textContent()).trim() === 'Обсуждение',
@@ -534,7 +534,7 @@ async function checkPwa(browser, baseUrl, port, violations) {
       }
       return { names, urls };
     });
-    check(cacheInfo.names.includes('anoir-demo-v1'), `нет кэша anoir-demo-v1: ${JSON.stringify(cacheInfo.names)}`);
+    check(cacheInfo.names.includes('anoir-demo-v2'), `нет кэша anoir-demo-v2: ${JSON.stringify(cacheInfo.names)}`);
     const cached = new Set(cacheInfo.urls);
     const shellUrl = `${baseUrl}${BASE_PATH}`;
     check(cached.has(shellUrl), `в кэше нет оболочки ${shellUrl}`);

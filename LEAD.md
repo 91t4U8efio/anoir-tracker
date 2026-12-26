@@ -14,7 +14,7 @@
 
 ## 1. Проект и принятые рамки
 
-ANOIR — русскоязычный кинотрекер с киноклубом ведущего Ануара Тлегенова. Заметки, списки и картотека бесплатные. Платный клуб даёт обсуждение показа, вопросы и разбор.
+ANOIR — русскоязычный кинотрекер с заметками и киноклубом ведущего. Заметки, списки и картотека бесплатные. Платный клуб даёт обсуждение показа, вопросы и разбор.
 
 Документы целей лежат в корне:
 
@@ -38,7 +38,7 @@ ANOIR — русскоязычный кинотрекер с киноклубо�
 | Корень продукта | `/home/phi_imp/WORKDIR/anoir-tracker` |
 | Каталог Machinist (создать) | `/home/phi_imp/WORKDIR/anoir-factory` |
 | GitHub | аккаунт `91t4U8efio`, `gh` авторизован (scopes: repo, workflow, gist, read:org) |
-| Репозиторий продукта | создать приватный `91t4U8efio/anoir-tracker` |
+| Репозиторий продукта | создать приватный `91t4U8efio/kino-tracker` |
 | Пробный репозиторий | `91t4U8efio/machinist-trial` — для проверки изменений пайплайна |
 | Пробный каталог с рабочей настройкой DeepSeek | `/home/phi_imp/WORKDIR/common/anoir-probe` |
 | Пример Machinist из пробы | `/home/phi_imp/WORKDIR/common/machinist-trial` и файлы `MACHINIST.md`, `APPROACH.md`, `SUMMARY.md`, `NOTES.md` там же |
@@ -100,7 +100,7 @@ cd /home/phi_imp/WORKDIR/anoir-tracker
 git init -b main
 # создать .gitignore: /target, /dist, /node_modules, .machinist/, *.log, .DS_Store
 git add . && git commit -m "Initial commit: ANOIR docs, design mockups and plans"
-gh repo create 91t4U8efio/anoir-tracker --private --source=. --push
+gh repo create 91t4U8efio/kino-tracker --private --source=. --push
 ```
 
 Перед первым коммитом убедись, что в файлах нет ключа и токенов.
@@ -111,7 +111,7 @@ gh repo create 91t4U8efio/anoir-tracker --private --source=. --push
 
 - `AGENTS.md` — уже лежит в корне; поддерживай его как короткую карту кода;
 - `.machinist/merge-policy.md` — политика мержа. Основа: `factory/prompts/merge-policy.md` из `anoir-probe` или `machinist-trial`. Добавь ручное ревью для целей, планов, `.machinist/`, `.github/workflows/`, входа, платежей, учёта, миграций и секретов;
-- метка `machinist` в GitHub: `gh label create machinist -R 91t4U8efio/anoir-tracker --color '#1C2A39' --description 'Work for Machinist'`;
+- метка `machinist` в GitHub: `gh label create machinist -R 91t4U8efio/kino-tracker --color '#1C2A39' --description 'Work for Machinist'`;
 - CI и `tools/check.sh` появятся в T-01. После T-01 включи защиту `main`: требуй прохождение проверки CI и запрети прямой push.
 
 ### Шаг 3. Каталог Machinist
@@ -121,7 +121,7 @@ gh repo create 91t4U8efio/anoir-tracker --private --source=. --push
 ```sh
 mkdir -p /home/phi_imp/WORKDIR/anoir-factory
 cd /home/phi_imp/WORKDIR/anoir-factory
-machinist init --handle 91t4U8efio --repo 91t4U8efio/anoir-tracker --login
+machinist init --handle 91t4U8efio --repo 91t4U8efio/kino-tracker --login
 git init -b main
 cp /home/phi_imp/WORKDIR/common/anoir-probe/factory/scripts/pi factory/scripts/pi
 chmod 700 factory/scripts/pi
@@ -133,11 +133,11 @@ chmod 700 factory/scripts/pi
 
 - `server.default_pipeline: leptos`
 - `server.run_timeout: 45m`
-- `github.repositories: [91t4U8efio/anoir-tracker]`
+- `github.repositories: [91t4U8efio/kino-tracker]`
 - `github.auto_merge: false` на первые задачи
 - `github_issues.label: machinist`
 - `github_issues.allowed_users: [91t4U8efio]`
-- `github_issues.repositories: [91t4U8efio/anoir-tracker]`
+- `github_issues.repositories: [91t4U8efio/kino-tracker]`
 - `github_issues.pipeline: leptos`
 - `github_issues.poll_seconds: 30` или `60`
 - `github_issues.max_jobs_per_hour: 10`
@@ -238,7 +238,7 @@ cargo install trunk --locked
 Создай issue:
 
 ```sh
-gh issue create -R 91t4U8efio/anoir-tracker \
+gh issue create -R 91t4U8efio/kino-tracker \
   --title 'T-01: Основа приложения и инструменты проверки' \
   --label machinist --body-file /tmp/issue-t01.md
 ```

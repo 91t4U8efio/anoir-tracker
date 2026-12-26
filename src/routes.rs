@@ -161,9 +161,9 @@ mod tests {
             ("/playlists/pl-1/edit", "Редактор плейлиста"),
             ("/p/pl-1", "Страница плейлиста или подборки"),
             ("/feed", "Лента"),
-            ("/u/anuar", "Страница ведущего"),
-            ("/club/anuar", "Клуб"),
-            ("/club/anuar/screenings/s-1", "Показ"),
+            ("/u/curator", "Страница ведущего"),
+            ("/club/kino-club", "Клуб"),
+            ("/club/kino-club/screenings/s-1", "Показ"),
             ("/profile", "Профиль"),
             ("/settings", "Настройки"),
         ];
@@ -198,9 +198,9 @@ mod tests {
             "/films",
             "/films/drive",
             "/p/collection-1",
-            "/u/anuar",
-            "/club/anuar",
-            "/club/anuar/screenings/s-1",
+            "/u/curator",
+            "/club/kino-club",
+            "/club/kino-club/screenings/s-1",
         ] {
             assert_eq!(tab_for_path(path), Some(Tab::Catalogue), "path {path}");
         }

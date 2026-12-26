@@ -677,10 +677,10 @@ mod tests {
             let FeedCard::Club(club) = &cards[0] else {
                 panic!("первая карточка не клуб");
             };
-            assert_eq!(club.club_title, "Клуб Ануара");
+            assert_eq!(club.club_title, "Киноклуб");
             assert_eq!(club.film_title, "После полуночи");
             assert_eq!(club.host_initial, "А");
-            assert_eq!(club.href(), "/club/anuar/screenings/active");
+            assert_eq!(club.href(), "/club/kino-club/screenings/active");
             let posts: Vec<_> = club
                 .events
                 .iter()
@@ -713,7 +713,7 @@ mod tests {
                 panic!("вторая карточка не ведущий");
             };
             assert_eq!(host.name, "Ануар Тлегенов");
-            assert_eq!(host.slug, "anuar");
+            assert_eq!(host.slug, "curator");
             assert_eq!(host.avatar_url.as_deref(), Some("demo-photos/curator.jpg"));
             assert_eq!(host.events.len(), 3);
             assert_eq!(
@@ -722,7 +722,7 @@ mod tests {
             );
             assert_eq!(host.events[1].text, "Стартовал показ «После полуночи»");
             assert_eq!(host.events[2].text, "Сделал подборку «Ночь города»");
-            assert_eq!(host.events[0].href, "/club/anuar/screenings/active");
+            assert_eq!(host.events[0].href, "/club/kino-club/screenings/active");
             assert_eq!(host.events[2].href, "/p/night-city");
             let texts: Vec<_> = host
                 .events
@@ -791,7 +791,7 @@ mod tests {
             let FeedCard::Club(club) = &cards[0] else {
                 panic!("первая карточка платформы не клуб");
             };
-            assert_eq!(club.club_title, "Клуб Ануара");
+            assert_eq!(club.club_title, "Киноклуб");
             assert_eq!(club.film_title, "После полуночи");
             assert!(club
                 .events

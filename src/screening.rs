@@ -202,11 +202,11 @@ mod tests {
     #[test]
     fn finds_screening_only_in_its_club() {
         let data = initial_data();
-        let (club, screening) = find_screening(&data, "anuar", "active").unwrap();
-        assert_eq!(club.slug, "anuar");
+        let (club, screening) = find_screening(&data, "kino-club", "active").unwrap();
+        assert_eq!(club.slug, "kino-club");
         assert_eq!(screening.film_id, "after-midnight");
         assert_eq!(
-            find_screening(&data, "anuar", "nope").unwrap_err(),
+            find_screening(&data, "kino-club", "nope").unwrap_err(),
             ScreeningError::ScreeningNotFound
         );
         assert_eq!(
@@ -218,7 +218,7 @@ mod tests {
         let mut data = initial_data();
         data.club_screenings[0].club_id = "other".to_string();
         assert_eq!(
-            find_screening(&data, "anuar", "active").unwrap_err(),
+            find_screening(&data, "kino-club", "active").unwrap_err(),
             ScreeningError::ScreeningNotFound
         );
     }
@@ -303,8 +303,8 @@ mod tests {
         assert!(material_has_url(feed[1]));
         assert!(!material_has_url(feed[0]));
         assert_eq!(
-            discuss_href("anuar", "active", "material-tips"),
-            "/club/anuar/screenings/active?tab=posts&post=material-tips"
+            discuss_href("kino-club", "active", "material-tips"),
+            "/club/kino-club/screenings/active?tab=posts&post=material-tips"
         );
 
         assert!(main_material(&data, "seven").is_none());
