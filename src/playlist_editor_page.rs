@@ -167,7 +167,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
     let store = expect_context::<DemoStore>();
     let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let history = expect_context::<RwSignal<Vec<String>>>();
-    let confirmation = expect_context::<RwSignal<Option<String>>>();
+    let confirmation = expect_context::<RwSignal<Option<(String, String)>>>();
     let navigate = use_navigate();
     let location = use_location();
     let pathname = location.pathname;
@@ -178,9 +178,16 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
     } else {
         None
     };
-    let restored = draft_ctx
-        .get_untracked()
-        .filter(|draft| draft.editing_id == editing_id);
+    let restored = if editing_id.is_none() && initial_query_film.is_some() {
+        if draft_ctx.get_untracked().is_some() {
+            draft_ctx.set(None);
+        }
+        None
+    } else {
+        draft_ctx
+            .get_untracked()
+            .filter(|draft| draft.editing_id == editing_id)
+    };
     let initial = if let Some(draft) = restored {
         draft
     } else if let Some(id) = editing_id.as_deref() {
@@ -300,8 +307,11 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
                         .playlist(&created_id)
                         .map(|playlist| playlist.title)
                         .unwrap_or_default();
-                    confirmation.set(Some(format!(
-                        "Плейлист «{playlist_title}» создан, фильм «{film_title}» добавлен."
+                    confirmation.set(Some((
+                        film_id.to_string(),
+                        format!(
+                            "Плейлист «{playlist_title}» создан, фильм «{film_title}» добавлен."
+                        ),
                     )));
                 }
             }

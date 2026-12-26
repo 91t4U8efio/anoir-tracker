@@ -30,7 +30,7 @@ pub fn App() -> impl IntoView {
     provide_context(DemoStore::new());
     provide_context(RwSignal::new(None::<NoteDraft>));
     provide_context(RwSignal::new(None::<PlaylistDraft>));
-    provide_context(RwSignal::new(None::<String>));
+    provide_context(RwSignal::new(None::<(String, String)>));
     view! {
         <Router>
             <Shell/>
@@ -193,6 +193,11 @@ fn Shell() -> impl IntoView {
     }
 }
 
+fn is_playlist_picker(pathname: &str, search: &str) -> bool {
+    pathname == "/films"
+        && crate::params::query_param(search, "pick").as_deref() == Some("playlist")
+}
+
 /// Снимает текущий и предыдущий шаг истории приложения и возвращает адрес возврата.
 pub(crate) fn take_back_target(
     history: RwSignal<Vec<String>>,
@@ -218,8 +223,12 @@ fn Actionbar(
     let location = use_location();
     let pathname = location.pathname;
     let history = expect_context::<RwSignal<Vec<String>>>();
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |_| {
         let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current) {
+            draft_ctx.set(None);
+        }
         let target = take_back_target(history, &current, &fallback);
         navigate(&target, Default::default());
     };
@@ -267,11 +276,21 @@ fn AppLink(
     children: Children,
 ) -> impl IntoView {
     let navigate = use_navigate();
+    let location = use_location();
+    let pathname = location.pathname;
+    let search = location.search;
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
+        let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current)
+            || is_playlist_picker(&current, &search.get_untracked())
+        {
+            draft_ctx.set(None);
+        }
         navigate(href, Default::default());
     };
     view! {
@@ -377,11 +396,21 @@ fn TabLink(
 ) -> impl IntoView {
     let is_active = move || active() == Some(tab);
     let navigate = use_navigate();
+    let location = use_location();
+    let pathname = location.pathname;
+    let search = location.search;
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
+        let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current)
+            || is_playlist_picker(&current, &search.get_untracked())
+        {
+            draft_ctx.set(None);
+        }
         navigate(href, Default::default());
     };
     view! {

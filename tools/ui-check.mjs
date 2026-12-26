@@ -2226,6 +2226,65 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
       data.playlist_items.some((item) => item.playlist_id === created.id && item.film_id === 'seven'),
       'фильм не попал в созданный из листа плейлист',
     );
+    // Подтверждение не должно переезжать на другую карточку фильма.
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'После полуночи' }).click();
+    await page.waitForURL((url) => url.pathname === '/films/after-midnight', { timeout: 5000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check(
+      (await page.locator('.notice[role="status"]').count()) === 0,
+      'подтверждение создания плейлиста осталось на другой карточке фильма',
+    );
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: брошенный черновик не восстанавливается при новом открытии', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/playlists`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.pl-item', { timeout: 10000 });
+    await page.locator('main a.btn', { hasText: '＋ Создать' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    await page.locator('#pl-title').fill('Брошенный');
+    await page.locator('a', { hasText: '＋ Добавить фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'playlist', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Зодиак' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Зодиак', 'перед уходом выбран не тот фильм');
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+
+    await page.locator('main a.btn', { hasText: '＋ Создать' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    check((await page.locator('#pl-title').inputValue()) === '', 'брошенный черновик вернул название');
+    check((await page.locator('.edit-film').count()) === 0, 'брошенный черновик вернул фильм');
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+
+    // Свежий ?film=<id> не перекрывается брошенным черновиком.
+    await page.locator('.tab', { hasText: 'Картотека' }).click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Семь' }).click();
+    await page.waitForURL((url) => url.pathname === '/films/seven', { timeout: 5000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForSelector('.sheet[role="dialog"]', { timeout: 5000 });
+    await page.locator('.sheet a', { hasText: '＋ Создать новый плейлист' }).click();
+    await page.waitForURL(
+      (url) => url.pathname === '/playlists/new' && url.searchParams.get('film') === 'seven',
+      { timeout: 5000 },
+    );
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('#pl-title').inputValue()) === '', 'брошенный черновик перекрыл ?film=seven');
+    check((await page.locator('.edit-film').count()) === 1, '?film=seven добавил не один фильм');
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Семь', '?film=seven не показал «Семь» после брошенного черновика');
+    check((await page.locator('.cover-opt.is-selected img').getAttribute('src')).includes('se7en'), 'обложка ?film=seven не постер «Семь»');
     await resetDemo(page);
   });
 
