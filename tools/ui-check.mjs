@@ -2739,6 +2739,220 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.locator('.back').click();
     await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
   });
+  await runBehavior(browser, baseUrl, allViolations, 'лента: режимы, фильтры, карточки и подгрузка', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 1, 'на /feed нет .topbar');
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Лента', 'на /feed нет заголовка «Лента»');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Лента', 'на /feed не активна вкладка «Лента»');
+    check(await page.evaluate(() => document.body.classList.contains('feed-page')), 'на <body> нет класса feed-page');
+
+    const seg = page.locator('.seg[role="tablist"][aria-label="Режим ленты"]');
+    check((await seg.count()) === 1, 'нет переключателя режима ленты');
+    const mineTab = seg.getByRole('tab', { name: 'Моё', exact: true });
+    const platformTab = seg.getByRole('tab', { name: 'Платформа', exact: true });
+    check((await mineTab.getAttribute('aria-selected')) === 'true', '«Моё» не выбрано по умолчанию');
+    check((await mineTab.evaluate((el) => el.classList.contains('is-active'))), '«Моё» без .is-active');
+    check((await platformTab.getAttribute('aria-selected')) === 'false', '«Платформа» выбрана по умолчанию');
+
+    const filters = page.locator('.filters[role="group"][aria-label="Фильтры ленты"]');
+    check((await filters.count()) === 1, 'нет группы фильтров ленты');
+    const chip = (name) => filters.locator('.chip').filter({ hasText: name }).first();
+    for (const name of ['Всё', 'Клубы', 'Подборки', 'Отзывы']) {
+      check((await chip(name).count()) === 1, `нет фильтра «${name}»`);
+    }
+    check((await chip('Всё').getAttribute('aria-pressed')) === 'true', '«Всё» не выбран по умолчанию');
+    check((await chip('Всё').evaluate((el) => el.classList.contains('is-active'))), '«Всё» без .is-active');
+
+    // Режим «Моё»: 4 карточки в порядке клуб → ведущий → подборка → плейлист.
+    check((await page.locator('.feed-card').count()) === 4, `в «Моём» не 4 карточки: ${await page.locator('.feed-card').count()}`);
+    const clubCard = page.locator('.feed-card').nth(0);
+    check((await clubCard.evaluate((el) => el.classList.contains('club-feed'))), 'первая карточка не .club-feed');
+    check((await clubCard.locator('.club-avatar__mark').textContent()).trim() === 'А', 'в аватаре клуба не «А»');
+    check((await clubCard.locator('.feed-card__eyebrow').textContent()).trim() === 'Клуб Ануара', 'eyebrow клуба не «Клуб Ануара»');
+    check((await clubCard.locator('.feed-card__title').textContent()).trim() === 'После полуночи', 'title клуба не «После полуночи»');
+    check((await clubCard.locator('.feed-card__more').getAttribute('href')) === '/club/anuar/screenings/active', 'ссылка клуба ведёт не на показ');
+    check((await clubCard.locator('.club-event').count()) === 4, 'в блоке клуба не 4 события');
+    check((await clubCard.locator('.club-event--question').count()) === 1, 'в блоке клуба не один вопрос');
+    check((await clubCard.locator('.club-event__meta--question').textContent()).trim() === 'Вопрос', 'метка вопроса не «Вопрос»');
+    const clubText = await clubCard.textContent();
+    check(!clubText.includes('Новый вопрос'), 'в блоке клуба есть «Новый вопрос»');
+    check(!clubText.includes('Финал сработал только на втором просмотре'), 'в блоке клуба есть свой пост Марии');
+    check((await clubCard.locator('.club-event:not(.club-event--question)').count()) === 3, 'в блоке клуба не 3 записи показа');
+
+    const hostCard = page.locator('.feed-card').nth(1);
+    check((await hostCard.locator('.host-avatar').count()) === 1, 'в блоке ведущего нет .host-avatar');
+    const hostSrc = await hostCard.locator('.host-avatar').getAttribute('src');
+    check(hostSrc && hostSrc.endsWith('/demo-photos/curator.jpg'), `фото ведущего не curator.jpg: ${hostSrc}`);
+    check((await hostCard.locator('.feed-card__eyebrow').textContent()).trim() === 'Ведущий', 'eyebrow ведущего не «Ведущий»');
+    check((await hostCard.locator('.feed-card__title').textContent()).trim() === 'Ануар Тлегенов', 'title ведущего не «Ануар Тлегенов»');
+    check((await hostCard.locator('.feed-card__more').getAttribute('href')) === '/u/anuar', 'ссылка ведущего ведёт не на /u/anuar');
+    check((await hostCard.locator('.club-event').count()) === 3, 'в блоке ведущего не 3 события');
+    const hostTexts = (await hostCard.locator('.club-event__text').allTextContents()).map((t) => t.trim());
+    check(hostTexts.some((t) => t.includes('Анонсировал стрим «Финальное обсуждение на Twitch»')), 'в блоке ведущего нет стрима');
+    check(hostTexts.some((t) => t.includes('Стартовал показ «После полуночи»')), 'в блоке ведущего нет показа');
+    check(hostTexts.some((t) => t.includes('Сделал подборку «Ночь города»')), 'в блоке ведущего нет подборки');
+
+    const collectionCard = page.locator('.feed-card').nth(2);
+    check((await collectionCard.locator('.feed-card__eyebrow').textContent()).trim() === 'Подборка · 2 новых фильма', 'eyebrow подборки неверный');
+    check((await collectionCard.locator('.feed-card__title').textContent()).trim() === 'Ночь города', 'title подборки не «Ночь города»');
+    check((await collectionCard.locator('.feed-card__more').getAttribute('href')) === '/p/night-city', 'ссылка подборки ведёт не на /p/night-city');
+    check((await collectionCard.locator('.film-line').count()) === 2, 'в карточке подборки не 2 фильма');
+    const collectionLines = collectionCard.locator('.film-line');
+    check((await collectionLines.nth(0).locator('.film-line__title').textContent()).trim() === 'Соучастник', 'первый фильм подборки не «Соучастник»');
+    check((await collectionLines.nth(1).locator('.film-line__title').textContent()).trim() === 'Зодиак', 'второй фильм подборки не «Зодиак»');
+    check((await collectionLines.nth(0).locator('.film-line__meta').textContent()).trim() === '2004 · триллер', 'метаданные «Соучастника» неверные');
+    check((await collectionLines.nth(0).getAttribute('href')) === '/films/collateral', 'ссылка «Соучастника» неверная');
+    check((await collectionLines.nth(1).getAttribute('href')) === '/films/zodiac', 'ссылка «Зодиака» неверная');
+
+    const playlistCard = page.locator('.feed-card').nth(3);
+    check((await playlistCard.locator('.feed-card__eyebrow').textContent()).trim() === 'Плейлист · новый фильм', 'eyebrow плейлиста неверный');
+    check((await playlistCard.locator('.feed-card__title').textContent()).trim() === 'Дорога домой', 'title плейлиста не «Дорога домой»');
+    check((await playlistCard.locator('.feed-card__more').getAttribute('href')) === '/p/doroga-domoy', 'ссылка плейлиста ведёт не на /p/doroga-domoy');
+    check((await playlistCard.locator('.film-line').count()) === 1, 'в карточке плейлиста не 1 фильм');
+    check((await playlistCard.locator('.film-line__title').textContent()).trim() === 'Драйв', 'фильм плейлиста не «Драйв»');
+    check((await playlistCard.locator('.film-line').getAttribute('href')) === '/films/drive', 'ссылка «Драйва» неверная');
+
+    // Фильтры в «Моём».
+    await chip('Клубы').click();
+    check((await page.locator('.feed-card').count()) === 2, 'фильтр «Клубы» даёт не 2 карточки');
+    check((await page.locator('.feed-card.club-feed').count()) === 1, 'в «Клубах» нет блока клуба');
+    check((await page.locator('.feed-card .host-avatar').count()) === 1, 'в «Клубах» нет блока ведущего');
+    await chip('Подборки').click();
+    check((await page.locator('.feed-card').count()) === 2, 'фильтр «Подборки» даёт не 2 карточки');
+    check((await page.locator('.feed-card.club-feed').count()) === 0, 'в «Подборках» остался клуб');
+    await chip('Отзывы').click();
+    await page.waitForSelector('.empty-state', { timeout: 5000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока пусто', 'пустой фильтр без заголовка «Пока пусто»');
+    check((await page.locator('.empty-state__text').textContent()).trim() === 'В этом фильтре пока нет событий.', 'неверный текст пустого фильтра');
+    const showAll = page.locator('.empty-state button');
+    check((await showAll.textContent()).trim() === 'Показать всё', 'нет кнопки «Показать всё»');
+    await showAll.click();
+    check((await page.locator('.feed-card').count()) === 4, '«Показать всё» не вернуло 4 карточки');
+    check((await page.locator('.feed-tools').count()) === 1, 'панель ленты скрылась в пустом фильтре');
+
+    // Режим «Платформа».
+    await platformTab.click();
+    check((await platformTab.getAttribute('aria-selected')) === 'true', '«Платформа» не стала выбранной');
+    check((await platformTab.evaluate((el) => el.classList.contains('is-active'))), '«Платформа» без .is-active');
+    check((await page.locator('.feed-card').count()) === 19, `в «Платформе» не 19 карточек: ${await page.locator('.feed-card').count()}`);
+    const platformClub = page.locator('.feed-card').nth(0);
+    check((await platformClub.evaluate((el) => el.classList.contains('club-feed'))), 'первая карточка платформы не клуб');
+    const platformClubText = await platformClub.textContent();
+    check(platformClubText.includes('Стартовал показ «После полуночи»'), 'в блоке клуба платформы нет анонса');
+    check(platformClubText.includes('Анонсировал стрим «Финальное обсуждение на Twitch»'), 'в блоке клуба платформы нет главного материала');
+    check((await platformClub.locator('.feed-card__more').getAttribute('href')) === '/club/anuar/screenings/active', 'ссылка клуба платформы неверная');
+    const platformCollection = page.locator('.feed-card').nth(1);
+    check((await platformCollection.locator('.feed-card__eyebrow').textContent()).trim() === 'Подборка · 2 новых фильма', 'eyebrow подборки платформы неверный');
+    check((await platformCollection.locator('.feed-card__title').textContent()).trim() === 'Ночь города', 'title подборки платформы неверный');
+    check((await page.locator('.feed-card.feed-review').count()) === 17, 'в «Платформе» не 17 отзывов');
+    const review = page.locator('.feed-card.feed-review').first();
+    check((await review.locator('.feed-card__eyebrow').textContent()).trim().startsWith('Отзыв · '), 'eyebrow отзыва неверный');
+    check((await review.locator('.feed-card__title').textContent()).trim().length > 0, 'у отзыва нет названия фильма');
+    check((await review.locator('.review__score').count()) === 1, 'у отзыва нет оценки');
+    check((await review.locator('.feed-card__text').count()) === 1, 'у отзыва нет фрагмента текста');
+    const reviewHref = await review.locator('.feed-card__more').getAttribute('href');
+    check(/^\/films\/[^/]+#reviews-title$/.test(reviewHref || ''), `ссылка отзыва неверная: ${reviewHref}`);
+    const platformText = await page.locator('main').textContent();
+    check(!platformText.includes('Тихий разговор о том, что не сказано вслух'), 'в «Платформе» есть свой отзыв Марии');
+    check(!platformText.includes('Дорога домой'), 'в «Платформе» есть «Дорога домой»');
+    check(!platformText.includes('Ночные города'), 'в «Платформе» есть «Ночные города»');
+
+    await chip('Отзывы').click();
+    check((await page.locator('.feed-card').count()) === 17, 'фильтр «Отзывы» в «Платформе» даёт не 17 карточек');
+    check((await page.locator('.feed-card.feed-review').count()) === 17, 'в фильтре «Отзывы» есть не только отзывы');
+    await chip('Подборки').click();
+    check((await page.locator('.feed-card').count()) === 1, 'фильтр «Подборки» в «Платформе» даёт не 1 карточку');
+    check((await page.locator('.feed-card.club-feed').count()) === 0, 'в «Подборках» платформы остался клуб');
+    await chip('Клубы').click();
+    check((await page.locator('.feed-card').count()) === 1, 'фильтр «Клубы» в «Платформе» даёт не 1 блок');
+    check((await page.locator('.feed-card.club-feed').count()) === 1, 'в «Клубах» платформы нет блока клуба');
+
+    // Фильтр сохраняется при смене режима и сбрасывает порцию.
+    await chip('Отзывы').click();
+    await mineTab.click();
+    check((await chip('Отзывы').getAttribute('aria-pressed')) === 'true', 'фильтр не сохранился при смене режима');
+    check((await page.locator('.empty-state').count()) === 1, 'в «Моём» с фильтром «Отзывы» нет пустого состояния');
+    await chip('Всё').click();
+    check((await page.locator('.feed-card').count()) === 4, 'после сброса фильтра в «Моём» не 4 карточки');
+
+    // Подгрузка по 20 в «Платформе».
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      const template = state.data.film_notes.find((note) => note.id === 'note-seven-pavel');
+      for (let i = 1; i <= 6; i += 1) {
+        state.data.film_notes.push({
+          ...template,
+          id: `note-feed-extra-${i}`,
+          film_id: i % 2 === 0 ? 'drive' : 'seven',
+          text: `Дополнительный отзыв ленты ${i}`,
+          created_at: '2026-12-25T08:00:00Z',
+          updated_at: '2026-12-25T08:00:00Z',
+          is_published: true,
+          deleted_at: null,
+        });
+      }
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await platformTab.click();
+    check((await page.locator('.feed-card').count()) === 20, 'первая порция «Платформы» не 20 карточек');
+    check((await page.locator('button, a').filter({ hasText: 'Показать ещё' }).count()) === 0, 'есть кнопка «Показать ещё»');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => document.querySelectorAll('.feed-card').length === 25, null, { timeout: 5000 });
+    check((await page.locator('.feed-card').count()) === 25, 'прокрутка не догрузила все 25 карточек');
+
+    // Пустое «Моё» без отслеживаний.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.playlist_follows = [];
+      state.data.club_follows = [];
+      state.data.influencer_follows = [];
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Пока пусто', 'пустое «Моё» без заголовка');
+    const emptyText = (await page.locator('.empty-state__text').textContent()).trim();
+    check(
+      emptyText === 'Здесь появятся обновления клубов, ведущих, подборок и плейлистов, за которыми вы следите. Переключитесь на «Платформу», чтобы увидеть события всего клуба.',
+      `неверный текст пустого «Моё»: ${emptyText}`,
+    );
+    const emptyLink = page.locator('.empty-state a.btn.btn--primary.btn--block');
+    check((await emptyLink.textContent()).trim() === 'Найти подборку', 'нет ссылки «Найти подборку»');
+    check((await emptyLink.getAttribute('href')) === '/films', '«Найти подборку» ведёт не на /films');
+    check((await page.locator('.feed-tools .seg').count()) === 1, 'панель режима скрылась в пустом «Моём»');
+    check((await page.locator('.feed-tools .filters').count()) === 1, 'панель фильтров скрылась в пустом «Моём»');
+
+    // Переходы по ссылкам карточек.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await page.locator('.feed-card.club-feed .feed-card__more').click();
+    await page.waitForURL((url) => url.pathname === '/club/anuar/screenings/active', { timeout: 5000 });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await page.locator('.feed-card .host-avatar').locator('xpath=ancestor::article').locator('.feed-card__more').click();
+    await page.waitForURL((url) => url.pathname === '/u/anuar', { timeout: 5000 });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await page.locator('.feed-card').nth(2).locator('.film-line').first().click();
+    await page.waitForURL((url) => url.pathname === '/films/collateral', { timeout: 5000 });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await page.locator('.feed-card').nth(3).locator('.film-line').click();
+    await page.waitForURL((url) => url.pathname === '/films/drive', { timeout: 5000 });
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    await page.locator('.feed-card').nth(2).locator('.feed-card__more').click();
+    await page.waitForURL((url) => url.pathname === '/p/night-city', { timeout: 5000 });
+    await resetDemo(page);
+  });
+
 }
 
 async function main() {
