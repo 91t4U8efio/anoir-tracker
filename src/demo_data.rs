@@ -80,20 +80,20 @@ fn initial_users() -> Vec<User> {
         until: demo_date(20),
     });
 
-    let mut anuar = user(
-        "anuar",
+    let mut curator = user(
+        "curator",
         1002,
-        "anuar",
+        "curator",
         "Ануар Тлегенов",
-        "Автор канала ANOIR. Подборки и показы в клубе.",
+        "Ведущий киноклуба. Подборки и показы.",
         UserRole::Host,
         &created,
     );
-    anuar.avatar_url = Some("demo-photos/curator.jpg".to_string());
+    curator.avatar_url = Some("demo-photos/curator.jpg".to_string());
 
     vec![
         maria,
-        anuar,
+        curator,
         user(
             "pavel",
             1003,
@@ -120,10 +120,10 @@ fn initial_users() -> Vec<User> {
 
 fn initial_influencers() -> Vec<Influencer> {
     vec![Influencer {
-        id: "anuar".to_string(),
-        user_id: "anuar".to_string(),
-        slug: "anuar".to_string(),
-        code: "ANUAR".to_string(),
+        id: "curator".to_string(),
+        user_id: "curator".to_string(),
+        slug: "curator".to_string(),
+        code: "CURATOR".to_string(),
         display_name: "Ануар Тлегенов".to_string(),
         is_active: true,
         created_at: demo_datetime(-120, "09:00:00"),
@@ -540,7 +540,7 @@ fn initial_playlists() -> Vec<Playlist> {
         },
         Playlist {
             id: "night-city".to_string(),
-            owner_id: "anuar".to_string(),
+            owner_id: "curator".to_string(),
             kind: PlaylistKind::Curated,
             title: "Ночь города".to_string(),
             description: "Один город, одна ночь и четыре способа не вернуться домой.".to_string(),
@@ -556,7 +556,7 @@ fn initial_playlists() -> Vec<Playlist> {
         },
         Playlist {
             id: "quiet-endings".to_string(),
-            owner_id: "anuar".to_string(),
+            owner_id: "curator".to_string(),
             kind: PlaylistKind::Curated,
             title: "Тихие финалы".to_string(),
             description: "Четыре разговора о времени, памяти и близости.".to_string(),
@@ -703,7 +703,7 @@ fn initial_playlist_follows() -> Vec<PlaylistFollow> {
 
 fn initial_club_follows() -> Vec<ClubFollow> {
     vec![ClubFollow {
-        club_id: "anuar".to_string(),
+        club_id: "kino-club".to_string(),
         user_id: "maria".to_string(),
         created_at: demo_datetime(-40, "09:00:00"),
     }]
@@ -712,18 +712,18 @@ fn initial_club_follows() -> Vec<ClubFollow> {
 fn initial_influencer_follows() -> Vec<InfluencerFollow> {
     vec![InfluencerFollow {
         user_id: "maria".to_string(),
-        influencer_id: "anuar".to_string(),
+        influencer_id: "curator".to_string(),
         created_at: demo_datetime(-40, "09:00:00"),
     }]
 }
 
 fn initial_clubs() -> Vec<Club> {
     vec![Club {
-        id: "anuar".to_string(),
-        slug: "anuar".to_string(),
-        title: "Клуб Ануара".to_string(),
-        description: "Показы, разборы и разговоры о кино с Ануаром Тлегеновым.".to_string(),
-        host_id: "anuar".to_string(),
+        id: "kino-club".to_string(),
+        slug: "kino-club".to_string(),
+        title: "Киноклуб".to_string(),
+        description: "Показы, разборы и разговоры о кино.".to_string(),
+        host_id: "curator".to_string(),
         bg_preset: "night".to_string(),
         bg_seed: 128,
         bg_version: 1,
@@ -735,7 +735,7 @@ fn initial_screenings() -> Vec<ClubScreening> {
     vec![
         ClubScreening {
             id: "active".to_string(),
-            club_id: "anuar".to_string(),
+            club_id: "kino-club".to_string(),
             film_id: "after-midnight".to_string(),
             host_note: "Медленное кино о ночном городе и разговор о финале.".to_string(),
             announced_at: demo_datetime(-7, "09:00:00"),
@@ -746,7 +746,7 @@ fn initial_screenings() -> Vec<ClubScreening> {
         },
         ClubScreening {
             id: "seven".to_string(),
-            club_id: "anuar".to_string(),
+            club_id: "kino-club".to_string(),
             film_id: "seven".to_string(),
             host_note: "Финальный поворот здесь работает как замок: всё, что казалось деталью, вдруг становится уликой."
                 .to_string(),
@@ -758,7 +758,7 @@ fn initial_screenings() -> Vec<ClubScreening> {
         },
         ClubScreening {
             id: "drive".to_string(),
-            club_id: "anuar".to_string(),
+            club_id: "kino-club".to_string(),
             film_id: "drive".to_string(),
             host_note: "История о дороге, скорости и молчании, где город важнее героя.".to_string(),
             announced_at: demo_datetime(-59, "09:00:00"),
@@ -769,7 +769,7 @@ fn initial_screenings() -> Vec<ClubScreening> {
         },
         ClubScreening {
             id: "zodiac".to_string(),
-            club_id: "anuar".to_string(),
+            club_id: "kino-club".to_string(),
             film_id: "zodiac".to_string(),
             host_note: "Расследование, которое растягивается на годы и меняет всех, кто его ведёт."
                 .to_string(),
@@ -924,12 +924,12 @@ fn initial_posts() -> Vec<Post> {
         0,
     );
     deleted.deleted_at = Some(demo_datetime(-14, "10:30:00"));
-    deleted.deleted_by_id = Some("anuar".to_string());
+    deleted.deleted_by_id = Some("curator".to_string());
 
     vec![
         post(
             "post-host-root",
-            "anuar",
+            "curator",
             None,
             0,
             "С чего начать: три подсказки перед просмотром",

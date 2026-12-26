@@ -17,7 +17,7 @@ fn stored_base() -> String {
     })
 }
 
-/// Нормализует базовый путь к виду `/` или `/anoir-tracker/`.
+/// Нормализует базовый путь к виду `/` или `/kino-tracker/`.
 pub fn normalize_base(raw: &str) -> String {
     let mut value = raw.trim();
     if value.is_empty() {
@@ -147,13 +147,13 @@ mod tests {
     fn normalizes_base_paths() {
         assert_eq!(normalize_base("/"), "/");
         assert_eq!(normalize_base(""), "/");
-        assert_eq!(normalize_base("/anoir-tracker/"), "/anoir-tracker/");
-        assert_eq!(normalize_base("/anoir-tracker"), "/anoir-tracker/");
+        assert_eq!(normalize_base("/kino-tracker/"), "/kino-tracker/");
+        assert_eq!(normalize_base("/kino-tracker"), "/kino-tracker/");
         assert_eq!(
-            normalize_base("https://91t4U8efio.github.io/anoir-tracker/"),
-            "/anoir-tracker/"
+            normalize_base("https://91t4U8efio.github.io/kino-tracker/"),
+            "/kino-tracker/"
         );
-        assert_eq!(normalize_base("anoir-tracker"), "/anoir-tracker/");
+        assert_eq!(normalize_base("kino-tracker"), "/kino-tracker/");
     }
 
     #[test]
@@ -165,28 +165,25 @@ mod tests {
 
     #[test]
     fn with_base_prefixes_internal_paths() {
-        let base = "/anoir-tracker/";
-        assert_eq!(with_base(base, "/films"), "/anoir-tracker/films");
-        assert_eq!(with_base(base, "/"), "/anoir-tracker/");
+        let base = "/kino-tracker/";
+        assert_eq!(with_base(base, "/films"), "/kino-tracker/films");
+        assert_eq!(with_base(base, "/"), "/kino-tracker/");
         assert_eq!(
             with_base(base, "/p/night-city?x=1#h"),
-            "/anoir-tracker/p/night-city?x=1#h"
+            "/kino-tracker/p/night-city?x=1#h"
         );
+        assert_eq!(with_base("/kino-tracker", "/films"), "/kino-tracker/films");
+        assert_eq!(with_base(base, "/?q=1"), "/kino-tracker/?q=1");
         assert_eq!(
-            with_base("/anoir-tracker", "/films"),
-            "/anoir-tracker/films"
-        );
-        assert_eq!(with_base(base, "/?q=1"), "/anoir-tracker/?q=1");
-        assert_eq!(
-            with_base(base, "/anoir-tracker/films"),
-            "/anoir-tracker/films"
+            with_base(base, "/kino-tracker/films"),
+            "/kino-tracker/films"
         );
         assert!(!with_base(base, "/films").contains("//films"));
     }
 
     #[test]
     fn with_base_leaves_external_links_unchanged() {
-        let base = "/anoir-tracker/";
+        let base = "/kino-tracker/";
         for link in [
             "https://example.ru/a",
             "http://example.ru/a",
@@ -204,17 +201,17 @@ mod tests {
 
     #[test]
     fn strip_base_removes_only_matching_base() {
-        let base = "/anoir-tracker/";
-        assert_eq!(strip_base(base, "/anoir-tracker/films"), "/films");
-        assert_eq!(strip_base(base, "/anoir-tracker/"), "/");
-        assert_eq!(strip_base(base, "/anoir-tracker"), "/");
+        let base = "/kino-tracker/";
+        assert_eq!(strip_base(base, "/kino-tracker/films"), "/films");
+        assert_eq!(strip_base(base, "/kino-tracker/"), "/");
+        assert_eq!(strip_base(base, "/kino-tracker"), "/");
         assert_eq!(
-            strip_base(base, "/anoir-tracker/club/anuar?x=1"),
-            "/club/anuar?x=1"
+            strip_base(base, "/kino-tracker/club/kino-club?x=1"),
+            "/club/kino-club?x=1"
         );
         assert_eq!(
-            strip_base(base, "/anoir-tracker-other"),
-            "/anoir-tracker-other"
+            strip_base(base, "/kino-tracker-other"),
+            "/kino-tracker-other"
         );
         assert_eq!(strip_base(base, "/films"), "/films");
         assert_eq!(strip_base("/", "/films"), "/films");
@@ -223,10 +220,10 @@ mod tests {
 
     #[test]
     fn app_href_and_route_path_use_current_base() {
-        set_base("/anoir-tracker/");
-        assert_eq!(app_href("/films"), "/anoir-tracker/films");
-        assert_eq!(route_path("/anoir-tracker/films"), "/films");
-        assert_eq!(router_base().as_deref(), Some("/anoir-tracker"));
+        set_base("/kino-tracker/");
+        assert_eq!(app_href("/films"), "/kino-tracker/films");
+        assert_eq!(route_path("/kino-tracker/films"), "/films");
+        assert_eq!(router_base().as_deref(), Some("/kino-tracker"));
         set_base("/");
         assert_eq!(app_href("/films"), "/films");
         assert_eq!(route_path("/films"), "/films");

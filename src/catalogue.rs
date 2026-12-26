@@ -594,14 +594,14 @@ mod tests {
         let film_titles: Vec<&str> = showcase.films.iter().map(|f| f.title_ru.as_str()).collect();
         assert_eq!(film_titles, ["После полуночи", "Семь"]);
         assert_eq!(showcase.hosts.len(), 1);
-        assert_eq!(showcase.hosts[0].slug, "anuar");
+        assert_eq!(showcase.hosts[0].slug, "curator");
         assert_eq!(showcase.hosts[0].name, "Ануар Тлегенов");
         assert_eq!(
             showcase.hosts[0].photo_url.as_deref(),
             Some("demo-photos/curator.jpg")
         );
         assert_eq!(showcase.clubs.len(), 1);
-        assert_eq!(showcase.clubs[0].title, "Клуб Ануара");
+        assert_eq!(showcase.clubs[0].title, "Киноклуб");
         assert_eq!(
             showcase.clubs[0].film_title.as_deref(),
             Some("После полуночи")
@@ -668,7 +668,7 @@ mod tests {
         assert_eq!(by_original.films.len(), 1);
         assert_eq!(by_original.films[0].id, "seven");
         assert_eq!(cat.search("ануар").hosts.len(), 1);
-        assert_eq!(cat.search("клуб ануара").clubs.len(), 1);
+        assert_eq!(cat.search("киноклуб").clubs.len(), 1);
         assert_eq!(cat.search("ночь города").collections.len(), 1);
         assert_eq!(cat.search("дорога домой").playlists.len(), 1);
         assert_eq!(cat.search("перед").films.len(), 3);
@@ -794,7 +794,7 @@ mod tests {
         let mut data = initial_data();
         let active = active_clubs(&data);
         assert_eq!(active.len(), 1);
-        assert_eq!(active[0].id, "anuar");
+        assert_eq!(active[0].id, "kino-club");
         assert!(active[0].has_active);
 
         for screening in &mut data.club_screenings {

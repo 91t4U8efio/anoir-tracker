@@ -1,7 +1,7 @@
 // Service worker демо ANOIR: кэширует оболочку и статику для работы без сети.
 // Пути относительные: при будущем базовом пути всё разрешается от scope.
 
-const CACHE_NAME = 'anoir-demo-v1';
+const CACHE_NAME = 'anoir-demo-v2';
 const SHELL_PATH = './';
 const SHELL_URL = new URL(SHELL_PATH, self.registration.scope).href;
 const SCOPE_URL = self.registration.scope;
