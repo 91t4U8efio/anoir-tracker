@@ -25,7 +25,9 @@ js-sys = "0.3"
 web-sys = { version = "0.3", features = [
     "Clipboard",
     "CssStyleDeclaration",
+    "DataTransfer",
     "Document",
+    "DragEvent",
     "DomTokenList",
     "Element",
     "Event",

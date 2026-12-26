@@ -3072,7 +3072,7 @@ a:focus-visible, button:focus-visible {
   color: var(--cta-ink);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   box-shadow: 1px 1px 0 var(--red);
 }
@@ -3341,3 +3341,7 @@ a:focus-visible, button:focus-visible {
 .note-card__poster.poster-fallback { flex: none; width: 46px; height: 69px; aspect-ratio: auto; border-radius: 5px; box-shadow: none; }
 .film-list__poster.poster-fallback { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: 2px 2px 0 var(--red); }
 .playlist .playlist__cover.poster-fallback { grid-row: 1 / 3; width: 52px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: none; }
+
+/* Редактор плейлиста: заглушки постеров */
+.cover-opt__fallback.poster-fallback { width: 100%; aspect-ratio: 2 / 3; border: 0; border-radius: 0; box-shadow: none; }
+.edit-film__poster.poster-fallback { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: 2px 2px 0 var(--red); }

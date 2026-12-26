@@ -10,6 +10,7 @@ use crate::catalogue::{
 };
 use crate::demo::Film;
 use crate::params::{percent_encode, query_param};
+use crate::playlist_editor::{edit_id_from_path, is_editor_path, PlaylistDraft};
 use crate::store::DemoStore;
 
 const SEARCH_PLACEHOLDER: &str = "Фильмы, ведущие, плейлисты, подборки, клубы";
@@ -453,20 +454,18 @@ fn full_list(kind: CatalogueType, results: CatalogueResults) -> impl IntoView {
     }
 }
 
-/// Экран картотеки S-05 и режим выбора фильма для заметки `/films?pick=note`.
+/// Экран картотеки S-05 и режимы выбора фильма `/films?pick=note` и `/films?pick=playlist`.
 #[component]
 pub fn CataloguePage() -> impl IntoView {
     let location = use_location();
     let search = location.search;
-    let pick = Memo::new(move |_| query_param(&search.get(), "pick").as_deref() == Some("note"));
+    let pick = Memo::new(move |_| query_param(&search.get(), "pick"));
     view! {
         <main class="wrap main">
-            {move || {
-                if pick.get() {
-                    view! { <NoteFilmPicker/> }.into_any()
-                } else {
-                    view! { <CatalogueBrowser/> }.into_any()
-                }
+            {move || match pick.get().as_deref() {
+                Some("note") => view! { <NoteFilmPicker/> }.into_any(),
+                Some("playlist") => view! { <PlaylistFilmPicker/> }.into_any(),
+                _ => view! { <CatalogueBrowser/> }.into_any(),
             }}
         </main>
     }
@@ -748,6 +747,178 @@ fn NoteFilmPicker() -> impl IntoView {
                             .films
                             .into_iter()
                             .map(|film| view! { <PickFilmCard film=film/> })
+                            .collect_view()}
+                    </div>
+                }
+                .into_any()
+            }
+        }}
+    }
+}
+
+fn editor_target_from_history(
+    history: RwSignal<Vec<String>>,
+    pop_films: bool,
+    fallback: &str,
+) -> String {
+    let mut stack = history.get_untracked();
+    if pop_films && stack.last().map(String::as_str) == Some("/films") {
+        stack.pop();
+    }
+    let target = stack
+        .iter()
+        .rev()
+        .find(|path| path.as_str() != "/films")
+        .filter(|path| is_editor_path(path))
+        .cloned()
+        .unwrap_or_else(|| fallback.to_string());
+    if pop_films {
+        history.set(stack);
+    }
+    target
+}
+
+#[component]
+fn PlaylistPickFilmCard(film: Film, target: String) -> impl IntoView {
+    let navigate = use_navigate();
+    let history = expect_context::<RwSignal<Vec<String>>>();
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
+    let film_id = film.id.clone();
+    let click_target = target.clone();
+    let onclick = move |ev: web_sys::MouseEvent| {
+        if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
+            return;
+        }
+        ev.prevent_default();
+        let destination = editor_target_from_history(history, true, "/playlists/new");
+        let mut draft = draft_ctx.get_untracked().unwrap_or_default();
+        if draft.editing_id.is_none() {
+            if let Some(id) = edit_id_from_path(&destination) {
+                draft.editing_id = Some(id);
+            }
+        }
+        draft.add_film(&film_id);
+        let cover =
+            crate::playlist_editor::effective_cover(draft.cover_film_id.clone(), &draft.film_ids);
+        draft.cover_film_id = cover;
+        draft_ctx.set(Some(draft));
+        navigate(
+            &destination,
+            NavigateOptions {
+                replace: true,
+                ..Default::default()
+            },
+        );
+    };
+    let meta = format!(
+        "{} · {} · ★ {}",
+        film.year,
+        film.genre.to_lowercase(),
+        format_rating(film.rating)
+    );
+    let alt = format!("Постер фильма «{}»", film.title_ru);
+    let poster = if film.poster_url.is_empty() {
+        view! { <span class="film-list__poster poster-fallback" aria-hidden="true"></span> }
+            .into_any()
+    } else {
+        view! {
+            <img class="film-list__poster" src=film.poster_url.clone() alt=alt/>
+        }
+        .into_any()
+    };
+    view! {
+        <a href=click_target class="film-list__item" on:click=onclick>
+            {poster}
+            <span class="film-list__body">
+                <span class="film-list__title">{film.title_ru}</span>
+                <span class="film-list__meta">{meta}</span>
+            </span>
+            <span class="film-list__go" aria-hidden="true">"→"</span>
+        </a>
+    }
+}
+
+#[component]
+fn PlaylistFilmPicker() -> impl IntoView {
+    let store = expect_context::<DemoStore>();
+    let history = expect_context::<RwSignal<Vec<String>>>();
+    let navigate = use_navigate();
+    let input = RwSignal::new(String::new());
+    let back_target = editor_target_from_history(history, false, "/playlists/new");
+
+    let back_click = {
+        let navigate = navigate.clone();
+        move |ev: web_sys::MouseEvent| {
+            if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key()
+            {
+                return;
+            }
+            ev.prevent_default();
+            let target = editor_target_from_history(history, true, "/playlists/new");
+            navigate(&target, Default::default());
+        }
+    };
+    let back_href = back_target.clone();
+
+    view! {
+        <div class="page-head">
+            <h1>"Выбор фильма"</h1>
+        </div>
+        <div>
+            <a href=back_href class="link-more" on:click=back_click>
+                "← Назад"
+            </a>
+        </div>
+        <form class="search" role="search" on:submit=|ev: web_sys::SubmitEvent| ev.prevent_default()>
+            <div class="search__row">
+                <div class="search__field">
+                    <input
+                        class="input"
+                        id="pick-film-search"
+                        name="q"
+                        type="search"
+                        aria-label="Поиск по фильмам"
+                        placeholder="Найти фильм"
+                        autocomplete="off"
+                        prop:value=move || input.get()
+                        on:input=move |ev| input.set(event_target_value(&ev))
+                    />
+                    <button
+                        class="search__clear"
+                        type="button"
+                        aria-label="Очистить запрос"
+                        title="Очистить запрос"
+                        on:click=move |_| input.set(String::new())
+                    >
+                        "×"
+                    </button>
+                </div>
+                <button class="btn btn--primary btn--search" type="submit">
+                    "Найти"
+                </button>
+            </div>
+        </form>
+        {move || {
+            let catalogue = Catalogue::new(&store.data());
+            let results = catalogue.list(CatalogueType::Films, &input.get());
+            if results.films.is_empty() {
+                view! {
+                    <div class="empty-state">
+                        <p class="empty-state__title">"Ничего не найдено"</p>
+                        <p class="empty-state__text">"Попробуйте изменить запрос."</p>
+                    </div>
+                }
+                .into_any()
+            } else {
+                let target = back_target.clone();
+                view! {
+                    <div class="film-list">
+                        {results
+                            .films
+                            .into_iter()
+                            .map(|film| {
+                                view! { <PlaylistPickFilmCard film=film target=target.clone()/> }
+                            })
                             .collect_view()}
                     </div>
                 }

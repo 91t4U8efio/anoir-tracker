@@ -342,7 +342,7 @@ fn fallback_copy(text: &str) -> bool {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn copy_to_clipboard(text: String) {
+pub(crate) fn copy_to_clipboard(text: String) {
     use wasm_bindgen_futures::JsFuture;
 
     let Some(window) = web_sys::window() else {
