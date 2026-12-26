@@ -172,10 +172,7 @@ mod tests {
             with_base(base, "/p/night-city?x=1#h"),
             "/kino-tracker/p/night-city?x=1#h"
         );
-        assert_eq!(
-            with_base("/kino-tracker", "/films"),
-            "/kino-tracker/films"
-        );
+        assert_eq!(with_base("/kino-tracker", "/films"), "/kino-tracker/films");
         assert_eq!(with_base(base, "/?q=1"), "/kino-tracker/?q=1");
         assert_eq!(
             with_base(base, "/kino-tracker/films"),
