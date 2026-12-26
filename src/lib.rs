@@ -20,6 +20,7 @@ pub mod playlist_editor_page;
 pub mod playlists_page;
 pub mod profile;
 pub mod profile_page;
+pub mod pwa;
 pub mod routes;
 pub mod screening;
 pub mod screening_discussion;

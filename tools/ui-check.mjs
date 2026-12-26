@@ -267,7 +267,288 @@ async function runBehavior(browser, baseUrl, allViolations, name, body) {
   }
 }
 
+async function pwaChecks(browser, baseUrl, allViolations) {
+  const distFiles = [
+    'manifest.json',
+    'sw.js',
+    'icons/icon.svg',
+    'icons/icon-192.png',
+    'icons/icon-512.png',
+    'icons/icon-maskable-512.png',
+    'icons/apple-touch-icon.png',
+  ];
+  try {
+    for (const file of distFiles) {
+      const full = path.join(DIST, file);
+      check(fs.existsSync(full) && fs.statSync(full).size > 0, `в dist/ нет ${file}`);
+    }
+  } catch (error) {
+    allViolations.push(`[PWA] ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+
+  const context = await browser.newContext({ viewport: { width: 390, height: HEIGHT } });
+  const page = await context.newPage();
+  const consoleErrors = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push(err.message));
+  let offline = false;
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    const registration = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const worker = reg.active || reg.waiting || reg.installing;
+      return {
+        active: Boolean(reg.active),
+        scope: reg.scope,
+        scriptURL: worker ? worker.scriptURL : '',
+        controlled: Boolean(navigator.serviceWorker.controller),
+      };
+    });
+    check(registration.active, 'service worker не активен после navigator.serviceWorker.ready');
+    check(registration.scope === `${baseUrl}/`, `scope service worker не корень: ${registration.scope}`);
+    check(registration.scriptURL.endsWith('/sw.js'), `scriptURL service worker не оканчивается на /sw.js: ${registration.scriptURL}`);
+    if (!registration.controlled) {
+      await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    }
+    check(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), 'страница не управляется service worker');
+
+    // Манифест, иконки и мета-теги.
+    const manifestInfo = await page.evaluate(async () => {
+      const link = document.querySelector('link[rel="manifest"]');
+      const base = document.querySelector('base');
+      const themeColor = document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? '';
+      const appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+      const result = {
+        hasManifest: Boolean(link),
+        baseHref: base ? base.getAttribute('href') : null,
+        themeColor,
+        appleHref: appleLink ? appleLink.href : null,
+        manifestUrl: link ? link.href : null,
+        manifest: null,
+        manifestStatus: 0,
+        icons: [],
+        apple: null,
+      };
+      if (!link) return result;
+      try {
+        result.manifestUrl = new URL(link.getAttribute('href'), document.baseURI).href;
+      } catch (error) {
+        return result;
+      }
+      const response = await fetch(result.manifestUrl);
+      result.manifestStatus = response.status;
+      try {
+        result.manifest = await response.json();
+      } catch (error) {
+        result.manifest = null;
+      }
+      if (result.manifest && Array.isArray(result.manifest.icons)) {
+        for (const icon of result.manifest.icons) {
+          const iconUrl = new URL(icon.src, result.manifestUrl).href;
+          const iconResponse = await fetch(iconUrl);
+          const buffer = await iconResponse.arrayBuffer();
+          const bytes = new Uint8Array(buffer);
+          const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+            .every((value, index) => bytes[index] === value);
+          let width = 0;
+          let height = 0;
+          if (signature && bytes.length >= 24) {
+            const view = new DataView(buffer);
+            width = view.getUint32(16);
+            height = view.getUint32(20);
+          }
+          result.icons.push({
+            src: icon.src,
+            sizes: icon.sizes,
+            type: icon.type,
+            purpose: icon.purpose,
+            url: iconUrl,
+            status: iconResponse.status,
+            contentType: iconResponse.headers.get('content-type') ?? '',
+            signature,
+            width,
+            height,
+          });
+        }
+      }
+      if (result.appleHref) {
+        const appleResponse = await fetch(result.appleHref);
+        const buffer = await appleResponse.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+          .every((value, index) => bytes[index] === value);
+        let width = 0;
+        let height = 0;
+        if (signature && bytes.length >= 24) {
+          const view = new DataView(buffer);
+          width = view.getUint32(16);
+          height = view.getUint32(20);
+        }
+        result.apple = {
+          status: appleResponse.status,
+          contentType: appleResponse.headers.get('content-type') ?? '',
+          signature,
+          width,
+          height,
+        };
+      }
+      return result;
+    });
+
+    check(manifestInfo.hasManifest, 'нет <link rel="manifest">');
+    check(manifestInfo.baseHref === '/', `<base href> не "/": ${manifestInfo.baseHref}`);
+    check(manifestInfo.themeColor === '#2A4860', `meta theme-color не #2A4860: ${manifestInfo.themeColor}`);
+    check(manifestInfo.manifestStatus === 200, `манифест вернул HTTP ${manifestInfo.manifestStatus}`);
+    const manifest = manifestInfo.manifest;
+    check(manifest && typeof manifest === 'object', 'манифест не валидный JSON');
+    check(manifest.name === 'ANOIR — Киноклуб', `неверное name манифеста: ${manifest.name}`);
+    check(manifest.short_name === 'ANOIR', `неверное short_name: ${manifest.short_name}`);
+    check(typeof manifest.description === 'string' && manifest.description.length > 0, 'нет description манифеста');
+    check(manifest.lang === 'ru' && manifest.dir === 'ltr', 'неверные lang/dir манифеста');
+    check(manifest.start_url === '.' || manifest.start_url === './', `start_url не относительный: ${manifest.start_url}`);
+    check(manifest.scope === '.' || manifest.scope === './', `scope не относительный: ${manifest.scope}`);
+    check(manifest.display === 'standalone', `display не standalone: ${manifest.display}`);
+    check(manifest.orientation === 'portrait', `orientation не portrait: ${manifest.orientation}`);
+    check(manifest.background_color === '#F4E8D1', `background_color: ${manifest.background_color}`);
+    check(manifest.theme_color === '#2A4860', `theme_color: ${manifest.theme_color}`);
+    check(Array.isArray(manifest.icons) && manifest.icons.length >= 3, 'в манифесте нет массива icons');
+    check(manifestInfo.icons.length === manifest.icons.length, 'не все иконки манифеста проверены');
+    for (const icon of manifestInfo.icons) {
+      check(!icon.src.startsWith('/'), `путь иконки абсолютный: ${icon.src}`);
+      check(icon.status === 200, `иконка ${icon.src} вернула HTTP ${icon.status}`);
+      check(icon.contentType.startsWith('image/png'), `иконка ${icon.src} не image/png: ${icon.contentType}`);
+      check(icon.signature, `иконка ${icon.src} не PNG`);
+      const [declaredWidth, declaredHeight] = String(icon.sizes).split('x').map(Number);
+      check(
+        icon.width === declaredWidth && icon.height === declaredHeight,
+        `размер ${icon.src}: ${icon.width}×${icon.height}, заявлено ${icon.sizes}`,
+      );
+    }
+    const hasIcon = (size, purpose) =>
+      manifestInfo.icons.some((icon) => icon.width === size && icon.height === size && icon.purpose === purpose);
+    check(hasIcon(192, 'any'), 'нет иконки 192×192 purpose=any');
+    check(hasIcon(512, 'any'), 'нет иконки 512×512 purpose=any');
+    check(hasIcon(512, 'maskable'), 'нет maskable-иконки 512×512');
+    check(manifestInfo.apple, 'нет <link rel="apple-touch-icon">');
+    check(manifestInfo.apple.status === 200, `apple-touch-icon вернул HTTP ${manifestInfo.apple.status}`);
+    check(manifestInfo.apple.signature && manifestInfo.apple.width === 180 && manifestInfo.apple.height === 180, 'apple-touch-icon не PNG 180×180');
+
+    // Установимость через CDP.
+    const cdp = await context.newCDPSession(page);
+    const appManifest = await cdp.send('Page.getAppManifest');
+    check(
+      appManifest.url && new URL(appManifest.url).pathname === '/manifest.json',
+      `CDP не увидел manifest.json: ${appManifest.url}`,
+    );
+    check(Array.isArray(appManifest.errors) && appManifest.errors.length === 0, `CDP manifest errors: ${JSON.stringify(appManifest.errors)}`);
+    const installability = await cdp.send('Page.getInstallabilityErrors');
+    const installabilityErrors = installability.installabilityErrors ?? [];
+    check(installabilityErrors.length === 0, `CDP installability errors: ${JSON.stringify(installabilityErrors)}`);
+
+    // Кэш service worker.
+    const cacheInfo = await page.evaluate(async () => {
+      const names = await caches.keys();
+      const urls = [];
+      for (const name of names) {
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) urls.push(request.url);
+      }
+      return { names, urls };
+    });
+    check(cacheInfo.names.includes('anoir-demo-v1'), `нет кэша anoir-demo-v1: ${JSON.stringify(cacheInfo.names)}`);
+    const cached = new Set(cacheInfo.urls);
+    const shellUrl = new URL('./', `${baseUrl}/`).href;
+    check(cached.has(shellUrl), `в кэше нет оболочки ${shellUrl}`);
+    const hasSuffix = (suffix) => cacheInfo.urls.some((url) => url.endsWith(suffix));
+    for (const suffix of [
+      '/manifest.json',
+      '/icons/icon.svg',
+      '/icons/icon-192.png',
+      '/icons/icon-512.png',
+      '/icons/icon-maskable-512.png',
+      '/icons/apple-touch-icon.png',
+      '/fonts/oswald-latin-700-normal.woff2',
+      '/demo-posters/se7en.jpg',
+      '/demo-photos/curator.jpg',
+    ]) {
+      check(hasSuffix(suffix), `в кэше нет ${suffix}`);
+    }
+    check(cacheInfo.urls.some((url) => /\.m?js(?:\?.*)?$/.test(url)), 'в кэше нет JS');
+    check(cacheInfo.urls.some((url) => /\.css(?:\?.*)?$/.test(url)), 'в кэше нет CSS');
+    check(cacheInfo.urls.some((url) => /\.wasm(?:\?.*)?$/.test(url)), 'в кэше нет WASM');
+
+    // Офлайн: оболочка, картотека с постерами и прямая карточка фильма.
+    await context.setOffline(true);
+    offline = true;
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Моя полка', 'офлайн не открылась «Моя полка»');
+    const offlineShelf = await page.evaluate(() => ({
+      notes: document.querySelectorAll('.note-card').length,
+      films: document.querySelectorAll('.film-list__item').length,
+    }));
+    check(offlineShelf.notes > 0, 'офлайн на полке нет заметок');
+    check(offlineShelf.films > 0, 'офлайн на полке нет фильмов');
+
+    await page.locator('.tabbar .tab', { hasText: 'Картотека' }).click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 10000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Картотека', 'офлайн не открылась «Картотека»');
+    await page.waitForFunction(
+      () => {
+        const imgs = [...document.querySelectorAll('main img.film-list__poster')];
+        return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+      },
+      null,
+      { timeout: 10000 },
+    );
+    const fontsOk = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.fonts.check('15px "Golos Text"');
+    });
+    check(fontsOk, 'офлайн не доступен шрифт Golos Text');
+
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check((await page.locator('.film-hero__title').textContent()).trim() === 'Семь', 'офлайн прямой заход на /films/seven не открыл «Семь»');
+    await page.waitForFunction(
+      () => {
+        const img = document.querySelector('.film-hero img.film-hero__poster');
+        return Boolean(img && img.complete && img.naturalWidth > 0);
+      },
+      null,
+      { timeout: 10000 },
+    );
+
+    check(consoleErrors.length === 0, `ошибки консоли/страницы: ${consoleErrors.join('; ')}`);
+  } catch (error) {
+    allViolations.push(`[PWA] ${error instanceof Error ? error.message : String(error)}`);
+    if (consoleErrors.length > 0) {
+      allViolations.push(`[PWA] ошибки консоли/страницы: ${consoleErrors.join('; ')}`);
+    }
+  } finally {
+    if (offline) {
+      try {
+        await context.setOffline(false);
+      } catch (error) {
+        // Контекст всё равно закрывается.
+      }
+    }
+    await context.close();
+  }
+}
+
 async function behaviorChecks(browser, baseUrl, allViolations) {
+  await pwaChecks(browser, baseUrl, allViolations);
   const demoData = (page) =>
     page.evaluate(() => {
       const raw = localStorage.getItem('anoir.demo.v1');
@@ -4286,6 +4567,64 @@ async function main() {
         try {
           await shotPage.goto(`${baseUrl}/club/anuar/screenings/active?tab=${tab}&theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
           await shotPage.waitForSelector(tab === 'posts' ? '.thread-root' : '.post.question', { timeout: 10000 });
+          await shotPage.evaluate(() => window.scrollTo(0, 0));
+          await shotPage.evaluate(() => document.fonts.ready);
+          const file = path.join(SCREENS_DIR, filename);
+          await shotPage.screenshot({ path: file, fullPage: false });
+          screenshotRoutes.add(path.relative(ROOT, file));
+          console.log(`✓ снимок ${path.relative(ROOT, file)}`);
+        } catch (error) {
+          allViolations.push(`[снимок ${filename}] исключение: ${error instanceof Error ? error.message : String(error)}`);
+        } finally {
+          await shotContext.close();
+        }
+      }
+    }
+
+    // Снимки форм нового поста и вопроса на показе S-09 в обеих темах.
+    if (routes.includes('/club/anuar/screenings/active')) {
+      const formShots = [
+        ['posts', 'light', 'club-anuar-screenings-active-post-form-mobile.png'],
+        ['posts', 'dark', 'club-anuar-screenings-active-post-form-dark-mobile.png'],
+        ['questions', 'light', 'club-anuar-screenings-active-question-form-mobile.png'],
+        ['questions', 'dark', 'club-anuar-screenings-active-question-form-dark-mobile.png'],
+      ];
+      for (const [tab, theme, filename] of formShots) {
+        const shotContext = await browser.newContext({ viewport: { width: 390, height: HEIGHT }, deviceScaleFactor: 1 });
+        const shotPage = await shotContext.newPage();
+        try {
+          await shotPage.goto(`${baseUrl}/club/anuar/screenings/active?tab=${tab}&theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
+          await shotPage.waitForSelector('.screening-compose', { timeout: 10000 });
+          await shotPage.locator('.screening-compose').click();
+          await shotPage.waitForSelector('form.composer', { timeout: 10000 });
+          await shotPage.evaluate(() => window.scrollTo(0, 0));
+          await shotPage.evaluate(() => document.fonts.ready);
+          const file = path.join(SCREENS_DIR, filename);
+          await shotPage.screenshot({ path: file, fullPage: false });
+          screenshotRoutes.add(path.relative(ROOT, file));
+          console.log(`✓ снимок ${path.relative(ROOT, file)}`);
+        } catch (error) {
+          allViolations.push(`[снимок ${filename}] исключение: ${error instanceof Error ? error.message : String(error)}`);
+        } finally {
+          await shotContext.close();
+        }
+      }
+    }
+
+    // Снимки заглушки поддержки на /profile S-31 в обеих темах.
+    if (routes.includes('/profile')) {
+      const supportShots = [
+        ['light', 'profile-support-mobile.png'],
+        ['dark', 'profile-support-dark-mobile.png'],
+      ];
+      for (const [theme, filename] of supportShots) {
+        const shotContext = await browser.newContext({ viewport: { width: 390, height: HEIGHT }, deviceScaleFactor: 1 });
+        const shotPage = await shotContext.newPage();
+        try {
+          await shotPage.goto(`${baseUrl}/profile?theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
+          await shotPage.waitForSelector('.profile-hero', { timeout: 10000 });
+          await shotPage.locator('button.list-row', { hasText: 'Поддержка' }).click();
+          await shotPage.waitForSelector('section.sheet[role="dialog"]', { timeout: 10000 });
           await shotPage.evaluate(() => window.scrollTo(0, 0));
           await shotPage.evaluate(() => document.fonts.ready);
           const file = path.join(SCREENS_DIR, filename);

@@ -45,6 +45,9 @@ web-sys = { version = "0.3", features = [
     "Navigator",
     "Node",
     "Storage",
+    "ServiceWorkerContainer",
+    "ServiceWorkerRegistration",
     "SubmitEvent",
     "Window",
+    "console",
 ] }

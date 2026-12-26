@@ -28,6 +28,7 @@ use crate::theme::{apply_theme, resolve_theme, store_theme, stored_theme, Theme}
 #[cfg(target_arch = "wasm32")]
 pub fn mount() {
     leptos::mount::mount_to_body(App);
+    crate::pwa::register_service_worker();
 }
 
 /// Корневой компонент.
