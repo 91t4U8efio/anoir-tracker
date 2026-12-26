@@ -2953,6 +2953,334 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await resetDemo(page);
   });
 
+  await runBehavior(browser, baseUrl, allViolations, 'страница ведущего: профиль, показ, клуб, подборки и отписка', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/u/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-head__name', { timeout: 10000 });
+    check((await page.locator('.topbar .brand').count()) === 1, 'на /u/anuar нет бренда в .topbar');
+    check((await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1, 'на /u/anuar нет кнопки профиля');
+    check((await page.locator('.actionbar').count()) === 0, 'на /u/anuar осталась .actionbar');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'на /u/anuar не активна «Картотека»');
+    check(await page.evaluate(() => document.body.classList.contains('influencer-page')), 'на /u/anuar нет body.influencer-page');
+    check((await page.locator('.profile-head__name').textContent()).trim() === 'Ануар Тлегенов', 'неверное имя ведущего');
+    check((await page.locator('.profile-head__role').textContent()).trim() === 'Ведущий клуба', 'неверная роль ведущего');
+    check((await page.locator('.profile-head__bio').textContent()).trim() === 'Автор канала ANOIR. Подборки и показы в клубе.', 'неверное описание ведущего');
+    const hostPhoto = page.locator('img.profile-head__photo');
+    check((await hostPhoto.count()) === 1, 'на /u/anuar нет фото ведущего');
+    check((await hostPhoto.getAttribute('src')) === '/demo-photos/curator.jpg', 'неверный src фото ведущего');
+    check((await hostPhoto.getAttribute('alt')) === 'Фото ведущего Ануара Тлегенова', 'неверный alt фото ведущего');
+    const hostPhotoBox = await hostPhoto.boundingBox();
+    check(hostPhotoBox && Math.abs(hostPhotoBox.width - 56) < 0.5 && Math.abs(hostPhotoBox.height - 56) < 0.5, `фото ведущего не 56×56: ${JSON.stringify(hostPhotoBox)}`);
+
+    const follow = page.locator('.profile-follow');
+    check((await follow.textContent()).trim() === 'Добавлено', 'кнопка слежения у ведущего не «Добавлено»');
+    check(await follow.evaluate((el) => el.classList.contains('is-on')), 'кнопка «Добавлено» у ведущего без .is-on');
+    check((await follow.getAttribute('aria-pressed')) === 'true', 'кнопка «Добавлено» у ведущего с aria-pressed не true');
+
+    const hero = page.locator('main .hero-card');
+    check((await hero.count()) === 1, 'на /u/anuar нет карточки активного показа');
+    check((await hero.locator('.hero-card__eyebrow').textContent()).trim() === 'Сейчас в клубе', 'неверная метка показа');
+    check((await hero.locator('.deadline').textContent()).trim() === 'Осталось 14 дней', 'неверный срок показа');
+    check((await hero.locator('.hero-card__title').textContent()).trim() === 'После полуночи', 'неверный фильм показа');
+    check((await hero.locator('.hero-card__lead').textContent()).trim() === 'Медленное кино о ночном городе и разговор о финале.', 'неверное пояснение ведущего');
+    const heroPoster = hero.locator('.hero-card__poster img');
+    check((await heroPoster.count()) === 1 && (await heroPoster.getAttribute('src')).includes('cycle-past-midnight'), 'нет постера показа');
+    const heroPosterBox = await hero.locator('.hero-card__poster').boundingBox();
+    check(heroPosterBox && Math.abs(heroPosterBox.width - 76) < 0.5, `ширина постера показа не 76: ${JSON.stringify(heroPosterBox)}`);
+    check((await hero.locator('.hero-card__count').textContent()).trim() === '128', 'неверное число добавивших');
+    check((await hero.locator('.hero-card__count').getAttribute('aria-label')) === 'Добавили: 128', 'неверный aria-label числа добавивших');
+    const openScreening = hero.locator('a.btn.btn--primary.btn--sm');
+    check((await openScreening.textContent()).trim() === 'Открыть показ →', 'неверная кнопка «Открыть показ →»');
+    check((await openScreening.getAttribute('href')) === '/club/anuar/screenings/active', 'ссылка «Открыть показ →» неверная');
+
+    const clubRow = page.locator('main .list-card a.list-row');
+    check((await clubRow.count()) === 1, 'на /u/anuar нет строки клуба');
+    check((await clubRow.getAttribute('href')) === '/club/anuar', 'строка клуба ведёт не на /club/anuar');
+    check((await clubRow.locator('.list-row__title').textContent()).trim() === 'Клуб Ануара', 'неверное название клуба в строке');
+    check((await clubRow.locator('.list-row__meta').textContent()).trim() === 'Описание клуба и архив показов', 'неверная мета строки клуба');
+    check((await clubRow.locator('.list-row__go').textContent()).trim() === '→', 'нет стрелки строки клуба');
+
+    const collections = page.locator('section[aria-labelledby="collections-title"]');
+    check((await collections.locator('.section-title').textContent()).trim() === 'Подборки ведущего', 'неверный заголовок подборок ведущего');
+    check((await collections.locator('.mini').count()) === 2, 'у ведущего не 2 подборки');
+    check((await collections.locator('button').count()) === 0, 'под подборками ведущего есть кнопки слежения');
+    const minis = await collections.locator('.mini').evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href'),
+        number: el.querySelector('.mini__title b')?.textContent.trim(),
+        title: el.querySelector('.mini__title')?.textContent.replace(/\s+/g, ' ').trim(),
+        meta: el.querySelector('.mini__meta')?.textContent.trim(),
+        images: el.querySelectorAll('.mini__collage img').length,
+      })),
+    );
+    check(minis.length === 2, 'не удалось прочитать карточки подборок ведущего');
+    check(minis[0].href === '/p/night-city' && minis[0].number === '01' && minis[0].title.includes('Ночь города'), `неверная первая подборка: ${JSON.stringify(minis[0])}`);
+    check(minis[1].href === '/p/quiet-endings' && minis[1].number === '02' && minis[1].title.includes('Тихие финалы'), `неверная вторая подборка: ${JSON.stringify(minis[1])}`);
+    check(minis.every((item) => item.meta === 'Ведущий · Ануар' && item.images === 4), `неверные мета или коллаж подборок: ${JSON.stringify(minis)}`);
+
+    // Лист подтверждения: отмена, Escape и клик по фону ничего не меняют.
+    await follow.click();
+    await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Перестать следить?', 'неверный заголовок листа отписки от ведущего');
+    const sheetLabelId = await page.locator('.sheet').getAttribute('aria-labelledby');
+    check(Boolean(sheetLabelId) && (await page.locator(`#${sheetLabelId}`).count()) === 1, 'лист отписки без aria-labelledby');
+    check((await page.locator('.sheet__actions .btn--secondary').textContent()).trim() === 'Перестать следить', 'нет кнопки «Перестать следить»');
+    check((await page.locator('.sheet__actions .btn--line').textContent()).trim() === 'Отмена', 'нет кнопки «Отмена»');
+    await page.getByRole('button', { name: 'Отмена' }).click();
+    check((await page.locator('.sheet').count()) === 0, '«Отмена» не закрыла лист');
+    check((await follow.textContent()).trim() === 'Добавлено', '«Отмена» изменила кнопку ведущего');
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    check((await page.locator('.sheet').count()) === 0, 'Escape не закрыл лист ведущего');
+    check((await follow.textContent()).trim() === 'Добавлено', 'Escape изменил кнопку ведущего');
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.locator('.sheet-scrim').click({ position: { x: 5, y: 5 } });
+    check((await page.locator('.sheet').count()) === 0, 'клик по фону не закрыл лист ведущего');
+    check((await follow.textContent()).trim() === 'Добавлено', 'клик по фону изменил кнопку ведущего');
+
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.getByRole('button', { name: 'Перестать следить' }).click();
+    await page.waitForFunction(() => !document.querySelector('.profile-follow')?.classList.contains('is-on'), null, { timeout: 5000 });
+    check((await follow.textContent()).trim() === 'Добавить к себе', 'после отписки от ведущего кнопка не «Добавить к себе»');
+    check((await follow.getAttribute('aria-pressed')) === 'false', 'после отписки от ведущего aria-pressed не false');
+    let data = await demoData(page);
+    check(!data.influencer_follows.some((f) => f.user_id === 'maria' && f.influencer_id === 'anuar'), 'отписка от ведущего не удалила запись');
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    check((await page.locator('.feed-card').count()) === 3, `после отписки от ведущего в «Моём» не 3 карточки: ${await page.locator('.feed-card').count()}`);
+    check((await page.locator('.feed-card .host-avatar').count()) === 0, 'блок ведущего остался в «Моём» после отписки');
+    await page.goto(`${baseUrl}/u/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-follow', { timeout: 10000 });
+    check((await page.locator('.profile-follow').textContent()).trim() === 'Добавить к себе', 'отписка от ведущего не сохранилась после reload');
+    await page.locator('.profile-follow').click();
+    await page.waitForFunction(() => document.querySelector('.profile-follow')?.classList.contains('is-on'), null, { timeout: 5000 });
+    check((await page.locator('.profile-follow').textContent()).trim() === 'Добавлено', 'повторная подписка на ведущего не вернула «Добавлено»');
+    data = await demoData(page);
+    const hostFollow = data.influencer_follows.find((f) => f.user_id === 'maria' && f.influencer_id === 'anuar');
+    check(hostFollow && hostFollow.created_at === '2026-12-25T09:00:00Z', 'повторная подписка на ведущего записала не DEMO_NOW');
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    check((await page.locator('.feed-card').count()) === 4, 'повторная подписка на ведущего не вернула 4 карточки');
+    check((await page.locator('.feed-card .host-avatar').count()) === 1, 'блок ведущего не вернулся в «Моё»');
+
+    // Нет активного показа: карточки показа нет, мета строки клуба меняется.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      for (const screening of state.data.club_screenings) screening.status = 'archive';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/u/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-head__name', { timeout: 10000 });
+    check((await page.locator('main .hero-card').count()) === 0, 'без активного показа .hero-card осталась на /u/anuar');
+    check((await page.locator('.list-row__meta').textContent()).trim() === 'Архив показов и правила клуба', 'без активного показа мета строки клуба неверная');
+
+    // Заглушка фото с инициалами «АТ».
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.users.find((user) => user.id === 'anuar').avatar_url = '';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/u/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-head__photo.avatar-fallback', { timeout: 10000 });
+    const fallbackHost = page.locator('.profile-head__photo.avatar-fallback');
+    check((await fallbackHost.textContent()).trim() === 'АТ', 'заглушка фото ведущего без инициалов «АТ»');
+    const fallbackHostBox = await fallbackHost.boundingBox();
+    check(fallbackHostBox && Math.abs(fallbackHostBox.width - 56) < 0.5 && Math.abs(fallbackHostBox.height - 56) < 0.5, `заглушка фото ведущего не 56×56: ${JSON.stringify(fallbackHostBox)}`);
+
+    await page.goto(`${baseUrl}/u/nope`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state__title', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Ведущий не найден', 'нет сообщения «Ведущий не найден»');
+    const hostBack = page.locator('.empty-state a.btn');
+    check((await hostBack.textContent()).trim() === 'В картотеку', 'нет ссылки «В картотеку» у ведущего');
+    check((await hostBack.getAttribute('href')) === '/films', 'ссылка «В картотеку» у ведущего ведёт не на /films');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'клуб: шапка, показ, архив, отписка и состояния', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.actionbar__title', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Клуб Ануара', 'неверный заголовок клуба');
+    check((await page.locator('.actionbar .back').count()) === 1, 'на /club/anuar нет кнопки «Назад»');
+    check(await page.evaluate(() => document.body.classList.contains('club-page')), 'на /club/anuar нет body.club-page');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'на /club/anuar не активна «Картотека»');
+    check((await page.locator('.topbar').count()) === 0, 'на /club/anuar осталась .topbar');
+
+    const leader = page.locator('.leader-card.club-host');
+    check((await leader.count()) === 1, 'на /club/anuar нет строки ведущего');
+    check((await leader.getAttribute('href')) === '/u/anuar', 'строка ведущего ведёт не на /u/anuar');
+    const leaderPhoto = leader.locator('img.leader-card__photo');
+    check((await leaderPhoto.count()) === 1, 'в строке ведущего нет фото');
+    check((await leaderPhoto.getAttribute('src')) === '/demo-photos/curator.jpg', 'неверный src фото ведущего в клубе');
+    check((await leaderPhoto.getAttribute('alt')) === 'Фото ведущего Ануара Тлегенова', 'неверный alt фото ведущего в клубе');
+    const leaderPhotoBox = await leaderPhoto.boundingBox();
+    check(leaderPhotoBox && Math.abs(leaderPhotoBox.width - 44) < 0.5 && Math.abs(leaderPhotoBox.height - 44) < 0.5, `фото ведущего в клубе не 44×44: ${JSON.stringify(leaderPhotoBox)}`);
+    check((await leader.locator('.leader-card__role').textContent()).trim() === 'Ведущий клуба', 'неверная роль ведущего в клубе');
+    check((await leader.locator('.leader-card__name').textContent()).trim() === 'Ануар Тлегенов', 'неверное имя ведущего в клубе');
+    check((await leader.locator('.leader-card__go').textContent()).trim() === '→', 'нет стрелки ведущего в клубе');
+
+    const hero = page.locator('main .hero-card');
+    check((await hero.count()) === 1, 'на /club/anuar нет карточки активного показа');
+    check((await hero.locator('.hero-card__eyebrow').textContent()).trim() === 'Сейчас в клубе', 'неверная метка показа в клубе');
+    check((await hero.locator('.deadline').textContent()).trim() === 'Осталось 14 дней', 'неверный срок показа в клубе');
+    check((await hero.locator('.hero-card__title').textContent()).trim() === 'После полуночи', 'неверный фильм показа в клубе');
+    check((await hero.locator('.hero-card__lead').textContent()).trim() === 'Медленное кино о ночном городе и разговор о финале.', 'неверное пояснение ведущего в клубе');
+    const poster = hero.locator('.hero-card__poster');
+    check((await poster.locator('img').count()) === 1 && (await poster.locator('img').getAttribute('src')).includes('cycle-past-midnight'), 'нет постера показа в клубе');
+    const posterBox = await poster.boundingBox();
+    check(posterBox && Math.abs(posterBox.width - 76) < 0.5, `ширина постера показа в клубе не 76: ${JSON.stringify(posterBox)}`);
+    check((await hero.locator('.hero-card__count').textContent()).trim() === '128', 'неверное число добавивших в клубе');
+    check((await hero.locator('.hero-card__count').getAttribute('aria-label')) === 'Добавили: 128', 'неверный aria-label числа добавивших в клубе');
+    const openScreening = hero.locator('a.btn.btn--primary.btn--sm');
+    check((await openScreening.textContent()).trim() === 'Открыть показ →', 'неверная кнопка «Открыть показ →» в клубе');
+    check((await openScreening.getAttribute('href')) === '/club/anuar/screenings/active', 'ссылка «Открыть показ →» в клубе неверная');
+
+    const follow = page.locator('main .btn.btn--line.btn--block');
+    check((await follow.count()) === 1, 'на /club/anuar нет кнопки слежения');
+    check((await follow.textContent()).trim() === 'Добавлено', 'кнопка слежения за клубом не «Добавлено»');
+    check(await follow.evaluate((el) => el.classList.contains('is-on')), 'кнопка «Добавлено» клуба без .is-on');
+    check((await follow.getAttribute('aria-pressed')) === 'true', 'кнопка «Добавлено» клуба с aria-pressed не true');
+
+    const archive = page.locator('section[aria-labelledby="archive-title"]');
+    check((await archive.locator('.section-title').textContent()).trim() === 'Архив показов', 'неверный заголовок архива показов');
+    check((await archive.locator('.meta').textContent()).trim() === '3 показа', 'неверная подпись числа показов в архиве');
+    check((await archive.locator('.film-list__item').count()) === 3, 'в архиве не 3 показа');
+    const archiveRows = await archive.locator('.film-list__item').evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href'),
+        title: el.querySelector('.film-list__title')?.textContent.trim(),
+        meta: el.querySelector('.film-list__meta')?.textContent.trim(),
+        chip: el.querySelector('.status-chip')?.textContent.trim(),
+        poster: el.querySelector('.film-list__poster')?.getAttribute('src'),
+      })),
+    );
+    check(
+      JSON.stringify(archiveRows.map((row) => [row.title, row.meta, row.href, row.chip])) ===
+        JSON.stringify([
+          ['Семь', '1995 · 10 ноя — 23 ноя', '/club/anuar/screenings/seven', 'Архив'],
+          ['Драйв', '2011 · 27 окт — 9 ноя', '/club/anuar/screenings/drive', 'Архив'],
+          ['Зодиак', '2007 · 13 окт — 26 окт', '/club/anuar/screenings/zodiac', 'Архив'],
+        ]),
+      `неверные строки архива показов: ${JSON.stringify(archiveRows)}`,
+    );
+    check(archiveRows.every((row) => Boolean(row.poster)), 'в архиве показов нет постеров');
+
+    await follow.click();
+    await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Перестать следить?', 'неверный заголовок листа отписки от клуба');
+    const sheetLabelId = await page.locator('.sheet').getAttribute('aria-labelledby');
+    check(Boolean(sheetLabelId) && (await page.locator(`#${sheetLabelId}`).count()) === 1, 'лист отписки от клуба без aria-labelledby');
+    check((await page.locator('.sheet__actions .btn--secondary').textContent()).trim() === 'Перестать следить', 'в листе клуба нет кнопки «Перестать следить»');
+    check((await page.locator('.sheet__actions .btn--line').textContent()).trim() === 'Отмена', 'в листе клуба нет кнопки «Отмена»');
+    await page.getByRole('button', { name: 'Отмена' }).click();
+    check((await page.locator('.sheet').count()) === 0, '«Отмена» не закрыла лист клуба');
+    check((await follow.textContent()).trim() === 'Добавлено', '«Отмена» изменила кнопку клуба');
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    check((await page.locator('.sheet').count()) === 0, 'Escape не закрыл лист клуба');
+    check((await follow.textContent()).trim() === 'Добавлено', 'Escape изменил кнопку клуба');
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.locator('.sheet-scrim').click({ position: { x: 5, y: 5 } });
+    check((await page.locator('.sheet').count()) === 0, 'клик по фону не закрыл лист клуба');
+    check((await follow.textContent()).trim() === 'Добавлено', 'клик по фону изменил кнопку клуба');
+
+    await follow.click();
+    await page.waitForSelector('.sheet', { timeout: 5000 });
+    await page.getByRole('button', { name: 'Перестать следить' }).click();
+    await page.waitForFunction(() => !document.querySelector('main .btn.btn--line.btn--block')?.classList.contains('is-on'), null, { timeout: 5000 });
+    check((await follow.textContent()).trim() === 'Добавить к себе', 'после отписки от клуба кнопка не «Добавить к себе»');
+    check((await follow.getAttribute('aria-pressed')) === 'false', 'после отписки от клуба aria-pressed не false');
+    let data = await demoData(page);
+    check(!data.club_follows.some((f) => f.user_id === 'maria' && f.club_id === 'anuar'), 'отписка от клуба не удалила запись');
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    check((await page.locator('.feed-card').count()) === 3, `после отписки от клуба в «Моём» не 3 карточки: ${await page.locator('.feed-card').count()}`);
+    check((await page.locator('.feed-card.club-feed').count()) === 0, 'блок клуба остался в «Моём» после отписки');
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('main .btn.btn--line.btn--block', { timeout: 10000 });
+    check((await page.locator('main .btn.btn--line.btn--block').textContent()).trim() === 'Добавить к себе', 'отписка от клуба не сохранилась после reload');
+    await page.locator('main .btn.btn--line.btn--block').click();
+    await page.waitForFunction(() => document.querySelector('main .btn.btn--line.btn--block')?.classList.contains('is-on'), null, { timeout: 5000 });
+    check((await page.locator('main .btn.btn--line.btn--block').textContent()).trim() === 'Добавлено', 'повторная подписка на клуб не вернула «Добавлено»');
+    data = await demoData(page);
+    const clubFollow = data.club_follows.find((f) => f.user_id === 'maria' && f.club_id === 'anuar');
+    check(clubFollow && clubFollow.created_at === '2026-12-25T09:00:00Z', 'повторная подписка на клуб записала не DEMO_NOW');
+    await page.goto(`${baseUrl}/feed`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.feed-card', { timeout: 10000 });
+    check((await page.locator('.feed-card').count()) === 4, 'повторная подписка на клуб не вернула 4 карточки');
+    check((await page.locator('.feed-card.club-feed').count()) === 1, 'блок клуба не вернулся в «Моё»');
+
+    // Между показами.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.club_screenings.find((screening) => screening.id === 'active').status = 'archive';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.waiting.club-waiting', { timeout: 10000 });
+    check((await page.locator('.hero-card').count()) === 0, 'между показами .hero-card осталась');
+    check((await page.locator('.waiting.club-waiting').getAttribute('role')) === 'status', 'у .club-waiting нет role=status');
+    check((await page.locator('.waiting__title').textContent()).trim() === 'Сейчас показа нет', 'неверный заголовок ожидания показа');
+    check((await page.locator('.waiting__text').textContent()).trim() === 'Следующий показ появится здесь. Архив показов остаётся открытым.', 'неверный текст ожидания показа');
+    check((await page.locator('section[aria-labelledby="archive-title"] .film-list__item').count()) === 4, 'между показами в архиве не 4 показа');
+    check((await page.locator('section[aria-labelledby="archive-title"] .meta').textContent()).trim() === '4 показа', 'между показами неверная подпись числа показов');
+
+    // Пустой архив и отсутствие показов.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.club_screenings = [];
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.waiting.club-waiting', { timeout: 10000 });
+    check((await page.locator('.hero-card').count()) === 0, 'без показов .hero-card осталась');
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Архив показов пока пуст', 'нет заголовка пустого архива');
+    check((await page.locator('.empty-state__text').textContent()).trim() === 'Здесь появятся прошедшие показы клуба.', 'неверный текст пустого архива');
+    check((await page.locator('section[aria-labelledby="archive-title"] .meta').count()) === 0, 'у пустого архива есть счётчик показов');
+
+    // Заглушка фото ведущего в клубе.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.users.find((user) => user.id === 'anuar').avatar_url = '';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.leader-card__photo.avatar-fallback', { timeout: 10000 });
+    const fallbackClub = page.locator('.leader-card__photo.avatar-fallback');
+    check((await fallbackClub.textContent()).trim() === 'АТ', 'заглушка фото ведущего в клубе без инициалов «АТ»');
+    const fallbackClubBox = await fallbackClub.boundingBox();
+    check(fallbackClubBox && Math.abs(fallbackClubBox.width - 44) < 0.5 && Math.abs(fallbackClubBox.height - 44) < 0.5, `заглушка фото ведущего в клубе не 44×44: ${JSON.stringify(fallbackClubBox)}`);
+
+    await page.goto(`${baseUrl}/club/nope`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state__title', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Клуб не найден', 'нет сообщения «Клуб не найден»');
+    const clubBack = page.locator('.empty-state a.btn');
+    check((await clubBack.textContent()).trim() === 'В картотеку', 'нет ссылки «В картотеку» у клуба');
+    check((await clubBack.getAttribute('href')) === '/films', 'ссылка «В картотеку» у клуба ведёт не на /films');
+
+    // «Назад» при прямом входе ведёт в картотеку.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.actionbar .back', { timeout: 10000 });
+    await page.locator('.actionbar .back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    check(
+      !(await page.evaluate(() => document.body.classList.contains('club-page'))),
+      'класс club-page не снят при уходе с клуба',
+    );
+    await resetDemo(page);
+  });
+
 }
 
 async function main() {
@@ -2996,11 +3324,11 @@ async function main() {
           const url = `${baseUrl}${withTheme(route, theme)}`;
           try {
             await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-            await page.waitForSelector('.actionbar__title, .page-head h1', { timeout: 10000 });
+            await page.waitForSelector('.actionbar__title, .page-head h1, .profile-head__name', { timeout: 10000 });
             await page.evaluate(() => document.fonts.ready);
 
-            const heading = (await page.locator('.actionbar__title, .page-head h1').first().textContent())?.trim();
-            if (!heading) add('пустой заголовок .actionbar__title или .page-head h1');
+            const heading = (await page.locator('.actionbar__title, .page-head h1, .profile-head__name').first().textContent())?.trim();
+            if (!heading) add('пустой заголовок .actionbar__title, .page-head h1 или .profile-head__name');
 
             const bodyClass = await page.evaluate(() => document.body.className);
             if (!bodyClass.includes(`theme-${theme}`)) {

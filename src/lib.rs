@@ -3,12 +3,14 @@
 pub mod app;
 pub mod catalogue;
 pub mod catalogue_page;
+pub mod club_page;
 pub mod demo;
 pub mod demo_data;
 pub mod feed;
 pub mod feed_page;
 pub mod film;
 pub mod film_page;
+pub mod host_page;
 pub mod list_page;
 pub mod note;
 pub mod notes_page;

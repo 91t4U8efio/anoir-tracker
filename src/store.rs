@@ -5,8 +5,9 @@ use std::sync::Arc;
 use leptos::prelude::{Get, GetUntracked, ReadSignal, RwSignal, Set, Update};
 
 use crate::demo::{
-    Club, DemoData, Film, FilmNote, Influencer, PersistedState, Playlist, PlaylistFollow,
-    PlaylistItem, PlaylistKind, Post, PostVote, Question, QuestionVote, User, Visibility, DEMO_NOW,
+    Club, ClubFollow, DemoData, Film, FilmNote, Influencer, InfluencerFollow, PersistedState,
+    Playlist, PlaylistFollow, PlaylistItem, PlaylistKind, Post, PostVote, Question, QuestionVote,
+    User, Visibility, DEMO_NOW,
 };
 use crate::demo_data::initial_data;
 
@@ -394,6 +395,98 @@ impl DemoStore {
             {
                 playlist.followers_count = playlist.followers_count.saturating_sub(1);
             }
+        });
+        true
+    }
+
+    /// Отслеживает ли текущий пользователь этот клуб.
+    pub fn is_club_followed(&self, club_id: &str) -> bool {
+        self.state
+            .get()
+            .data
+            .club_follows
+            .iter()
+            .any(|follow| follow.user_id == CURRENT_USER_ID && follow.club_id == club_id)
+    }
+
+    /// Подписывает текущего пользователя на клуб. Повторная подписка ничего не меняет.
+    pub fn follow_club(&self, club_id: &str) -> bool {
+        let exists = self
+            .state
+            .get_untracked()
+            .data
+            .clubs
+            .iter()
+            .any(|club| club.id == club_id);
+        if !exists || self.is_club_followed(club_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.club_follows.push(ClubFollow {
+                club_id: club_id.to_string(),
+                user_id: CURRENT_USER_ID.to_string(),
+                created_at: DEMO_NOW.to_string(),
+            });
+        });
+        true
+    }
+
+    /// Отписывает текущего пользователя от клуба. `true` — подписка удалена.
+    pub fn unfollow_club(&self, club_id: &str) -> bool {
+        if !self.is_club_followed(club_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.club_follows
+                .retain(|follow| !(follow.user_id == CURRENT_USER_ID && follow.club_id == club_id));
+        });
+        true
+    }
+
+    /// Отслеживает ли текущий пользователь этого ведущего.
+    pub fn is_influencer_followed(&self, influencer_id: &str) -> bool {
+        self.state
+            .get()
+            .data
+            .influencer_follows
+            .iter()
+            .any(|follow| {
+                follow.user_id == CURRENT_USER_ID && follow.influencer_id == influencer_id
+            })
+    }
+
+    /// Подписывает текущего пользователя на активного ведущего.
+    /// Повторная подписка ничего не меняет.
+    pub fn follow_influencer(&self, influencer_id: &str) -> bool {
+        let exists = self
+            .state
+            .get_untracked()
+            .data
+            .influencers
+            .iter()
+            .any(|influencer| influencer.id == influencer_id && influencer.is_active);
+        if !exists || self.is_influencer_followed(influencer_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.influencer_follows.push(InfluencerFollow {
+                user_id: CURRENT_USER_ID.to_string(),
+                influencer_id: influencer_id.to_string(),
+                created_at: DEMO_NOW.to_string(),
+            });
+        });
+        true
+    }
+
+    /// Отписывает текущего пользователя от ведущего. `true` — подписка удалена.
+    pub fn unfollow_influencer(&self, influencer_id: &str) -> bool {
+        if !self.is_influencer_followed(influencer_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.influencer_follows.retain(|follow| {
+                !(follow.user_id == CURRENT_USER_ID && follow.influencer_id == influencer_id)
+            });
         });
         true
     }
