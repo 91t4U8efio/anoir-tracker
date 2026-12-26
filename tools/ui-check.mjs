@@ -1302,6 +1302,423 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await movedCard.locator('.film-entry__link').count()) === 0, 'у фильма без заметки есть ссылка заметки');
     await resetDemo(page);
   });
+  await runBehavior(browser, baseUrl, allViolations, 'полка: блоки, карточки, ссылки и метки', async (page) => {
+    await resetDemo(page);
+    const lastSeenBefore = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('anoir.demo.v1')).data.playlist_follows.map(
+        (f) => [f.playlist_id, f.last_seen_at],
+      ),
+    );
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Моя полка', 'на / нет заголовка «Моя полка»');
+    check((await page.locator('.topbar').count()) === 1, 'на / нет .topbar');
+    check((await page.locator('.topbar .brand').count()) === 1, 'на / нет бренда');
+    check(
+      (await page.locator('.topbar .iconbtn[aria-label="Профиль"]').count()) === 1,
+      'на / нет кнопки профиля',
+    );
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка',
+      'на / не активна вкладка «Моя полка»',
+    );
+    check((await page.locator('.tabbar .tab').count()) === 3, 'на / нет нижней панели из трёх вкладок');
+
+    const titles = (await page.locator('main .block > .section-head .section-title').allTextContents()).map(
+      (t) => t.trim(),
+    );
+    check(
+      JSON.stringify(titles) ===
+        JSON.stringify([
+          'Заметки',
+          'Хочу посмотреть',
+          'Подборки',
+          'Мои плейлисты',
+          'Чужие плейлисты',
+          'Клубы',
+          'Просмотренные',
+        ]),
+      `неверный порядок блоков полки: ${JSON.stringify(titles)}`,
+    );
+    check((await page.locator('main button').count()) === 0, 'на полке есть кнопки');
+    const shelfText = await page.locator('main').textContent();
+    for (const forbidden of ['＋ Новая заметка', '＋ Создать']) {
+      check(!shelfText.includes(forbidden), `на полке есть «${forbidden}»`);
+    }
+
+    const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
+    const headerLinks = [
+      ['notes-title', '/notes', 'Все заметки →'],
+      ['watchlist-title', '/watchlist', 'Весь список →'],
+      ['collections-title', '/films', 'Все →'],
+      ['playlists-title', '/playlists', 'Все плейлисты →'],
+      ['foreign-playlists-title', '/films?type=playlists', 'Все →'],
+      ['clubs-title', '/films', 'Все →'],
+      ['watched-title', '/watched', 'Все →'],
+    ];
+    for (const [id, href, text] of headerLinks) {
+      const link = section(id).locator('.section-head .link-more');
+      check((await link.count()) === 1, `в блоке ${id} нет .link-more`);
+      check((await link.getAttribute('href')) === href, `ссылка блока ${id} ведёт не на ${href}`);
+      check((await link.textContent()).trim() === text, `неверный текст ссылки блока ${id}`);
+    }
+
+    // Заметки.
+    const notes = section('notes-title');
+    check((await notes.locator('.note-card').count()) === 3, 'на полке не 3 заметки');
+    const noteHrefs = await notes
+      .locator('.note-card')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(noteHrefs) ===
+        JSON.stringify([
+          '/notes/note-sunrise/edit',
+          '/notes/note-after-midnight/edit',
+          '/notes/note-drive/edit',
+        ]),
+      `неверные ссылки заметок: ${JSON.stringify(noteHrefs)}`,
+    );
+    const noteTitles = (await notes.locator('.note-card h3').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(noteTitles) === JSON.stringify(['Перед рассветом', 'После полуночи', 'Драйв']),
+      `неверные названия заметок: ${JSON.stringify(noteTitles)}`,
+    );
+    const noteMetas = (await notes.locator('.note-card .meta').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(noteMetas) === JSON.stringify(['12 дек · ★ 4,5', '8 дек · ★ 4,0', '3 дек · ★ 5,0']),
+      `неверные метаданные заметок: ${JSON.stringify(noteMetas)}`,
+    );
+    const noteTexts = (await notes.locator('.note-card__text').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(noteTexts) ===
+        JSON.stringify([
+          'Тихий разговор о том, что не сказано вслух.',
+          'Атмосфера держит, но финал хочется обсудить.',
+          'Музыка и молчание героя работают сильнее слов.',
+        ]),
+      `неверные тексты заметок: ${JSON.stringify(noteTexts)}`,
+    );
+
+    // Хочу посмотреть.
+    const watchlist = section('watchlist-title');
+    check((await watchlist.locator('.film-list__item').count()) === 4, 'в «Хочу посмотреть» не 4 фильма');
+    const watchlistTitles = (await watchlist.locator('.film-list__title').allTextContents()).map((t) =>
+      t.trim(),
+    );
+    check(
+      JSON.stringify(watchlistTitles) ===
+        JSON.stringify(['Перед полуночью', 'Смерть ей к лицу', 'Зодиак', 'Соучастник']),
+      `неверные фильмы «Хочу посмотреть»: ${JSON.stringify(watchlistTitles)}`,
+    );
+    const watchlistMetas = (await watchlist.locator('.film-list__meta').allTextContents()).map((t) =>
+      t.trim(),
+    );
+    check(
+      JSON.stringify(watchlistMetas) ===
+        JSON.stringify([
+          '2013 · драма · ★ 4,2',
+          '1992 · комедия · ★ 3,8',
+          '2007 · детектив · ★ 3,9',
+          '2004 · триллер · ★ 4,0',
+        ]),
+      `неверные метаданные «Хочу посмотреть»: ${JSON.stringify(watchlistMetas)}`,
+    );
+    const watchlistHrefs = await watchlist
+      .locator('.film-list__item')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(watchlistHrefs) ===
+        JSON.stringify([
+          '/films/before-midnight',
+          '/films/death',
+          '/films/zodiac',
+          '/films/collateral',
+        ]),
+      `неверные ссылки «Хочу посмотреть»: ${JSON.stringify(watchlistHrefs)}`,
+    );
+
+    // Подборки.
+    const collections = section('collections-title');
+    check((await collections.locator('.mini').count()) === 2, 'в «Подборках» не 2 карточки');
+    const night = collections.locator('.mini').filter({ hasText: 'Ночь города' });
+    const quiet = collections.locator('.mini').filter({ hasText: 'Тихие финалы' });
+    check((await night.getAttribute('href')) === '/p/night-city', '«Ночь города» ведёт не на /p/night-city');
+    check((await quiet.getAttribute('href')) === '/p/quiet-endings', '«Тихие финалы» ведут не на /p/quiet-endings');
+    check((await night.locator('.mini__title b').textContent()).trim() === '01', 'у «Ночи города» не номер 01');
+    check((await quiet.locator('.mini__title b').textContent()).trim() === '02', 'у «Тихих финалов» не номер 02');
+    check((await night.locator('.mini__meta').textContent()).trim() === 'Ведущий · Ануар', 'неверная подпись ведущего подборки');
+    check((await night.locator('.mini__count').textContent()).trim() === '4 фильма', 'неверное число фильмов подборки');
+    check((await night.locator('.new-mark.mini__new').count()) === 1, 'у «Ночи города» нет метки новых');
+    check(
+      (await night.locator('.new-mark.mini__new').textContent()).trim() === '2 новых фильма',
+      'у «Ночи города» неверная метка новых',
+    );
+    check((await quiet.locator('.new-mark').count()) === 0, 'у «Тихих финалов» есть метка новых');
+
+    // Мои плейлисты.
+    const own = section('playlists-title');
+    check((await own.locator('.playlist').count()) === 3, 'в «Моих плейлистах» не 3 карточки');
+    check((await own.locator('.playlist--foreign').count()) === 0, 'свой плейлист помечен чужим');
+    const ownMetas = (await own.locator('.playlist em').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(ownMetas) ===
+        JSON.stringify([
+          '3 фильма · приватный',
+          '4 фильма · приватный',
+          '4 фильма · публичный',
+        ]),
+      `неверные метаданные своих плейлистов: ${JSON.stringify(ownMetas)}`,
+    );
+    const ownHrefs = await own
+      .locator('.playlist')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(ownHrefs) ===
+        JSON.stringify(['/p/vechernee-kino', '/p/poezdka-za-gorod', '/p/nochnye-goroda']),
+      `неверные ссылки своих плейлистов: ${JSON.stringify(ownHrefs)}`,
+    );
+
+    // Чужие плейлисты.
+    const foreign = section('foreign-playlists-title');
+    check((await foreign.locator('.playlist--foreign').count()) === 1, 'в «Чужих плейлистах» не 1 карточка');
+    const foreignCard = foreign.locator('.playlist--foreign');
+    check((await foreignCard.getAttribute('href')) === '/p/doroga-domoy', '«Дорога домой» ведёт не на /p/doroga-domoy');
+    check(
+      (await foreignCard.locator('em').textContent()).trim() === 'Павел · 4 фильма · 1 новый фильм',
+      'неверная мета «Дороги домой»',
+    );
+
+    // Клубы.
+    const clubs = section('clubs-title');
+    check((await clubs.locator('.club-card').count()) === 1, 'в «Клубах» не 1 карточка');
+    const club = clubs.locator('.club-card');
+    check((await club.getAttribute('href')) === '/club/anuar', 'клуб ведёт не на /club/anuar');
+    check((await club.locator('.club-card__title').textContent()).trim() === 'Клуб Ануара', 'неверное название клуба');
+    check((await club.locator('.club-card__eyebrow').textContent()).trim() === 'Идёт показ', 'неверный статус клуба');
+    check((await club.locator('.deadline').textContent()).trim() === 'Осталось 14 дней', 'неверный дедлайн клуба');
+    check(
+      (await club.locator('.club-card__meta').textContent()).trim() ===
+        'Ведущий: Ануар Тлегенов · фильм «После полуночи»',
+      'неверная подпись клуба',
+    );
+    check((await club.locator('.club-card__marked b').textContent()).trim() === '128', 'неверное число добавивших');
+    check(
+      (await club.locator('.club-card__marked').getAttribute('aria-label')) === 'Добавили: 128',
+      'неверный aria-label числа добавивших',
+    );
+    check((await club.locator('.club-card__go').textContent()).trim() === 'Открыть клуб →', 'неверная ссылка клуба');
+
+    // Просмотренные.
+    const watched = section('watched-title');
+    check((await watched.locator('.film-list__item').count()) === 5, 'в «Просмотренных» не 5 фильмов');
+    const watchedTitles = (await watched.locator('.film-list__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(watchedTitles) ===
+        JSON.stringify(['Перед рассветом', 'После полуночи', 'Драйв', 'Семь', 'Перед закатом']),
+      `неверные «Просмотренные»: ${JSON.stringify(watchedTitles)}`,
+    );
+    const watchedMetas = (await watched.locator('.film-list__meta').allTextContents()).map((t) =>
+      t.trim(),
+    );
+    check(
+      JSON.stringify(watchedMetas) ===
+        JSON.stringify([
+          '1995 · драма · ★ 4,6',
+          '1991 · драма · ★ 4,1',
+          '2011 · криминал · ★ 4,3',
+          '1995 · триллер · ★ 4,2',
+          '2004 · драма · ★ 4,4',
+        ]),
+      `неверные метаданные «Просмотренных»: ${JSON.stringify(watchedMetas)}`,
+    );
+    const watchedHrefs = await watched
+      .locator('.film-list__item')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(watchedHrefs) ===
+        JSON.stringify([
+          '/films/sunrise',
+          '/films/after-midnight',
+          '/films/drive',
+          '/films/seven',
+          '/films/sunset',
+        ]),
+      `неверные ссылки «Просмотренных»: ${JSON.stringify(watchedHrefs)}`,
+    );
+
+    const lastSeenAfter = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('anoir.demo.v1')).data.playlist_follows.map(
+        (f) => [f.playlist_id, f.last_seen_at],
+      ),
+    );
+    check(
+      JSON.stringify(lastSeenBefore) === JSON.stringify(lastSeenAfter),
+      'открытие полки изменило last_seen_at отслеживаний',
+    );
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'полка: переходы по карточкам', async (page) => {
+    const cases = [
+      ['section[aria-labelledby="notes-title"] .note-card', 'Перед рассветом', '/notes/note-sunrise/edit'],
+      ['section[aria-labelledby="watchlist-title"] .film-list__item', 'Перед полуночью', '/films/before-midnight'],
+      ['section[aria-labelledby="collections-title"] .mini', 'Ночь города', '/p/night-city'],
+      ['section[aria-labelledby="playlists-title"] .playlist', 'Вечернее кино', '/p/vechernee-kino'],
+      ['section[aria-labelledby="foreign-playlists-title"] .playlist--foreign', 'Дорога домой', '/p/doroga-domoy'],
+      ['section[aria-labelledby="clubs-title"] .club-card', 'Клуб Ануара', '/club/anuar'],
+      ['section[aria-labelledby="watched-title"] .film-list__item', 'Перед рассветом', '/films/sunrise'],
+    ];
+    await resetDemo(page);
+    for (const [selector, text, expected] of cases) {
+      await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector(selector, { timeout: 10000 });
+      await page.locator(selector).filter({ hasText: text }).first().click();
+      await page.waitForURL((url) => url.pathname === expected, { timeout: 5000 });
+      check(new URL(page.url()).pathname === expected, `карточка «${text}» ведёт не на ${expected}`);
+    }
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'полка: лимиты, пустые блоки и заглушки', async (page) => {
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      const template = state.data.film_notes.find((note) => note.id === 'note-sunrise');
+      for (let i = 1; i <= 3; i += 1) {
+        state.data.film_notes.push({
+          ...template,
+          id: `note-shelf-${i}`,
+          film_id: i % 2 === 0 ? 'sunrise' : 'drive',
+          watched_on: '2026-12-25',
+          text: `Заметка полки ${i}`,
+          is_published: false,
+        });
+      }
+      for (const [index, filmId] of ['sunrise', 'seven', 'sunset', 'zodiac', 'death', 'collateral'].entries()) {
+        state.data.watchlist_items.push({
+          user_id: 'maria',
+          film_id: filmId,
+          created_at: `2026-12-25T1${index}:00:00Z`,
+        });
+      }
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-card', { timeout: 10000 });
+    check((await page.locator('.note-card').count()) === 3, 'полка показывает больше 3 заметок');
+    check(
+      (await page.locator('section[aria-labelledby="watchlist-title"] .film-list__item').count()) === 5,
+      'полка показывает больше 5 фильмов «Хочу посмотреть»',
+    );
+    check(
+      (await page.locator('section[aria-labelledby="watched-title"] .film-list__item').count()) === 5,
+      'полка показывает больше 5 «Просмотренных»',
+    );
+
+    // Пустые блоки: очищаем данные Марии и её плейлисты/подборки.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      const data = state.data;
+      data.film_notes = data.film_notes.filter((note) => note.user_id !== 'maria');
+      data.watchlist_items = data.watchlist_items.filter((item) => item.user_id !== 'maria');
+      data.film_watches = data.film_watches.filter((watch) => watch.user_id !== 'maria');
+      data.club_watches = data.club_watches.filter((watch) => watch.user_id !== 'maria');
+      data.playlist_follows = data.playlist_follows.filter((follow) => follow.user_id !== 'maria');
+      data.club_follows = data.club_follows.filter((follow) => follow.user_id !== 'maria');
+      data.influencer_follows = data.influencer_follows.filter((follow) => follow.user_id !== 'maria');
+      data.playlists = data.playlists.filter(
+        (playlist) => playlist.owner_id !== 'maria' && playlist.kind !== 'curated',
+      );
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state').count()) === 7, 'на пустой полке не 7 .empty-state');
+    const emptyBlocks = [
+      ['notes-title', 'Здесь появятся ваши заметки о просмотрах.', '/notes', 'Открыть заметки'],
+      ['watchlist-title', 'Отложите фильм, чтобы вернуться к нему позже.', '/films', 'Найти фильм'],
+      [
+        'collections-title',
+        'Подпишитесь на подборки ведущих, чтобы видеть их здесь.',
+        '/films?type=collections',
+        'Все подборки',
+      ],
+      [
+        'playlists-title',
+        'Создайте первый плейлист в разделе плейлистов.',
+        '/playlists',
+        'Все плейлисты',
+      ],
+      [
+        'foreign-playlists-title',
+        'Добавьте к себе публичный плейлист, чтобы следить за новыми фильмами.',
+        '/films?type=playlists',
+        'Найти плейлисты',
+      ],
+      [
+        'clubs-title',
+        'Подпишитесь на клуб, чтобы видеть его на полке.',
+        '/films?type=clubs',
+        'Все клубы',
+      ],
+      [
+        'watched-title',
+        'Здесь появятся фильмы, о которых вы написали заметку или отметили просмотр.',
+        '/watched',
+        'Все просмотренные',
+      ],
+    ];
+    for (const [id, text, href, action] of emptyBlocks) {
+      const block = page.locator(`section[aria-labelledby="${id}"]`);
+      check((await block.locator('.empty-state').count()) === 1, `в пустом блоке ${id} не одно состояние`);
+      check(
+        (await block.locator('.empty-state__title').textContent()).trim() === 'Пока пусто',
+        `в пустом блоке ${id} нет заголовка «Пока пусто»`,
+      );
+      check(
+        (await block.locator('.empty-state__text').textContent()).trim() === text,
+        `в пустом блоке ${id} неверное пояснение`,
+      );
+      const link = block.locator('.empty-state a');
+      check((await link.count()) === 1, `в пустом блоке ${id} не одна ссылка-действие`);
+      check((await link.getAttribute('href')) === href, `в пустом блоке ${id} ссылка ведёт не на ${href}`);
+      check((await link.textContent()).trim() === action, `в пустом блоке ${id} неверный текст действия`);
+    }
+
+    // Заглушка постера при пустом poster_url.
+    await resetDemo(page);
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.films.find((film) => film.id === 'sunrise').poster_url = '';
+      state.data.films.find((film) => film.id === 'before-midnight').poster_url = '';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-card__poster.poster-fallback', { timeout: 10000 });
+    const notesFallback = page.locator('section[aria-labelledby="notes-title"] .note-card__poster.poster-fallback');
+    check((await notesFallback.count()) === 1, 'пустой poster_url не показал заглушку в заметке');
+    const notesBox = await notesFallback.first().boundingBox();
+    check(
+      notesBox && Math.abs(notesBox.width - 46) < 0.6 && Math.abs(notesBox.height - 69) < 0.6,
+      `заглушка заметки не 46×69: ${JSON.stringify(notesBox)}`,
+    );
+    const firstNote = page
+      .locator('section[aria-labelledby="notes-title"] .note-card')
+      .filter({ hasText: 'Перед рассветом' });
+    check(
+      (await firstNote.locator('img').count()) === 0,
+      'при пустом poster_url в заметке остался img',
+    );
+    const watchedFallback = page.locator(
+      'section[aria-labelledby="watched-title"] .film-list__poster.poster-fallback',
+    );
+    check((await watchedFallback.count()) === 1, 'пустой poster_url не показал заглушку в «Просмотренных»');
+    check(
+      (await page.locator('section[aria-labelledby="watchlist-title"] .film-list__poster.poster-fallback').count()) === 1,
+      'пустой poster_url не показал заглушку в «Хочу посмотреть»',
+    );
+    await resetDemo(page);
+  });
+
 }
 
 async function main() {
