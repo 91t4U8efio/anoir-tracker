@@ -5,6 +5,8 @@ pub mod catalogue;
 pub mod catalogue_page;
 pub mod demo;
 pub mod demo_data;
+pub mod feed;
+pub mod feed_page;
 pub mod film;
 pub mod film_page;
 pub mod list_page;
@@ -22,6 +24,7 @@ pub mod theme;
 pub use catalogue::{films_href, Catalogue, CatalogueQuery, CatalogueType};
 pub use demo::{PersistedState, DEMO_NOW};
 pub use demo_data::initial_data;
+pub use feed::{feed_cards, filter_cards, FeedCard, FeedFilter, FeedMode};
 pub use playlists_page::{playlists_count_label, plural_playlists};
 pub use shelf_page::{
     films_count_label, foreign_playlist_meta, new_films_label, plural_films, plural_new_films,

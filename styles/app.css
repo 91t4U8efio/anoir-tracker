@@ -576,7 +576,7 @@ a:focus-visible, button:focus-visible {
 .feed-card__text {
   display: block;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--ink-2);
 }
@@ -759,7 +759,7 @@ a:focus-visible, button:focus-visible {
 .club-event__text {
   display: block;
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--ink);
 }
@@ -3349,3 +3349,24 @@ a:focus-visible, button:focus-visible {
 .cover-opt__fallback.poster-fallback { width: 100%; aspect-ratio: 2 / 3; border: 0; border-radius: 0; box-shadow: none; }
 .edit-film__poster.poster-fallback { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; box-shadow: 2px 2px 0 var(--red); }
 .collection-film__poster.poster-fallback { width: 56px; height: 84px; aspect-ratio: auto; border-radius: 5px; box-shadow: 2px 2px 0 var(--red); }
+
+/* Лента: зоны нажатия и заглушки */
+.club-event { position: relative; min-height: 44px; }
+.host-avatar--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-poster);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--cream);
+}
+.film-line__poster.poster-fallback {
+  width: 34px;
+  height: 51px;
+  aspect-ratio: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 var(--red);
+}

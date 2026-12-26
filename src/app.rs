@@ -7,6 +7,7 @@ use leptos_router::path;
 
 use crate::catalogue_page::CataloguePage;
 use crate::demo::PlaylistKind;
+use crate::feed_page::FeedPage;
 use crate::film_page::FilmPage;
 use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
@@ -85,7 +86,11 @@ fn Shell() -> impl IntoView {
         let _ = classes.remove_1("note-edit-page");
         let _ = classes.remove_1("list-page");
         let _ = classes.remove_1("editor-page");
+        let _ = classes.remove_1("feed-page");
         match page.get() {
+            Page::Feed => {
+                let _ = classes.add_1("feed-page");
+            }
             Page::Notes => {
                 let _ = classes.add_1("notes-page");
             }
@@ -181,7 +186,7 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/playlists/new") view=PlaylistEditorPage/>
                 <Route path=path!("/playlists/:id/edit") view=PlaylistEditorPage/>
                 <Route path=path!("/p/:id") view=PlaylistPage/>
-                <Route path=path!("/feed") view=StubPage/>
+                <Route path=path!("/feed") view=FeedPage/>
                 <Route path=path!("/u/:slug") view=StubPage/>
                 <Route path=path!("/club/:slug") view=StubPage/>
                 <Route path=path!("/club/:slug/screenings/:id") view=StubPage/>
