@@ -4,11 +4,21 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos_router::hooks::{use_location, use_navigate};
 
+use crate::catalogue::Catalogue;
 use crate::demo::{Film, Playlist, PlaylistKind, Visibility};
 use crate::film::poster_available;
 use crate::routes::Page;
-use crate::shelf_page::films_count_label;
+use crate::shelf_page::{films_count_label, new_films_label};
 use crate::store::DemoStore;
+
+/// Порог длины заметки или рекомендации для кнопки «Показать полностью».
+pub const COLLECTION_TEXT_LIMIT: usize = 140;
+
+/// Нужно ли сворачивать заметку или рекомендацию подборки.
+pub fn collection_text_is_long(note: &str, recommendation: &str) -> bool {
+    note.chars().count() > COLLECTION_TEXT_LIMIT
+        || recommendation.chars().count() > COLLECTION_TEXT_LIMIT
+}
 
 /// Склонение слова «плейлист» после числа.
 pub fn plural_playlists(count: usize) -> &'static str {
@@ -146,6 +156,100 @@ fn HeroCover(film: Option<Film>, #[prop(into)] alt: String) -> impl IntoView {
             }
             .into_any()
         }}
+    }
+}
+
+#[component]
+fn CollageImage(#[prop(into)] url: String) -> impl IntoView {
+    let failed = RwSignal::new(false);
+    view! {
+        {move || {
+            if failed.get() {
+                return view! { <span class="poster-fallback" aria-hidden="true"></span> }.into_any();
+            }
+            let src = url.clone();
+            view! {
+                <img src=src alt="" on:error=move |_| failed.set(true)/>
+            }
+            .into_any()
+        }}
+    }
+}
+
+#[component]
+fn CollectionFilm(
+    film: Film,
+    #[prop(into)] note: String,
+    #[prop(into)] recommendation: String,
+) -> impl IntoView {
+    let expanded = RwSignal::new(false);
+    let expandable = collection_text_is_long(&note, &recommendation);
+    let href = format!("/films/{}", film.id);
+    let alt = format!("Постер фильма «{}»", film.title_ru);
+    let meta = format!("{} · {}", film.year, film.genre.to_lowercase());
+    let poster_film = Some(film.clone());
+    let title = film.title_ru.clone();
+    let note = note.trim().to_string();
+    let recommendation = recommendation.trim().to_string();
+    let note_block = (!note.is_empty()).then(|| {
+        view! {
+            <div>
+                <span class="collection-note__label">"Заметка ведущего"</span>
+                <p class="collection-note__text">{note}</p>
+            </div>
+        }
+    });
+    let recommendation_block = (!recommendation.is_empty()).then(|| {
+        view! {
+            <div>
+                <span class="collection-note__label">"Рекомендация"</span>
+                <p class="collection-note__text">{recommendation}</p>
+            </div>
+        }
+    });
+    let article_class = move || {
+        if expandable && !expanded.get() {
+            "collection-film is-clamped"
+        } else {
+            "collection-film"
+        }
+    };
+    view! {
+        <article class=article_class>
+            <PlaylistLink href=href class="collection-film__head">
+                <SmallCover film=poster_film class="collection-film__poster" alt=alt/>
+                <span class="collection-film__body">
+                    <span class="collection-film__title">{title}</span>
+                    <span class="collection-film__meta">{meta}</span>
+                </span>
+                <span class="collection-film__go" aria-hidden="true">"→"</span>
+            </PlaylistLink>
+            <div class="collection-film__notes">
+                {note_block}
+                {recommendation_block}
+            </div>
+            {expandable
+                .then(|| {
+                    let pressed = move || if expanded.get() { "true" } else { "false" };
+                    let label = move || {
+                        if expanded.get() {
+                            "Свернуть"
+                        } else {
+                            "Показать полностью"
+                        }
+                    };
+                    view! {
+                        <button
+                            class="collection-film__more"
+                            type="button"
+                            aria-expanded=pressed
+                            on:click=move |_| expanded.update(|value| *value = !*value)
+                        >
+                            {label}
+                        </button>
+                    }
+                })}
+        </article>
     }
 }
 
@@ -368,10 +472,13 @@ pub fn PlaylistPage() -> impl IntoView {
     });
 
     let store_seen = store.clone();
+    let collection_new = RwSignal::new((String::new(), 0usize));
     Effect::new(move |_| {
         let id = playlist_id.get();
         if !id.is_empty() {
-            store_seen.mark_playlist_seen(&id);
+            let new_count = untrack(|| store_seen.new_film_ids(&id).len());
+            collection_new.set((id.clone(), new_count));
+            untrack(|| store_seen.mark_playlist_seen(&id));
         }
     });
 
@@ -427,18 +534,167 @@ pub fn PlaylistPage() -> impl IntoView {
                 };
 
                 if playlist.kind == PlaylistKind::Curated {
-                    return view! {
-                        <div class="empty-state">
-                            <p class="empty-state__title">"Подборка"</p>
-                            <p class="empty-state__text">
-                                "Страница подборки появится позже."
-                            </p>
-                            <PlaylistLink href="/playlists" class="btn btn--line">
-                                "К плейлистам"
-                            </PlaylistLink>
-                        </div>
+                    let data = store_main.data();
+                    let catalogue = Catalogue::new(&data);
+                    let card = catalogue
+                        .collections
+                        .into_iter()
+                        .find(|card| card.id == id);
+                    let number = card
+                        .as_ref()
+                        .map(|card| format!("{:02}", card.number))
+                        .unwrap_or_default();
+                    let posters = card
+                        .map(|card| card.posters)
+                        .unwrap_or_default();
+                    let mut collage_slots: Vec<Option<String>> = posters
+                        .into_iter()
+                        .take(4)
+                        .map(Some)
+                        .collect();
+                    while collage_slots.len() < 4 {
+                        collage_slots.push(None);
                     }
-                    .into_any();
+                    let collage = collage_slots
+                        .into_iter()
+                        .map(|url| match url {
+                            Some(url) => view! { <CollageImage url=url/> }.into_any(),
+                            None => view! {
+                                <span class="poster-fallback" aria-hidden="true"></span>
+                            }
+                            .into_any(),
+                        })
+                        .collect_view();
+                    let author = owner_name(&store_main, &playlist.owner_id);
+                    let canvas_text = playlist
+                        .canvas
+                        .clone()
+                        .filter(|text| !text.trim().is_empty())
+                        .unwrap_or_else(|| playlist.description.clone());
+                    let mark_id = id.clone();
+                    let new_mark = move || {
+                        let (mark_id_value, count) = collection_new.get();
+                        if mark_id_value == mark_id && count > 0 {
+                            Some(view! {
+                                <span class="new-mark list-hero__new">
+                                    {new_films_label(count)}
+                                </span>
+                            })
+                        } else {
+                            None
+                        }
+                    };
+                    let hero = view! {
+                        <section
+                            class="auth-card list-hero list-hero--collection"
+                            aria-labelledby="list-title"
+                        >
+                            <div class="list-hero__row">
+                                <div class="list-hero__body">
+                                    <h2 class="list-hero__title" id="list-title">
+                                        <b>{number}</b>
+                                        {playlist.title.clone()}
+                                    </h2>
+                                    <span class="list-hero__meta">{author}</span>
+                                    {new_mark}
+                                </div>
+                                <span class="list-hero__collage" aria-hidden="true">
+                                    {collage}
+                                </span>
+                            </div>
+                            <div class="list-hero__canvas">
+                                <p>{canvas_text}</p>
+                            </div>
+                        </section>
+                    };
+
+                    let followed = store_main.is_playlist_followed(&id);
+                    let followers = playlist.followers_count;
+                    let store_follow = store_main.clone();
+                    let id_follow = id.clone();
+                    let click = move |_| {
+                        if store_follow.is_playlist_followed(&id_follow) {
+                            unfollow_open.set(true);
+                        } else {
+                            store_follow.follow_playlist(&id_follow);
+                        }
+                    };
+                    let class = if followed {
+                        "btn btn--line btn--block is-on"
+                    } else {
+                        "btn btn--line btn--block"
+                    };
+                    let pressed = if followed { "true" } else { "false" };
+                    let label = if followed {
+                        format!("Добавлено · {followers}")
+                    } else {
+                        format!("Добавить к себе · {followers}")
+                    };
+                    let check = followed.then(|| {
+                        view! {
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path
+                                    d="M6.2 11.4 3.4 8.6l-1.2 1.2 4 4 7.6-7.6-1.2-1.2-6.4 6.4Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                        }
+                    });
+                    let actions = view! {
+                        <div class="list-actions">
+                            <button
+                                class=class
+                                type="button"
+                                aria-pressed=pressed
+                                on:click=click
+                            >
+                                {check}
+                                {format!(" {label}")}
+                            </button>
+                        </div>
+                    };
+
+                    let items = store_main.playlist_items(&id);
+                    let count = items.len();
+                    let film_cards = items
+                        .into_iter()
+                        .filter_map(|item| {
+                            let film = store_main.film(&item.film_id)?;
+                            Some(view! {
+                                <CollectionFilm
+                                    film=film
+                                    note=item.note
+                                    recommendation=item.recommendation
+                                />
+                            })
+                        })
+                        .collect_view();
+                    let films_block = if count == 0 {
+                        view! {
+                            <div class="empty-state list-empty">
+                                <p class="empty-state__title">"В подборке пока нет фильмов"</p>
+                                <p class="empty-state__text">
+                                    "Ведущий ещё не добавил фильмы в эту подборку."
+                                </p>
+                            </div>
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            <section class="block" aria-labelledby="list-films-title">
+                                <div class="section-head">
+                                    <h2 class="section-title" id="list-films-title">"Фильмы"</h2>
+                                    <span class="meta" style="margin:0">
+                                        {films_count_label(count)}
+                                    </span>
+                                </div>
+                                <div class="collection-films">{film_cards}</div>
+                            </section>
+                        }
+                        .into_any()
+                    };
+
+                    return view! { <>{hero}{actions}{films_block}</> }.into_any();
                 }
 
                 let own = playlist.owner_id == store_main.current_user_id();
@@ -735,10 +991,14 @@ pub fn PlaylistPage() -> impl IntoView {
                 return None;
             }
             let id = playlist_id.get();
+            let is_curated = store_sheet_unfollow
+                .playlist(&id)
+                .is_some_and(|playlist| playlist.kind == PlaylistKind::Curated);
             let store_unfollow = store_sheet_unfollow.clone();
             let id_unfollow = id.clone();
             let confirm_click = move |_| {
                 store_unfollow.unfollow_playlist(&id_unfollow);
+                collection_new.set((id_unfollow.clone(), 0));
                 unfollow_open.set(false);
             };
             Some(view! {
@@ -765,7 +1025,11 @@ pub fn PlaylistPage() -> impl IntoView {
                             </button>
                         </div>
                         <p class="page-lead">
-                            "Плейлист исчезнет из «Чужих плейлистов» на полке. Подписаться можно снова в любой момент."
+                            {if is_curated {
+                                "Подборка исчезнет из блока «Подборки» на полке. Подписаться можно снова в любой момент."
+                            } else {
+                                "Плейлист исчезнет из «Чужих плейлистов» на полке. Подписаться можно снова в любой момент."
+                            }}
                         </p>
                         <div class="sheet__actions">
                             <button
@@ -979,5 +1243,107 @@ mod tests {
     fn state_raw_mentions_storage_key_only_for_sanity() {
         // Ключ хранилища не должен меняться в рамках задачи.
         assert_eq!(STORAGE_KEY, "anoir.demo.v1");
+    }
+
+    #[test]
+    fn curated_collection_follow_and_unfollow_persist() {
+        untrack(|| {
+            let storage = Arc::new(MemoryStorage::default());
+            let store = DemoStore::with_storage(storage.clone());
+            assert!(store.is_playlist_followed("night-city"));
+            assert_eq!(store.playlist("night-city").unwrap().followers_count, 26);
+
+            assert!(store.unfollow_playlist("night-city"));
+            assert!(!store.is_playlist_followed("night-city"));
+            assert_eq!(store.playlist("night-city").unwrap().followers_count, 25);
+
+            let reloaded = DemoStore::with_storage(storage.clone());
+            assert!(!reloaded.is_playlist_followed("night-city"));
+            assert_eq!(reloaded.playlist("night-city").unwrap().followers_count, 25);
+
+            assert!(reloaded.follow_playlist("night-city"));
+            assert!(reloaded.is_playlist_followed("night-city"));
+            assert_eq!(reloaded.playlist("night-city").unwrap().followers_count, 26);
+            let follow = reloaded
+                .snapshot()
+                .data
+                .playlist_follows
+                .iter()
+                .find(|f| f.user_id == "maria" && f.playlist_id == "night-city")
+                .unwrap()
+                .clone();
+            assert_eq!(follow.created_at, DEMO_NOW);
+            assert_eq!(follow.last_seen_at, DEMO_NOW);
+
+            let saved = DemoStore::with_storage(storage);
+            assert!(saved.is_playlist_followed("night-city"));
+            assert_eq!(saved.playlist("night-city").unwrap().followers_count, 26);
+        });
+    }
+
+    #[test]
+    fn own_or_private_collection_cannot_be_followed() {
+        untrack(|| {
+            let store = DemoStore::default();
+            assert!(store.unfollow_playlist("quiet-endings"));
+            store.update_data(|data| {
+                let playlist = data
+                    .playlists
+                    .iter_mut()
+                    .find(|playlist| playlist.id == "quiet-endings")
+                    .unwrap();
+                playlist.visibility = Visibility::Private;
+            });
+            assert!(!store.follow_playlist("quiet-endings"));
+            store.update_data(|data| {
+                let playlist = data
+                    .playlists
+                    .iter_mut()
+                    .find(|playlist| playlist.id == "quiet-endings")
+                    .unwrap();
+                playlist.visibility = Visibility::Public;
+                playlist.owner_id = "maria".to_string();
+            });
+            assert!(!store.follow_playlist("quiet-endings"));
+            assert!(!store.follow_playlist("nochnye-goroda"));
+        });
+    }
+
+    #[test]
+    fn marking_collection_seen_resets_new_films() {
+        untrack(|| {
+            let storage = Arc::new(MemoryStorage::default());
+            let store = DemoStore::with_storage(storage.clone());
+            assert_eq!(store.new_film_ids("night-city"), ["collateral", "zodiac"]);
+            store.mark_playlist_seen("night-city");
+            assert!(store.new_film_ids("night-city").is_empty());
+            let reloaded = DemoStore::with_storage(storage);
+            assert!(reloaded.new_film_ids("night-city").is_empty());
+            assert!(reloaded.new_film_ids("quiet-endings").is_empty());
+        });
+    }
+
+    #[test]
+    fn collection_text_expands_only_when_longer_than_140_chars() {
+        assert_eq!(COLLECTION_TEXT_LIMIT, 140);
+        let exact = "а".repeat(140);
+        let long = "а".repeat(141);
+        assert!(!collection_text_is_long(&exact, "коротко"));
+        assert!(!collection_text_is_long("коротко", &exact));
+        assert!(collection_text_is_long(&long, "коротко"));
+        assert!(collection_text_is_long("коротко", &long));
+
+        let store = DemoStore::default();
+        let items = store.playlist_items("night-city");
+        let drive = items.iter().find(|item| item.film_id == "drive").unwrap();
+        assert_eq!(drive.note.chars().count(), 261);
+        assert_eq!(drive.recommendation.chars().count(), 195);
+        assert!(collection_text_is_long(&drive.note, &drive.recommendation));
+        for item in items.iter().filter(|item| item.film_id != "drive") {
+            assert!(!collection_text_is_long(&item.note, &item.recommendation));
+        }
+        for item in store.playlist_items("quiet-endings") {
+            assert!(!collection_text_is_long(&item.note, &item.recommendation));
+        }
     }
 }

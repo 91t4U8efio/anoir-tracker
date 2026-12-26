@@ -165,6 +165,7 @@ pub fn shelf_model(store: &DemoStore) -> ShelfModel {
     let collections = catalogue
         .collections
         .into_iter()
+        .filter(|card| store.is_playlist_followed(&card.id))
         .map(|card| {
             let new_count = store.new_film_ids(&card.id).len();
             ShelfCollection { card, new_count }
@@ -864,6 +865,30 @@ mod tests {
             // Свежие элементы watchlist идут первыми по created_at.
             assert_eq!(model.watchlist[0].id, "sunset");
             assert_eq!(model.watchlist[1].id, "seven");
+        });
+    }
+
+    #[test]
+    fn shelf_collections_follow_subscriptions() {
+        untrack(|| {
+            let store = store();
+            assert_eq!(shelf_model(&store).collections.len(), 2);
+
+            assert!(store.unfollow_playlist("night-city"));
+            let model = shelf_model(&store);
+            assert_eq!(model.collections.len(), 1);
+            assert_eq!(model.collections[0].card.id, "quiet-endings");
+            assert_eq!(model.collections[0].card.number, 2);
+
+            assert!(store.unfollow_playlist("quiet-endings"));
+            assert!(shelf_model(&store).collections.is_empty());
+
+            assert!(store.follow_playlist("night-city"));
+            let model = shelf_model(&store);
+            assert_eq!(model.collections.len(), 1);
+            assert_eq!(model.collections[0].card.id, "night-city");
+            assert_eq!(model.collections[0].card.number, 1);
+            assert_eq!(model.collections[0].new_count, 0);
         });
     }
 

@@ -341,7 +341,7 @@ impl DemoStore {
             .any(|follow| follow.user_id == CURRENT_USER_ID && follow.playlist_id == playlist_id)
     }
 
-    /// Подписывает текущего пользователя на чужой публичный плейлист.
+    /// Подписывает текущего пользователя на чужой публичный плейлист или подборку.
     /// Увеличивает число следящих на 1. `true` — подписка добавлена.
     pub fn follow_playlist(&self, playlist_id: &str) -> bool {
         let can_follow = self
@@ -352,7 +352,7 @@ impl DemoStore {
             .iter()
             .any(|playlist| {
                 playlist.id == playlist_id
-                    && playlist.kind == PlaylistKind::User
+                    && matches!(playlist.kind, PlaylistKind::User | PlaylistKind::Curated)
                     && playlist.owner_id != CURRENT_USER_ID
                     && playlist.visibility == Visibility::Public
             });
