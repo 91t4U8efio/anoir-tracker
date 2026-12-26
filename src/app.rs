@@ -10,6 +10,7 @@ use crate::film_page::FilmPage;
 use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
 use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
+use crate::playlists_page::{PlaylistPage, PlaylistsPage};
 use crate::routes::{Page, Tab};
 use crate::shelf_page::ShelfPage;
 use crate::store::DemoStore;
@@ -55,7 +56,17 @@ fn Shell() -> impl IntoView {
         }
     });
 
-    let active = move || page.get().tab();
+    let store_nav = expect_context::<DemoStore>();
+    let active = move || {
+        let current = page.get();
+        if let Page::PlaylistPublic(id) = &current {
+            let store = expect_context::<DemoStore>();
+            if store.is_own_playlist(id) {
+                return Some(Tab::Shelf);
+            }
+        }
+        current.tab()
+    };
 
     Effect::new(move |_| {
         let Some(body) = web_sys::window()
@@ -67,12 +78,16 @@ fn Shell() -> impl IntoView {
         let classes = body.class_list();
         let _ = classes.remove_1("notes-page");
         let _ = classes.remove_1("note-edit-page");
+        let _ = classes.remove_1("list-page");
         match page.get() {
             Page::Notes => {
                 let _ = classes.add_1("notes-page");
             }
             Page::NoteEdit(_) => {
                 let _ = classes.add_1("note-edit-page");
+            }
+            Page::PlaylistPublic(_) => {
+                let _ = classes.add_1("list-page");
             }
             _ => {}
         }
@@ -116,6 +131,18 @@ fn Shell() -> impl IntoView {
                     <Actionbar title="Хочу посмотреть" fallback="/"/>
                 }
                 .into_any(),
+                Page::Playlists => view! {
+                    <Actionbar title="Мои плейлисты" fallback="/"/>
+                }
+                .into_any(),
+                Page::PlaylistPublic(id) => {
+                    let fallback = if store_nav.is_own_playlist(&id) {
+                        "/playlists"
+                    } else {
+                        "/films"
+                    };
+                    view! { <Actionbar title="Плейлист" fallback=fallback/> }.into_any()
+                }
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -129,10 +156,10 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/notes/:id/edit") view=NoteEditPage/>
                 <Route path=path!("/watched") view=WatchedPage/>
                 <Route path=path!("/watchlist") view=WatchlistPage/>
-                <Route path=path!("/playlists") view=StubPage/>
+                <Route path=path!("/playlists") view=PlaylistsPage/>
                 <Route path=path!("/playlists/new") view=StubPage/>
                 <Route path=path!("/playlists/:id/edit") view=StubPage/>
-                <Route path=path!("/p/:id") view=StubPage/>
+                <Route path=path!("/p/:id") view=PlaylistPage/>
                 <Route path=path!("/feed") view=StubPage/>
                 <Route path=path!("/u/:slug") view=StubPage/>
                 <Route path=path!("/club/:slug") view=StubPage/>
@@ -166,14 +193,14 @@ pub(crate) fn take_back_target(
 }
 
 #[component]
-fn Actionbar(title: &'static str, fallback: &'static str) -> impl IntoView {
+fn Actionbar(title: &'static str, #[prop(into)] fallback: String) -> impl IntoView {
     let navigate = use_navigate();
     let location = use_location();
     let pathname = location.pathname;
     let history = expect_context::<RwSignal<Vec<String>>>();
     let onclick = move |_| {
         let current = pathname.get_untracked();
-        let target = take_back_target(history, &current, fallback);
+        let target = take_back_target(history, &current, &fallback);
         navigate(&target, Default::default());
     };
     view! {

@@ -5,8 +5,8 @@ use std::sync::Arc;
 use leptos::prelude::{Get, GetUntracked, ReadSignal, RwSignal, Set, Update};
 
 use crate::demo::{
-    Club, DemoData, Film, FilmNote, Influencer, PersistedState, Playlist, PlaylistItem, Post,
-    PostVote, Question, QuestionVote, User,
+    Club, DemoData, Film, FilmNote, Influencer, PersistedState, Playlist, PlaylistFollow,
+    PlaylistItem, PlaylistKind, Post, PostVote, Question, QuestionVote, User, Visibility, DEMO_NOW,
 };
 use crate::demo_data::initial_data;
 
@@ -310,6 +310,134 @@ impl DemoStore {
             .collect();
         items.sort_by_key(|item| item.position);
         items
+    }
+
+    /// Плейлист или подборка по идентификатору.
+    pub fn playlist(&self, id: &str) -> Option<Playlist> {
+        self.state
+            .get()
+            .data
+            .playlists
+            .into_iter()
+            .find(|playlist| playlist.id == id)
+    }
+
+    /// Свой пользовательский плейлист текущего пользователя.
+    pub fn is_own_playlist(&self, id: &str) -> bool {
+        self.state.get().data.playlists.iter().any(|playlist| {
+            playlist.id == id
+                && playlist.kind == PlaylistKind::User
+                && playlist.owner_id == CURRENT_USER_ID
+        })
+    }
+
+    /// Отслеживает ли текущий пользователь этот плейлист или подборку.
+    pub fn is_playlist_followed(&self, playlist_id: &str) -> bool {
+        self.state
+            .get()
+            .data
+            .playlist_follows
+            .iter()
+            .any(|follow| follow.user_id == CURRENT_USER_ID && follow.playlist_id == playlist_id)
+    }
+
+    /// Подписывает текущего пользователя на чужой публичный плейлист.
+    /// Увеличивает число следящих на 1. `true` — подписка добавлена.
+    pub fn follow_playlist(&self, playlist_id: &str) -> bool {
+        let can_follow = self
+            .state
+            .get_untracked()
+            .data
+            .playlists
+            .iter()
+            .any(|playlist| {
+                playlist.id == playlist_id
+                    && playlist.kind == PlaylistKind::User
+                    && playlist.owner_id != CURRENT_USER_ID
+                    && playlist.visibility == Visibility::Public
+            });
+        if !can_follow || self.is_playlist_followed(playlist_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.playlist_follows.push(PlaylistFollow {
+                user_id: CURRENT_USER_ID.to_string(),
+                playlist_id: playlist_id.to_string(),
+                created_at: DEMO_NOW.to_string(),
+                last_seen_at: DEMO_NOW.to_string(),
+            });
+            if let Some(playlist) = data
+                .playlists
+                .iter_mut()
+                .find(|playlist| playlist.id == playlist_id)
+            {
+                playlist.followers_count += 1;
+            }
+        });
+        true
+    }
+
+    /// Отписывает текущего пользователя от отслеживаемого плейлиста.
+    /// Уменьшает число следящих на 1. `true` — подписка удалена.
+    pub fn unfollow_playlist(&self, playlist_id: &str) -> bool {
+        if !self.is_playlist_followed(playlist_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.playlist_follows.retain(|follow| {
+                !(follow.user_id == CURRENT_USER_ID && follow.playlist_id == playlist_id)
+            });
+            if let Some(playlist) = data
+                .playlists
+                .iter_mut()
+                .find(|playlist| playlist.id == playlist_id)
+            {
+                playlist.followers_count = playlist.followers_count.saturating_sub(1);
+            }
+        });
+        true
+    }
+
+    /// Обновляет `last_seen_at` отслеживаемого плейлиста до `DEMO_NOW`.
+    /// Свои и неотслеживаемые плейлисты не меняет.
+    pub fn mark_playlist_seen(&self, playlist_id: &str) {
+        let needs_update = self
+            .state
+            .get_untracked()
+            .data
+            .playlist_follows
+            .iter()
+            .any(|follow| {
+                follow.user_id == CURRENT_USER_ID
+                    && follow.playlist_id == playlist_id
+                    && follow.last_seen_at != DEMO_NOW
+            });
+        if !needs_update {
+            return;
+        }
+        self.update_data(|data| {
+            if let Some(follow) = data.playlist_follows.iter_mut().find(|follow| {
+                follow.user_id == CURRENT_USER_ID && follow.playlist_id == playlist_id
+            }) {
+                follow.last_seen_at = DEMO_NOW.to_string();
+            }
+        });
+    }
+
+    /// Удаляет свой плейлист вместе с элементами и отслеживаниями.
+    /// `true` — плейлист удалён.
+    pub fn delete_playlist(&self, playlist_id: &str) -> bool {
+        if !self.is_own_playlist(playlist_id) {
+            return false;
+        }
+        self.update_data(|data| {
+            data.playlists.retain(|playlist| playlist.id != playlist_id);
+            data.playlist_items
+                .retain(|item| item.playlist_id != playlist_id);
+            data.playlist_follows
+                .retain(|follow| follow.playlist_id != playlist_id);
+        });
+        true
     }
 
     /// Отслеживания текущего пользователя: плейлисты, подборки, клубы и ведущие.
