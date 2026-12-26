@@ -1,6 +1,7 @@
 //! ANOIR — демо-фронтенд на Leptos в клиентском режиме.
 
 pub mod app;
+pub mod base;
 pub mod catalogue;
 pub mod catalogue_page;
 pub mod club_page;

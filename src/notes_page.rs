@@ -25,6 +25,7 @@ fn NoteLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -33,7 +34,7 @@ fn NoteLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class aria-label=aria_label title=title on:click=onclick>
+        <a href=href_attr class=class aria-label=aria_label title=title on:click=onclick>
             {children()}
         </a>
     }
@@ -374,7 +375,7 @@ pub fn NoteNewPage() -> impl IntoView {
         error.set(false);
         store_save.save_note(&film, rating.get_untracked(), &text.get_untracked());
         draft.set(None);
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         let target = take_back_target(history, &current, "/");
         submit_navigate(&target, Default::default());
     };
@@ -389,7 +390,7 @@ pub fn NoteNewPage() -> impl IntoView {
                                 <div class="note-film">
                                     <a
                                         class="btn btn--line btn--block"
-                                        href="/films?pick=note"
+                                        href=crate::base::app_href("/films?pick=note")
                                         on:click=pick_click.clone()
                                     >
                                         "Выбрать фильм"
@@ -424,7 +425,7 @@ pub fn NoteNewPage() -> impl IntoView {
                                             </NoteLink>
                                             <a
                                                 class="btn btn--line btn--sm note-film__change"
-                                                href="/films?pick=note"
+                                                href=crate::base::app_href("/films?pick=note")
                                                 on:click=change_click.clone()
                                             >
                                                 "Изменить"
@@ -448,7 +449,7 @@ pub fn NoteNewPage() -> impl IntoView {
                             <div class="note-film">
                                 <a
                                     class="btn btn--line btn--block"
-                                    href="/films?pick=note"
+                                    href=crate::base::app_href("/films?pick=note")
                                     on:click=pick_click.clone()
                                 >
                                     "Выбрать фильм"
@@ -530,7 +531,7 @@ pub fn NoteEditPage() -> impl IntoView {
         ev.prevent_default();
         let id = note_id.get_untracked();
         store_save.update_note(&id, rating.get_untracked(), &text.get_untracked());
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         let target = take_back_target(history, &current, "/notes");
         save_navigate(&target, Default::default());
     };
@@ -556,7 +557,7 @@ pub fn NoteEditPage() -> impl IntoView {
     let delete_click = move |_| {
         let id = note_id.get_untracked();
         if store_delete.delete_note(&id) {
-            let current = pathname.get_untracked();
+            let current = crate::base::route_path(&pathname.get_untracked());
             history.update(|stack| {
                 if stack.last().map(String::as_str) == Some(current.as_str()) {
                     stack.pop();

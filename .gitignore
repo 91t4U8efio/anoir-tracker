@@ -5,3 +5,4 @@
 !.machinist/merge-policy.md
 *.log
 .DS_Store
+/dist-pages

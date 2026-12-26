@@ -24,6 +24,7 @@ fn CardLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -32,7 +33,7 @@ fn CardLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class aria-label=aria_label on:click=onclick>
+        <a href=href_attr class=class aria-label=aria_label on:click=onclick>
             {children()}
         </a>
     }
@@ -49,7 +50,7 @@ fn search_form(
         <form
             class="search"
             role="search"
-            action="/films"
+            action=crate::base::app_href("/films")
             on:submit=move |ev: web_sys::SubmitEvent| {
                 ev.prevent_default();
                 on_submit(value.get_untracked().trim().to_string());
@@ -614,6 +615,7 @@ fn CatalogueBrowser() -> impl IntoView {
 #[component]
 fn PickFilmCard(film: Film) -> impl IntoView {
     let href = format!("/notes/new?film={}", percent_encode(&film.id));
+    let href_attr = crate::base::app_href(&href);
     let navigate = use_navigate();
     let history = expect_context::<RwSignal<Vec<String>>>();
     let target = href.clone();
@@ -651,7 +653,7 @@ fn PickFilmCard(film: Film) -> impl IntoView {
         .into_any()
     };
     view! {
-        <a href=href class="film-list__item" on:click=onclick>
+        <a href=href_attr class="film-list__item" on:click=onclick>
             {poster}
             <span class="film-list__body">
                 <span class="film-list__title">{film.title_ru}</span>
@@ -696,7 +698,7 @@ fn NoteFilmPicker() -> impl IntoView {
             <h1>"Выбор фильма"</h1>
         </div>
         <div>
-            <a href="/notes/new" class="link-more" on:click=back_click>
+            <a href=crate::base::app_href("/notes/new") class="link-more" on:click=back_click>
                 "← Назад"
             </a>
         </div>
@@ -785,6 +787,7 @@ fn PlaylistPickFilmCard(film: Film, target: String) -> impl IntoView {
     let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let film_id = film.id.clone();
     let click_target = target.clone();
+    let href_attr = crate::base::app_href(&click_target);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -827,7 +830,7 @@ fn PlaylistPickFilmCard(film: Film, target: String) -> impl IntoView {
         .into_any()
     };
     view! {
-        <a href=click_target class="film-list__item" on:click=onclick>
+        <a href=href_attr class="film-list__item" on:click=onclick>
             {poster}
             <span class="film-list__body">
                 <span class="film-list__title">{film.title_ru}</span>
@@ -859,13 +862,14 @@ fn PlaylistFilmPicker() -> impl IntoView {
         }
     };
     let back_href = back_target.clone();
+    let back_href_attr = crate::base::app_href(&back_href);
 
     view! {
         <div class="page-head">
             <h1>"Выбор фильма"</h1>
         </div>
         <div>
-            <a href=back_href class="link-more" on:click=back_click>
+            <a href=back_href_attr class="link-more" on:click=back_click>
                 "← Назад"
             </a>
         </div>

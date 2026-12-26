@@ -47,9 +47,10 @@ fn normalized_segments(path: &str) -> Vec<&str> {
 }
 
 impl Page {
-    /// Определяет экран по клиентскому пути.
+    /// Определяет экран по клиентскому пути (база приложения срезается).
     pub fn from_path(path: &str) -> Self {
-        let seg = normalized_segments(path);
+        let path = crate::base::route_path(path);
+        let seg = normalized_segments(&path);
         match seg.as_slice() {
             [] => Page::Shelf,
             ["demo"] => Page::Demo,

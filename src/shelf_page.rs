@@ -238,6 +238,7 @@ fn ShelfLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -246,7 +247,7 @@ fn ShelfLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class on:click=onclick>
+        <a href=href_attr class=class on:click=onclick>
             {children()}
         </a>
     }
@@ -781,7 +782,7 @@ mod tests {
             assert!(model.own_playlists.iter().all(|p| !p.foreign));
             assert_eq!(
                 model.own_playlists[0].cover_url.as_deref(),
-                Some("/demo-posters/before-sunrise.jpg")
+                Some("demo-posters/before-sunrise.jpg")
             );
 
             assert_eq!(model.foreign_playlists.len(), 1);
@@ -790,10 +791,7 @@ mod tests {
             assert_eq!(foreign.title, "Дорога домой");
             assert_eq!(foreign.meta, "Павел · 4 фильма · 1 новый фильм");
             assert!(foreign.foreign);
-            assert_eq!(
-                foreign.cover_url.as_deref(),
-                Some("/demo-posters/drive.jpg")
-            );
+            assert_eq!(foreign.cover_url.as_deref(), Some("demo-posters/drive.jpg"));
 
             assert_eq!(model.clubs.len(), 1);
             let club = &model.clubs[0];

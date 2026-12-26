@@ -714,7 +714,7 @@ mod tests {
             };
             assert_eq!(host.name, "Ануар Тлегенов");
             assert_eq!(host.slug, "anuar");
-            assert_eq!(host.avatar_url.as_deref(), Some("/demo-photos/curator.jpg"));
+            assert_eq!(host.avatar_url.as_deref(), Some("demo-photos/curator.jpg"));
             assert_eq!(host.events.len(), 3);
             assert_eq!(
                 host.events[0].text,
