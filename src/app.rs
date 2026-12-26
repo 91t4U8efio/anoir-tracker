@@ -6,9 +6,11 @@ use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::path;
 
 use crate::catalogue_page::CataloguePage;
+use crate::club_page::ClubPage;
 use crate::demo::PlaylistKind;
 use crate::feed_page::FeedPage;
 use crate::film_page::FilmPage;
+use crate::host_page::HostPage;
 use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
 use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
@@ -87,6 +89,8 @@ fn Shell() -> impl IntoView {
         let _ = classes.remove_1("list-page");
         let _ = classes.remove_1("editor-page");
         let _ = classes.remove_1("feed-page");
+        let _ = classes.remove_1("influencer-page");
+        let _ = classes.remove_1("club-page");
         match page.get() {
             Page::Feed => {
                 let _ = classes.add_1("feed-page");
@@ -102,6 +106,12 @@ fn Shell() -> impl IntoView {
             }
             Page::PlaylistNew | Page::PlaylistEdit(_) => {
                 let _ = classes.add_1("editor-page");
+            }
+            Page::Host(_) => {
+                let _ = classes.add_1("influencer-page");
+            }
+            Page::Club(_) => {
+                let _ = classes.add_1("club-page");
             }
             _ => {}
         }
@@ -169,6 +179,16 @@ fn Shell() -> impl IntoView {
                     <Actionbar title="Редактирование плейлиста" fallback="/playlists" long=true/>
                 }
                 .into_any(),
+                Page::Club(slug) => {
+                    let title = store_nav
+                        .data()
+                        .clubs
+                        .iter()
+                        .find(|club| club.slug == slug)
+                        .map(|club| club.title.clone())
+                        .unwrap_or_else(|| "Клуб".to_string());
+                    view! { <Actionbar title=title fallback="/films"/> }.into_any()
+                }
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -187,8 +207,8 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/playlists/:id/edit") view=PlaylistEditorPage/>
                 <Route path=path!("/p/:id") view=PlaylistPage/>
                 <Route path=path!("/feed") view=FeedPage/>
-                <Route path=path!("/u/:slug") view=StubPage/>
-                <Route path=path!("/club/:slug") view=StubPage/>
+                <Route path=path!("/u/:slug") view=HostPage/>
+                <Route path=path!("/club/:slug") view=ClubPage/>
                 <Route path=path!("/club/:slug/screenings/:id") view=StubPage/>
                 <Route path=path!("/profile") view=StubPage/>
                 <Route path=path!("/settings") view=StubPage/>
@@ -225,7 +245,7 @@ pub(crate) fn take_back_target(
 
 #[component]
 fn Actionbar(
-    title: &'static str,
+    #[prop(into)] title: String,
     #[prop(into)] fallback: String,
     #[prop(optional)] long: bool,
 ) -> impl IntoView {

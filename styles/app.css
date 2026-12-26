@@ -452,7 +452,7 @@ a:focus-visible, button:focus-visible {
   text-shadow: 2px 2px 0 var(--red);
   overflow-wrap: break-word;
 }
-.hero-card__lead { margin: 4px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--cream); opacity: 0.94; }
+.hero-card__lead { margin: 4px 0 0; font-size: 13px; line-height: 1.35; color: var(--cream); opacity: 0.94; }
 .hero-card__poster {
   width: 76px;
   aspect-ratio: 2 / 3;
@@ -3370,3 +3370,19 @@ a:focus-visible, button:focus-visible {
   border-radius: 5px;
   box-shadow: 2px 2px 0 var(--red);
 }
+
+/* Страница ведущего и клуб: заглушки фото ведущего */
+.profile-head__photo.avatar-fallback,
+.leader-card__photo.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  font-family: var(--font-poster);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.profile-head__photo.avatar-fallback { font-size: 20px; }
+.leader-card__photo.avatar-fallback { font-size: 16px; }
+.hero-card__poster.poster-fallback { width: 76px; }
