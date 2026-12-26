@@ -50,6 +50,7 @@ fn PlaylistLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -58,7 +59,7 @@ fn PlaylistLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class aria-label=aria_label title=title on:click=onclick>
+        <a href=href_attr class=class aria-label=aria_label title=title on:click=onclick>
             {children()}
         </a>
     }
@@ -324,7 +325,7 @@ pub fn PlaylistsPage() -> impl IntoView {
                                     "Соберите фильмы в список: например, «Вечернее кино» или «Поездка за город». Особые списки выше считаются отдельно."
                                 </p>
                                 <PlaylistLink
-                                    href="/playlists/new"
+                                    href=crate::base::app_href("/playlists/new")
                                     class="btn btn--primary btn--sm"
                                 >
                                     "＋ Создать"
@@ -391,7 +392,7 @@ pub fn PlaylistsPage() -> impl IntoView {
                             <>
                                 <div class="pl-list">{items}</div>
                                 <PlaylistLink
-                                    href="/playlists/new"
+                                    href=crate::base::app_href("/playlists/new")
                                     class="btn btn--line btn--block"
                                 >
                                     "＋ Создать"
@@ -775,7 +776,7 @@ pub fn PlaylistPage() -> impl IntoView {
                                 .then(|| {
                                     view! {
                                         <PlaylistLink
-                                            href="/films"
+                                            href=crate::base::app_href("/films")
                                             class="btn btn--primary btn--sm"
                                         >
                                             "＋ Добавить фильм"
@@ -800,7 +801,7 @@ pub fn PlaylistPage() -> impl IntoView {
                     .into_any()
                 };
 
-                let link_url = format!("/p/{id}");
+                let link_url = crate::base::app_href(&format!("/p/{id}"));
                 #[cfg(target_arch = "wasm32")]
                 let copy_url = link_url.clone();
                 let copy_click = move |_| {

@@ -93,7 +93,18 @@ pub fn validate_avatar_file(mime: &str, size: usize) -> Result<(), &'static str>
 
 /// Является ли `avatar_url` загруженным фото, а не буквенной заглушкой.
 pub fn is_photo_avatar(url: Option<&str>) -> bool {
-    url.is_some_and(|value| value.starts_with("data:image/") || value.starts_with('/'))
+    url.is_some_and(|value| {
+        let value = value.trim();
+        if value.starts_with("data:image/") || value.starts_with('/') || value.contains('/') {
+            return true;
+        }
+        value.rsplit_once('.').is_some_and(|(_, ext)| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "jpg" | "jpeg" | "png" | "webp" | "gif" | "svg"
+            )
+        })
+    })
 }
 
 /// Первая буква имени заглавной для заглушки аватара.
@@ -228,6 +239,8 @@ mod tests {
     fn detects_photo_avatar_and_letter() {
         assert!(is_photo_avatar(Some("data:image/png;base64,AAA")));
         assert!(is_photo_avatar(Some("/demo-photos/curator.jpg")));
+        assert!(is_photo_avatar(Some("demo-photos/curator.jpg")));
+        assert!(is_photo_avatar(Some("photo.png")));
         assert!(!is_photo_avatar(Some("М")));
         assert!(!is_photo_avatar(None));
         assert_eq!(avatar_letter("Мария К."), "М");

@@ -21,6 +21,7 @@ fn EditorLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -29,7 +30,7 @@ fn EditorLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class on:click=onclick>
+        <a href=href_attr class=class on:click=onclick>
             {children()}
         </a>
     }
@@ -294,7 +295,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
             return;
         };
         draft_ctx.set(None);
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         let target = take_back_target(history, &current, "/playlists");
         if editing_for_save.is_none() {
             if let Some(film_id) = from_for_save.as_deref() {
@@ -329,7 +330,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
         if store_delete.delete_playlist(id) {
             draft_ctx.set(None);
             delete_open.set(false);
-            let current = pathname.get_untracked();
+            let current = crate::base::route_path(&pathname.get_untracked());
             history.update(|stack| {
                 if stack.last().map(String::as_str) == Some(current.as_str()) {
                     stack.pop();
@@ -481,7 +482,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
                                 </p>
                                 <a
                                     class="btn btn--line btn--sm"
-                                    href="/films?pick=playlist"
+                                    href=crate::base::app_href("/films?pick=playlist")
                                     on:click=add_click_empty.clone()
                                 >
                                     "＋ Добавить фильм"
@@ -621,7 +622,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
                                 <ol class="edit-films">{rows}</ol>
                                 <a
                                     class="btn btn--line btn--block"
-                                    href="/films?pick=playlist"
+                                    href=crate::base::app_href("/films?pick=playlist")
                                     on:click=add_click_bottom.clone()
                                 >
                                     "＋ Добавить фильм"
@@ -644,7 +645,7 @@ fn PlaylistEditorForm(editing_id: Option<String>) -> impl IntoView {
                 {link_id
                     .clone()
                     .map(|id| {
-                        let url = format!("/p/{id}");
+                        let url = crate::base::app_href(&format!("/p/{id}"));
                         #[cfg(target_arch = "wasm32")]
                         let copy_url = url.clone();
                         let copy_click = move |_| {

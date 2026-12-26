@@ -19,6 +19,7 @@ pub(crate) fn NavLink(
 ) -> impl IntoView {
     let navigate = use_navigate();
     let target = href.clone();
+    let href_attr = crate::base::app_href(&href);
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
@@ -27,7 +28,7 @@ pub(crate) fn NavLink(
         navigate(&target, Default::default());
     };
     view! {
-        <a href=href class=class on:click=onclick>
+        <a href=href_attr class=class on:click=onclick>
             {children()}
         </a>
     }

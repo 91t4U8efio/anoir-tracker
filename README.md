@@ -46,6 +46,14 @@ node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /not
 
 `node tools/ui-check.mjs` собирает проект, поднимает локальный сервер над `dist/`, проверяет маршруты в обеих темах на ширинах 360, 390 и 430 px, поведение экранов, PWA-манифест, иконки, service worker, установимость и офлайн-режим. Снимки 390×844 сохраняются в `docs/screens/`.
 
+Проверка сборки под базовым путём GitHub Pages `/anoir-tracker/`:
+
+```bash
+node tools/pages-check.mjs
+```
+
+Скрипт сам запускает `tools/build-pages.sh`, эмулирует project site GitHub Pages (сайт доступен только под `/anoir-tracker/`, глубокие маршруты получают `404.html` со статусом 404), проверяет все 23 маршрута, клиентские переходы, `href` с базой, шрифты и изображения, ширины 360/390 px, обе темы, манифест, service worker, кэш и офлайн-режим под базой.
+
 ## Снимки
 
 В `docs/screens/` лежит итоговый набор снимков 390×844 в светлой и тёмной темах. Имена без префиксов задач.
@@ -118,4 +126,37 @@ node tools/ui-check.mjs / /feed /demo /films /films/seven /notes /notes/new /not
 
 ## Публикация на GitHub Pages
 
-Сборка и публикация под базовым путём `/anoir-tracker/` описаны в отдельной задаче T-17B. Раздел с точными командами и адресом сайта будет добавлен вместе с ней. Сейчас сборка и проверки рассчитаны на корень `/`.
+Демо публикуется как project site GitHub Pages:
+
+- адрес: `https://91t4U8efio.github.io/anoir-tracker/`;
+- базовый путь: `/anoir-tracker/`.
+
+Обычная сборка `trunk build --release` и проверки `tools/check.sh` и `tools/ui-check.mjs` по-прежнему рассчитаны на корень `/`. Для Pages собирайте отдельно:
+
+```bash
+BASE_PATH=/anoir-tracker/ tools/build-pages.sh
+```
+
+Результат лежит в `dist-pages/`: `index.html` с `<base href="/anoir-tracker/">`, `404.html` (SPA-фолбэк GitHub Pages), `.nojekyll`, `manifest.json`, `sw.js`, иконки, шрифты, постеры, фото и хешированные JS/CSS/WASM. Можно передать базовый путь первым аргументом: `tools/build-pages.sh /anoir-tracker/`; `BASE_PATH=/` даёт обычную корневую сборку.
+
+Проверка под базовым путём перед публикацией:
+
+```bash
+node tools/pages-check.mjs
+```
+
+Публикация ветки `gh-pages` (собирает `dist-pages/` и принудительно отправляет её в `origin gh-pages`):
+
+```bash
+tools/publish-pages.sh
+```
+
+Безопасный предпросмотр без отправки:
+
+```bash
+PAGES_DRY_RUN=1 tools/publish-pages.sh
+```
+
+После первой публикации включите GitHub Pages в настройках репозитория: источник — ветка `gh-pages`, папка `/` (корень). У публичного репозитория на GitHub Free Pages работает; пока репозиторий публичный, владелец включает защиту ветки `main` с обязательным CI. После показа репозиторий снова становится приватным, и Pages и защита ветки на Free отключаются. Скрипт не использует секреты и не пишет токены: доступ к `origin` нужен уже настроенный в git.
+
+Локальная проверка под базой: `node tools/pages-check.mjs` поднимает локальный сервер, эмулирующий `/anoir-tracker/`, и проверяет маршруты, переходы, ассеты, PWA и офлайн. Ограничения те же, что и у демо: данные хранятся только в `localStorage` этого браузера, бэкенда и синхронизации между устройствами нет.

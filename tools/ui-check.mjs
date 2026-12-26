@@ -2418,10 +2418,10 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check(
       JSON.stringify(nightSrcs) ===
         JSON.stringify([
-          '/demo-posters/drive.jpg',
-          '/demo-posters/collateral.jpg',
-          '/demo-posters/se7en.jpg',
-          '/demo-posters/zodiac.jpg',
+          'demo-posters/drive.jpg',
+          'demo-posters/collateral.jpg',
+          'demo-posters/se7en.jpg',
+          'demo-posters/zodiac.jpg',
         ]),
       `неверные постеры коллажа: ${JSON.stringify(nightSrcs)}`,
     );
@@ -3065,7 +3065,7 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     const hostCard = page.locator('.feed-card').nth(1);
     check((await hostCard.locator('.host-avatar').count()) === 1, 'в блоке ведущего нет .host-avatar');
     const hostSrc = await hostCard.locator('.host-avatar').getAttribute('src');
-    check(hostSrc && hostSrc.endsWith('/demo-photos/curator.jpg'), `фото ведущего не curator.jpg: ${hostSrc}`);
+    check(hostSrc && hostSrc.endsWith('demo-photos/curator.jpg'), `фото ведущего не curator.jpg: ${hostSrc}`);
     check((await hostCard.locator('.feed-card__eyebrow').textContent()).trim() === 'Ведущий', 'eyebrow ведущего не «Ведущий»');
     check((await hostCard.locator('.feed-card__title').textContent()).trim() === 'Ануар Тлегенов', 'title ведущего не «Ануар Тлегенов»');
     check((await hostCard.locator('.feed-card__more').getAttribute('href')) === '/u/anuar', 'ссылка ведущего ведёт не на /u/anuar');
@@ -3248,7 +3248,7 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await page.locator('.profile-head__bio').textContent()).trim() === 'Автор канала ANOIR. Подборки и показы в клубе.', 'неверное описание ведущего');
     const hostPhoto = page.locator('img.profile-head__photo');
     check((await hostPhoto.count()) === 1, 'на /u/anuar нет фото ведущего');
-    check((await hostPhoto.getAttribute('src')) === '/demo-photos/curator.jpg', 'неверный src фото ведущего');
+    check((await hostPhoto.getAttribute('src')) === 'demo-photos/curator.jpg', 'неверный src фото ведущего');
     check((await hostPhoto.getAttribute('alt')) === 'Фото ведущего Ануара Тлегенова', 'неверный alt фото ведущего');
     const hostPhotoBox = await hostPhoto.boundingBox();
     check(hostPhotoBox && Math.abs(hostPhotoBox.width - 56) < 0.5 && Math.abs(hostPhotoBox.height - 56) < 0.5, `фото ведущего не 56×56: ${JSON.stringify(hostPhotoBox)}`);
@@ -3397,7 +3397,7 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await leader.getAttribute('href')) === '/u/anuar', 'строка ведущего ведёт не на /u/anuar');
     const leaderPhoto = leader.locator('img.leader-card__photo');
     check((await leaderPhoto.count()) === 1, 'в строке ведущего нет фото');
-    check((await leaderPhoto.getAttribute('src')) === '/demo-photos/curator.jpg', 'неверный src фото ведущего в клубе');
+    check((await leaderPhoto.getAttribute('src')) === 'demo-photos/curator.jpg', 'неверный src фото ведущего в клубе');
     check((await leaderPhoto.getAttribute('alt')) === 'Фото ведущего Ануара Тлегенова', 'неверный alt фото ведущего в клубе');
     const leaderPhotoBox = await leaderPhoto.boundingBox();
     check(leaderPhotoBox && Math.abs(leaderPhotoBox.width - 44) < 0.5 && Math.abs(leaderPhotoBox.height - 44) < 0.5, `фото ведущего в клубе не 44×44: ${JSON.stringify(leaderPhotoBox)}`);

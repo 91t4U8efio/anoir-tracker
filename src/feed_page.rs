@@ -38,7 +38,7 @@ fn club_event_meta_class(kind: ClubEventKind) -> &'static str {
 }
 
 fn club_block_view(block: ClubBlock) -> impl IntoView {
-    let href = block.href();
+    let href = crate::base::app_href(&block.href());
     let avatar_class = club_avatar_class(&block.bg_preset);
     let events = block
         .events
@@ -49,6 +49,7 @@ fn club_block_view(block: ClubBlock) -> impl IntoView {
             let ClubEvent {
                 meta, text, href, ..
             } = event;
+            let href = crate::base::app_href(&href);
             view! {
                 <a class=class href=href>
                     <span class="club-event__body">
@@ -115,15 +116,16 @@ fn HostAvatar(block: HostBlock) -> impl IntoView {
 }
 
 fn host_block_view(block: HostBlock) -> impl IntoView {
-    let href = format!("/u/{}", block.slug);
+    let href = crate::base::app_href(&format!("/u/{}", block.slug));
     let name = block.name.clone();
     let avatar_block = block.clone();
     let events = block
         .events
         .into_iter()
         .map(|event| {
+            let href = crate::base::app_href(&event.href);
             view! {
-                <a class="club-event" href=event.href>
+                <a class="club-event" href=href>
                     <span class="club-event__body">
                         <span class="club-event__text">{event.text}</span>
                     </span>
@@ -150,7 +152,7 @@ fn host_block_view(block: HostBlock) -> impl IntoView {
 
 fn film_line(film: Film) -> impl IntoView {
     let failed = RwSignal::new(false);
-    let href = format!("/films/{}", film.id);
+    let href = crate::base::app_href(&format!("/films/{}", film.id));
     let title = film.title_ru.clone();
     let meta = format!("{} · {}", film.year, film.genre.to_lowercase());
     let poster_url = film.poster_url.clone();
@@ -186,7 +188,7 @@ fn film_line(film: Film) -> impl IntoView {
 }
 
 fn playlist_update_view(update: PlaylistUpdate) -> impl IntoView {
-    let href = format!("/p/{}", update.playlist_id);
+    let href = crate::base::app_href(&format!("/p/{}", update.playlist_id));
     let lines = update.films.into_iter().map(film_line).collect_view();
     view! {
         <article class="feed-card">
@@ -203,7 +205,7 @@ fn playlist_update_view(update: PlaylistUpdate) -> impl IntoView {
 }
 
 fn review_card_view(review: ReviewCard) -> impl IntoView {
-    let href = format!("/films/{}#reviews-title", review.film_id);
+    let href = crate::base::app_href(&format!("/films/{}#reviews-title", review.film_id));
     let eyebrow = format!("Отзыв · {}", review.author);
     let score = review.rating.map(|rating| {
         view! {
@@ -355,7 +357,10 @@ pub fn FeedPage() -> impl IntoView {
                             <p class="empty-state__text">
                                 "Здесь появятся обновления клубов, ведущих, подборок и плейлистов, за которыми вы следите. Переключитесь на «Платформу», чтобы увидеть события всего клуба."
                             </p>
-                            <a class="btn btn--primary btn--block" href="/films">
+                            <a
+                                class="btn btn--primary btn--block"
+                                href=crate::base::app_href("/films")
+                            >
                                 "Найти подборку"
                             </a>
                         </div>

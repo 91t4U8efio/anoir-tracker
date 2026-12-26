@@ -89,7 +89,7 @@ fn initial_users() -> Vec<User> {
         UserRole::Host,
         &created,
     );
-    anuar.avatar_url = Some("/demo-photos/curator.jpg".to_string());
+    anuar.avatar_url = Some("demo-photos/curator.jpg".to_string());
 
     vec![
         maria,
@@ -154,7 +154,7 @@ fn film(
         year,
         director: director.to_string(),
         synopsis: synopsis.to_string(),
-        poster_url: format!("/demo-posters/{poster}"),
+        poster_url: format!("demo-posters/{poster}"),
         updated_at: demo_datetime(-30, "09:00:00"),
         genre: genre.to_string(),
         screenwriters: screenwriters.iter().map(|s| s.to_string()).collect(),

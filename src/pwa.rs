@@ -13,7 +13,8 @@ pub fn register_service_worker() {
         return;
     }
     let container = navigator.service_worker();
-    let promise = container.register("sw.js");
+    let script = crate::base::app_href("/sw.js");
+    let promise = container.register(&script);
     spawn_local(async move {
         if JsFuture::from(promise).await.is_err() {
             web_sys::console::warn_1(&JsValue::from_str(

@@ -598,7 +598,7 @@ mod tests {
         assert_eq!(showcase.hosts[0].name, "Ануар Тлегенов");
         assert_eq!(
             showcase.hosts[0].photo_url.as_deref(),
-            Some("/demo-photos/curator.jpg")
+            Some("demo-photos/curator.jpg")
         );
         assert_eq!(showcase.clubs.len(), 1);
         assert_eq!(showcase.clubs[0].title, "Клуб Ануара");
@@ -623,10 +623,10 @@ mod tests {
         assert_eq!(
             showcase.collections[0].posters,
             [
-                "/demo-posters/drive.jpg",
-                "/demo-posters/collateral.jpg",
-                "/demo-posters/se7en.jpg",
-                "/demo-posters/zodiac.jpg"
+                "demo-posters/drive.jpg",
+                "demo-posters/collateral.jpg",
+                "demo-posters/se7en.jpg",
+                "demo-posters/zodiac.jpg"
             ]
         );
         let playlist_titles: Vec<&str> = showcase
@@ -640,7 +640,7 @@ mod tests {
         assert_eq!(showcase.playlists[0].count, 4);
         assert_eq!(
             showcase.playlists[0].cover_url.as_deref(),
-            Some("/demo-posters/cycle-past-midnight.jpg")
+            Some("demo-posters/cycle-past-midnight.jpg")
         );
     }
 

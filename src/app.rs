@@ -34,12 +34,17 @@ pub fn mount() {
 /// Корневой компонент.
 #[component]
 pub fn App() -> impl IntoView {
+    #[cfg(target_arch = "wasm32")]
+    crate::base::init_from_document();
+    let router_base: std::borrow::Cow<'static, str> = crate::base::router_base()
+        .map(std::borrow::Cow::Owned)
+        .unwrap_or(std::borrow::Cow::Borrowed(""));
     provide_context(DemoStore::new());
     provide_context(RwSignal::new(None::<NoteDraft>));
     provide_context(RwSignal::new(None::<PlaylistDraft>));
     provide_context(RwSignal::new(None::<(String, String)>));
     view! {
-        <Router>
+        <Router base=router_base>
             <Shell/>
         </Router>
     }
@@ -127,7 +132,7 @@ fn Shell() -> impl IntoView {
     let history = RwSignal::new(Vec::<String>::new());
     provide_context(history);
     Effect::new(move |_| {
-        let path = pathname.get();
+        let path = crate::base::route_path(&pathname.get());
         history.update(|stack| {
             if stack.last().map(String::as_str) != Some(path.as_str()) {
                 stack.push(path);
@@ -270,7 +275,7 @@ fn Actionbar(
     let history = expect_context::<RwSignal<Vec<String>>>();
     let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |_| {
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         if crate::playlist_editor::is_editor_path(&current) {
             draft_ctx.set(None);
         }
@@ -325,13 +330,14 @@ fn AppLink(
     let location = use_location();
     let pathname = location.pathname;
     let search = location.search;
+    let href_attr = crate::base::app_href(href);
     let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         if crate::playlist_editor::is_editor_path(&current)
             || is_playlist_picker(&current, &search.get_untracked())
         {
@@ -339,11 +345,14 @@ fn AppLink(
         }
         navigate(href, Default::default());
     };
-    let is_current =
-        move || current_path.is_some_and(|path| pathname.get().trim_end_matches('/') == path);
+    let is_current = move || {
+        current_path.is_some_and(|path| {
+            crate::base::route_path(&pathname.get()).trim_end_matches('/') == path
+        })
+    };
     view! {
         <a
-            href=href
+            href=href_attr
             class=class
             aria-label=aria_label
             title=title
@@ -460,13 +469,14 @@ fn TabLink(
     let location = use_location();
     let pathname = location.pathname;
     let search = location.search;
+    let href_attr = crate::base::app_href(href);
     let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
-        let current = pathname.get_untracked();
+        let current = crate::base::route_path(&pathname.get_untracked());
         if crate::playlist_editor::is_editor_path(&current)
             || is_playlist_picker(&current, &search.get_untracked())
         {
@@ -478,7 +488,7 @@ fn TabLink(
         <a
             class="tab"
             class:is-active=is_active
-            href=href
+            href=href_attr
             aria-current=move || is_active().then_some("page")
             on:click=onclick
         >
