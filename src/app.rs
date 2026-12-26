@@ -6,6 +6,7 @@ use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::path;
 
 use crate::catalogue_page::CataloguePage;
+use crate::demo::PlaylistKind;
 use crate::film_page::FilmPage;
 use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
@@ -144,12 +145,16 @@ fn Shell() -> impl IntoView {
                 }
                 .into_any(),
                 Page::PlaylistPublic(id) => {
+                    let is_curated = store_nav
+                        .playlist(&id)
+                        .is_some_and(|playlist| playlist.kind == PlaylistKind::Curated);
                     let fallback = if store_nav.is_own_playlist(&id) {
                         "/playlists"
                     } else {
                         "/films"
                     };
-                    view! { <Actionbar title="Плейлист" fallback=fallback/> }.into_any()
+                    let title = if is_curated { "Подборка" } else { "Плейлист" };
+                    view! { <Actionbar title=title fallback=fallback/> }.into_any()
                 }
                 Page::PlaylistNew => view! {
                     <Actionbar title="Новый плейлист" fallback="/playlists"/>

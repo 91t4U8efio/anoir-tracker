@@ -2108,6 +2108,250 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
 
 
 
+  await runBehavior(browser, baseUrl, allViolations, 'подборка: шапка, фильмы, раскрытие, сброс метки', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/p/night-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    check((await page.locator('.topbar').count()) === 0, 'на /p/night-city осталась .topbar');
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Подборка', 'на подборке нет заголовка «Подборка»');
+    check(
+      await page.evaluate(() => document.body.classList.contains('list-page')),
+      'на подборке <body> без класса list-page',
+    );
+    check(
+      (await page.locator('.tab.is-active').textContent()).trim() === 'Картотека',
+      'на подборке не активна вкладка «Картотека»',
+    );
+    check(
+      (await page.locator('.list-hero.list-hero--collection').count()) === 1,
+      'нет шапки .list-hero--collection',
+    );
+    check((await page.locator('.list-hero__top').count()) === 0, 'у подборки есть верхняя строка .list-hero__top');
+    check((await page.locator('.list-hero__title b').textContent()).trim() === '01', 'номер подборки не 01');
+    const nightTitle = (await page.locator('.list-hero__title').textContent()).replace(/\s+/g, ' ').trim();
+    check(nightTitle === '01 Ночь города' || nightTitle === '01Ночь города', `неверное название подборки: ${nightTitle}`);
+    check((await page.locator('.list-hero__meta').textContent()).trim() === 'Ануар Тлегенов', 'неверный автор подборки');
+    check((await page.locator('.list-hero__collage').getAttribute('aria-hidden')) === 'true', 'коллаж не aria-hidden');
+    check((await page.locator('.list-hero__collage img').count()) === 4, 'в коллаже не 4 постера');
+    const nightSrcs = await page.locator('.list-hero__collage img').evaluateAll((els) => els.map((el) => el.getAttribute('src')));
+    check(
+      JSON.stringify(nightSrcs) ===
+        JSON.stringify([
+          '/demo-posters/drive.jpg',
+          '/demo-posters/collateral.jpg',
+          '/demo-posters/se7en.jpg',
+          '/demo-posters/zodiac.jpg',
+        ]),
+      `неверные постеры коллажа: ${JSON.stringify(nightSrcs)}`,
+    );
+    check(
+      (await page.locator('.list-hero__canvas p').textContent()).trim() ===
+        'Один город, одна ночь и четыре способа не вернуться домой. Фильмы идут от быстрой погони к медленному разговору: к финалу шум улиц стихает, и остаётся только то, что герои не сказали вслух.',
+      'неверный замысел подборки',
+    );
+    check(
+      (await page.locator('.list-hero__new').textContent()).trim() === '2 новых фильма',
+      'нет метки «2 новых фильма» при первом открытии',
+    );
+    check((await page.locator('.list-hero__new.new-mark').count()) === 1, 'метка новых фильмов без .new-mark');
+    const follow = page.locator('.list-actions button');
+    check((await follow.count()) === 1, 'нет кнопки следования у подборки');
+    check((await follow.textContent()).trim() === 'Добавлено · 26', 'неверная подпись «Добавлено · 26»');
+    check((await follow.getAttribute('aria-pressed')) === 'true', 'у «Добавлено» не aria-pressed=true');
+    check((await follow.getAttribute('class')).includes('is-on'), 'у «Добавлено» нет .is-on');
+    check((await page.locator('.list-actions .btn--line.btn--block').count()) === 1, 'кнопка не .btn--line.btn--block');
+    check((await page.locator('.section-title').filter({ hasText: 'Фильмы' }).count()) === 1, 'нет заголовка «Фильмы»');
+    check((await page.locator('.section-head .meta').textContent()).trim() === '4 фильма', 'неверный счётчик фильмов подборки');
+    const cards = page.locator('.collection-film');
+    check((await cards.count()) === 4, 'в подборке не 4 карточки фильмов');
+    const cardTitles = (await page.locator('.collection-film__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(cardTitles) === JSON.stringify(['Драйв', 'Соучастник', 'Семь', 'Зодиак']),
+      `неверный порядок фильмов подборки: ${JSON.stringify(cardTitles)}`,
+    );
+    const cardHrefs = await page.locator('.collection-film__head').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(cardHrefs) ===
+        JSON.stringify(['/films/drive', '/films/collateral', '/films/seven', '/films/zodiac']),
+      `неверные ссылки карточек подборки: ${JSON.stringify(cardHrefs)}`,
+    );
+    const cardMetas = (await page.locator('.collection-film__meta').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(cardMetas) ===
+        JSON.stringify(['2011 · криминал', '2004 · триллер', '1995 · триллер', '2007 · детектив']),
+      `неверные метаданные карточек подборки: ${JSON.stringify(cardMetas)}`,
+    );
+    check((await page.locator('.collection-film__go').count()) === 4, 'у карточек подборки нет стрелок');
+    check((await page.locator('.collection-note__label').allTextContents()).filter((t) => t.trim() === 'Заметка ведущего').length === 4, 'не 4 заметки ведущего');
+    check((await page.locator('.collection-note__label').allTextContents()).filter((t) => t.trim() === 'Рекомендация').length === 4, 'не 4 рекомендации');
+    const firstCard = cards.nth(0);
+    check((await firstCard.getAttribute('class')).includes('is-clamped'), 'у «Драйва» нет is-clamped');
+    const moreButtons = page.locator('.collection-film__more');
+    check((await moreButtons.count()) === 1, 'кнопка раскрытия должна быть только у «Драйва»');
+    const more = firstCard.locator('.collection-film__more');
+    check((await more.textContent()).trim() === 'Показать полностью', 'неверная подпись кнопки раскрытия');
+    check((await more.getAttribute('aria-expanded')) === 'false', 'у кнопки раскрытия не aria-expanded=false');
+    await more.click();
+    check(!(await firstCard.getAttribute('class')).includes('is-clamped'), 'клик не снял is-clamped');
+    check((await more.textContent()).trim() === 'Свернуть', 'после раскрытия нет «Свернуть»');
+    check((await more.getAttribute('aria-expanded')) === 'true', 'после раскрытия не aria-expanded=true');
+    await more.click();
+    check((await firstCard.getAttribute('class')).includes('is-clamped'), 'повторный клик не вернул is-clamped');
+    check((await more.textContent()).trim() === 'Показать полностью', 'повторный клик не вернул «Показать полностью»');
+    check((await more.getAttribute('aria-expanded')) === 'false', 'повторный клик не вернул aria-expanded=false');
+
+    // Переход по карточке ведёт на фильм.
+    await page.locator('.collection-film__head').first().click();
+    await page.waitForURL((url) => url.pathname === '/films/drive', { timeout: 5000 });
+    check((await page.locator('.film-hero__title').textContent()).trim().toUpperCase() === 'ДРАЙВ', 'переход из подборки открыл не «Драйв»');
+
+    // Повторное открытие после reload: метка исчезла, last_seen_at обновлён.
+    await page.goto(`${baseUrl}/p/night-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    check((await page.locator('.list-hero__new').count()) === 0, 'после reload метка новых фильмов осталась');
+    const nightSeen = await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('anoir.demo.v1')).data.playlist_follows.find(
+          (f) => f.user_id === 'maria' && f.playlist_id === 'night-city',
+        ).last_seen_at,
+    );
+    check(nightSeen === '2026-12-25T09:00:00Z', `last_seen_at подборки не обновлён: ${nightSeen}`);
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    const nightShelf = page.locator('section[aria-labelledby="collections-title"] .mini').filter({ hasText: 'Ночь города' });
+    check((await nightShelf.count()) === 1, '«Ночь города» пропала с полки');
+    check((await nightShelf.locator('.new-mark').count()) === 0, 'на полке у «Ночи города» осталась метка новых');
+
+    // Прямое открытие: «Назад» ведёт на /films.
+    await page.goto(`${baseUrl}/p/night-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'подборка: отписка, полка и повторная подписка', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/p/night-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-actions button', { timeout: 10000 });
+    const followButton = () => page.locator('.list-actions button');
+    const openUnfollow = async () => {
+      await followButton().click();
+      await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    };
+    await openUnfollow();
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Перестать следить?', 'неверный заголовок отписки подборки');
+    check((await page.locator('.sheet .btn--secondary').textContent()).trim() === 'Перестать следить', 'нет «Перестать следить»');
+    check((await page.locator('.sheet .btn--line').textContent()).trim() === 'Отмена', 'нет «Отмена»');
+    await page.locator('.sheet .btn--line').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    check((await followButton().textContent()).trim() === 'Добавлено · 26', 'отмена изменила подписку на подборку');
+    await openUnfollow();
+    await page.locator('.sheet__close').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openUnfollow();
+    await page.locator('.sheet-scrim').click({ position: { x: 10, y: 10 } });
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openUnfollow();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    check((await followButton().textContent()).trim() === 'Добавлено · 26', 'закрытие листа изменило подписку на подборку');
+
+    await openUnfollow();
+    await page.locator('.sheet .btn--secondary').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await page.waitForFunction(
+      () => document.querySelector('.list-actions button')?.textContent.trim() === 'Добавить к себе · 25',
+      null,
+      { timeout: 5000 },
+    );
+    check((await followButton().getAttribute('aria-pressed')) === 'false', 'после отписки не aria-pressed=false');
+    check(!(await followButton().getAttribute('class')).includes('is-on'), 'после отписки осталось .is-on');
+    let data = await demoData(page);
+    check(!data.playlist_follows.some((f) => f.user_id === 'maria' && f.playlist_id === 'night-city'), 'отписка не удалила запись подборки');
+    check(data.playlists.find((p) => p.id === 'night-city').followers_count === 25, 'отписка не уменьшила счётчик подборки');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-actions button', { timeout: 10000 });
+    check((await followButton().textContent()).trim() === 'Добавить к себе · 25', 'отписка от подборки не сохранилась');
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      !(await page.locator('section[aria-labelledby="collections-title"]').textContent()).includes('Ночь города'),
+      'после отписки подборка осталась на полке',
+    );
+    check((await page.locator('section[aria-labelledby="collections-title"] .mini').count()) === 1, 'на полке должно остаться 1 подборка');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      !(await page.locator('section[aria-labelledby="collections-title"]').textContent()).includes('Ночь города'),
+      'после reload подборка вернулась на полку',
+    );
+
+    await page.goto(`${baseUrl}/p/night-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-actions button', { timeout: 10000 });
+    await followButton().click();
+    await page.waitForFunction(
+      () => document.querySelector('.list-actions button')?.textContent.trim() === 'Добавлено · 26',
+      null,
+      { timeout: 5000 },
+    );
+    check((await followButton().getAttribute('aria-pressed')) === 'true', 'повторная подписка не aria-pressed=true');
+    check((await followButton().getAttribute('class')).includes('is-on'), 'повторная подписка без .is-on');
+    data = await demoData(page);
+    check(
+      data.playlist_follows.some(
+        (f) =>
+          f.user_id === 'maria' &&
+          f.playlist_id === 'night-city' &&
+          f.created_at === '2026-12-25T09:00:00Z' &&
+          f.last_seen_at === '2026-12-25T09:00:00Z',
+      ),
+      'повторная подписка не записала created_at/last_seen_at',
+    );
+    check(data.playlists.find((p) => p.id === 'night-city').followers_count === 26, 'повторная подписка не вернула счётчик');
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check(
+      (await page.locator('section[aria-labelledby="collections-title"] .mini').filter({ hasText: 'Ночь города' }).count()) === 1,
+      'повторная подписка не вернула подборку на полку',
+    );
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'подборка «Тихие финалы»', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/p/quiet-endings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Подборка', 'на «Тихих финалах» нет заголовка «Подборка»');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'на «Тихих финалах» не активна «Картотека»');
+    check((await page.locator('.list-hero__title b').textContent()).trim() === '02', 'номер «Тихих финалов» не 02');
+    const quietTitle = (await page.locator('.list-hero__title').textContent()).replace(/\s+/g, ' ').trim();
+    check(quietTitle === '02 Тихие финалы' || quietTitle === '02Тихие финалы', `неверное название «Тихих финалов»: ${quietTitle}`);
+    check((await page.locator('.list-hero__meta').textContent()).trim() === 'Ануар Тлегенов', 'неверный автор «Тихих финалов»');
+    check((await page.locator('.list-hero__collage img').count()) === 4, 'в коллаже «Тихих финалов» не 4 постера');
+    check((await page.locator('.list-hero__new').count()) === 0, 'у «Тихих финалов» есть метка новых');
+    check(
+      (await page.locator('.list-hero__canvas p').textContent()).trim() ===
+        'Четыре разговора о времени, памяти и близости. Фильмы идут от ночной встречи к утреннему свету: к финалу шум города стихает, и остаётся только честный разговор.',
+      'неверный замысел «Тихих финалов»',
+    );
+    const follow = page.locator('.list-actions button');
+    check((await follow.textContent()).trim() === 'Добавлено · 18', 'неверная подпись «Добавлено · 18»');
+    check((await follow.getAttribute('aria-pressed')) === 'true', 'у «Добавлено · 18» не aria-pressed=true');
+    check((await page.locator('.collection-film').count()) === 4, 'у «Тихих финалов» не 4 карточки');
+    const titles = (await page.locator('.collection-film__title').allTextContents()).map((t) => t.trim());
+    check(
+      JSON.stringify(titles) === JSON.stringify(['Перед полуночью', 'Перед рассветом', 'Перед закатом', 'Смерть ей к лицу']),
+      `неверный порядок фильмов «Тихих финалов»: ${JSON.stringify(titles)}`,
+    );
+    const hrefs = await page.locator('.collection-film__head').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    check(
+      JSON.stringify(hrefs) ===
+        JSON.stringify(['/films/before-midnight', '/films/sunrise', '/films/sunset', '/films/death']),
+      `неверные ссылки «Тихих финалов»: ${JSON.stringify(hrefs)}`,
+    );
+    check((await page.locator('.collection-film__more').count()) === 0, 'у «Тихих финалов» есть кнопка раскрытия');
+  });
+
   await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: новый — пусто, ошибка, выбор фильма, обложка и сохранение', async (page) => {
     await resetDemo(page);
     await page.goto(`${baseUrl}/playlists/new`, { waitUntil: 'networkidle', timeout: 30000 });
