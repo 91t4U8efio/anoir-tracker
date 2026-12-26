@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ANOIR">
+  <rect width="512" height="512" fill="#F4E8D1"/>
+  <rect x="112" y="112" width="288" height="288" rx="56" fill="#1C2A39"/>
+  <rect x="112" y="112" width="72" height="72" rx="18" fill="#C4614B"/>
+  <rect x="356" y="356" width="44" height="44" rx="10" fill="#EBB75D"/>
+  <text x="256" y="348" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="236" fill="#FBF1DD">К</text>
+</svg>
