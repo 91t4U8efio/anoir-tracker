@@ -10,6 +10,8 @@ use crate::film_page::FilmPage;
 use crate::list_page::{WatchedPage, WatchlistPage};
 use crate::note::NoteDraft;
 use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
+use crate::playlist_editor::PlaylistDraft;
+use crate::playlist_editor_page::PlaylistEditorPage;
 use crate::playlists_page::{PlaylistPage, PlaylistsPage};
 use crate::routes::{Page, Tab};
 use crate::shelf_page::ShelfPage;
@@ -27,6 +29,8 @@ pub fn mount() {
 pub fn App() -> impl IntoView {
     provide_context(DemoStore::new());
     provide_context(RwSignal::new(None::<NoteDraft>));
+    provide_context(RwSignal::new(None::<PlaylistDraft>));
+    provide_context(RwSignal::new(None::<(String, String)>));
     view! {
         <Router>
             <Shell/>
@@ -79,6 +83,7 @@ fn Shell() -> impl IntoView {
         let _ = classes.remove_1("notes-page");
         let _ = classes.remove_1("note-edit-page");
         let _ = classes.remove_1("list-page");
+        let _ = classes.remove_1("editor-page");
         match page.get() {
             Page::Notes => {
                 let _ = classes.add_1("notes-page");
@@ -88,6 +93,9 @@ fn Shell() -> impl IntoView {
             }
             Page::PlaylistPublic(_) => {
                 let _ = classes.add_1("list-page");
+            }
+            Page::PlaylistNew | Page::PlaylistEdit(_) => {
+                let _ = classes.add_1("editor-page");
             }
             _ => {}
         }
@@ -143,6 +151,14 @@ fn Shell() -> impl IntoView {
                     };
                     view! { <Actionbar title="Плейлист" fallback=fallback/> }.into_any()
                 }
+                Page::PlaylistNew => view! {
+                    <Actionbar title="Новый плейлист" fallback="/playlists"/>
+                }
+                .into_any(),
+                Page::PlaylistEdit(_) => view! {
+                    <Actionbar title="Редактирование плейлиста" fallback="/playlists" long=true/>
+                }
+                .into_any(),
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -157,8 +173,8 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/watched") view=WatchedPage/>
                 <Route path=path!("/watchlist") view=WatchlistPage/>
                 <Route path=path!("/playlists") view=PlaylistsPage/>
-                <Route path=path!("/playlists/new") view=StubPage/>
-                <Route path=path!("/playlists/:id/edit") view=StubPage/>
+                <Route path=path!("/playlists/new") view=PlaylistEditorPage/>
+                <Route path=path!("/playlists/:id/edit") view=PlaylistEditorPage/>
                 <Route path=path!("/p/:id") view=PlaylistPage/>
                 <Route path=path!("/feed") view=StubPage/>
                 <Route path=path!("/u/:slug") view=StubPage/>
@@ -177,6 +193,11 @@ fn Shell() -> impl IntoView {
     }
 }
 
+fn is_playlist_picker(pathname: &str, search: &str) -> bool {
+    pathname == "/films"
+        && crate::params::query_param(search, "pick").as_deref() == Some("playlist")
+}
+
 /// Снимает текущий и предыдущий шаг истории приложения и возвращает адрес возврата.
 pub(crate) fn take_back_target(
     history: RwSignal<Vec<String>>,
@@ -193,15 +214,28 @@ pub(crate) fn take_back_target(
 }
 
 #[component]
-fn Actionbar(title: &'static str, #[prop(into)] fallback: String) -> impl IntoView {
+fn Actionbar(
+    title: &'static str,
+    #[prop(into)] fallback: String,
+    #[prop(optional)] long: bool,
+) -> impl IntoView {
     let navigate = use_navigate();
     let location = use_location();
     let pathname = location.pathname;
     let history = expect_context::<RwSignal<Vec<String>>>();
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |_| {
         let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current) {
+            draft_ctx.set(None);
+        }
         let target = take_back_target(history, &current, &fallback);
         navigate(&target, Default::default());
+    };
+    let title_class = if long {
+        "actionbar__title actionbar__title--long"
+    } else {
+        "actionbar__title"
     };
     view! {
         <header class="actionbar">
@@ -215,7 +249,7 @@ fn Actionbar(title: &'static str, #[prop(into)] fallback: String) -> impl IntoVi
                     </svg>
                     "Назад"
                 </button>
-                <h1 class="actionbar__title">{title}</h1>
+                <h1 class=title_class>{title}</h1>
             </div>
         </header>
     }
@@ -242,11 +276,21 @@ fn AppLink(
     children: Children,
 ) -> impl IntoView {
     let navigate = use_navigate();
+    let location = use_location();
+    let pathname = location.pathname;
+    let search = location.search;
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
+        let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current)
+            || is_playlist_picker(&current, &search.get_untracked())
+        {
+            draft_ctx.set(None);
+        }
         navigate(href, Default::default());
     };
     view! {
@@ -352,11 +396,21 @@ fn TabLink(
 ) -> impl IntoView {
     let is_active = move || active() == Some(tab);
     let navigate = use_navigate();
+    let location = use_location();
+    let pathname = location.pathname;
+    let search = location.search;
+    let draft_ctx = expect_context::<RwSignal<Option<PlaylistDraft>>>();
     let onclick = move |ev: web_sys::MouseEvent| {
         if ev.button() != 0 || ev.meta_key() || ev.ctrl_key() || ev.shift_key() || ev.alt_key() {
             return;
         }
         ev.prevent_default();
+        let current = pathname.get_untracked();
+        if crate::playlist_editor::is_editor_path(&current)
+            || is_playlist_picker(&current, &search.get_untracked())
+        {
+            draft_ctx.set(None);
+        }
         navigate(href, Default::default());
     };
     view! {

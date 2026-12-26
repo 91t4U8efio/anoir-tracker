@@ -2106,6 +2106,395 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
   });
 
+
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: новый — пусто, ошибка, выбор фильма, обложка и сохранение', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/playlists/new`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Новый плейлист', 'на /playlists/new нет заголовка «Новый плейлист»');
+    check((await page.locator('.topbar').count()) === 0, 'на /playlists/new осталась .topbar');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'на /playlists/new не активна «Моя полка»');
+    check(
+      await page.evaluate(() => document.body.classList.contains('editor-page')),
+      'на <body> нет класса editor-page',
+    );
+    check((await page.locator('.cover-empty').count()) === 1, 'без фильмов нет .cover-empty');
+    check((await page.locator('.empty-state.editor-empty .empty-state__title').textContent()).trim() === 'Фильмов пока нет', 'неверное пустое состояние фильмов');
+    check((await page.locator('.section-head .meta').textContent()).trim() === '0 фильмов', 'неверный счётчик «0 фильмов»');
+    check((await page.locator('.note-publish').count()) === 0, 'в новом плейлисте есть переключатель публичности');
+    check((await page.locator('.note-delete').count()) === 0, 'в новом плейлисте есть удаление');
+    check((await page.locator('.hint-note').textContent()).includes('Ссылка на плейлист появится после сохранения'), 'нет подсказки о ссылке после сохранения');
+
+    await page.locator('#pl-desc').fill('Фильмы на выходные.');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForSelector('.field-error', { timeout: 5000 });
+    check((await page.locator('.field-error').textContent()).trim() === 'Введите название плейлиста.', 'неверная ошибка пустого названия');
+    check((await page.locator('#pl-title').getAttribute('aria-invalid')) === 'true', 'у поля названия нет aria-invalid=true');
+    check((await page.locator('#pl-title').getAttribute('aria-describedby')) === 'title-error', 'поле названия не связано с ошибкой');
+    check((await page.locator('#pl-title').getAttribute('class')).includes('is-error'), 'у поля названия нет .is-error');
+    check((await page.locator('#pl-desc').inputValue()) === 'Фильмы на выходные.', 'ошибка потеряла описание');
+    let data = await demoData(page);
+    check(data.playlists.length === 6, 'пустое название создало плейлист');
+
+    await page.locator('a', { hasText: '＋ Добавить фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'playlist', { timeout: 5000 });
+    await page.waitForSelector('.page-head h1', { timeout: 10000 });
+    check((await page.locator('.page-head h1').textContent()).trim() === 'Выбор фильма', 'в режиме playlist нет заголовка «Выбор фильма»');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Картотека', 'в выборе фильма для плейлиста не активна «Картотека»');
+    check((await page.locator('.film-list__item').count()) === 9, 'в выборе фильма для плейлиста не 9 фильмов');
+    await page.locator('.search input[name="q"]').fill('Зодиак');
+    await page.waitForFunction(() => document.querySelectorAll('.film-list__item').length === 1, null, { timeout: 5000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Зодиак' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('#pl-desc').inputValue()) === 'Фильмы на выходные.', 'черновик описания потерян после выбора фильма');
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Зодиак', 'выбран не тот фильм');
+    check((await page.locator('.cover-opt').count()) === 1, 'обложка не появилась после первого фильма');
+    check((await page.locator('.cover-opt.is-selected').count()) === 1, 'первая обложка не выбрана');
+
+    await page.locator('a', { hasText: '＋ Добавить фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'playlist', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.search input[name="q"]').fill('Семь');
+    await page.waitForFunction(() => document.querySelectorAll('.film-list__item').length === 1, null, { timeout: 5000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Семь' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelectorAll('.edit-film').length === 2, null, { timeout: 5000 });
+    check((await page.locator('.cover-opt').count()) === 2, 'вторая обложка не появилась');
+    await page.locator('.cover-opt').nth(1).click();
+    check((await page.locator('.cover-opt').nth(1).getAttribute('aria-pressed')) === 'true', 'выбранная обложка не нажата');
+    check((await page.locator('.cover-opt').nth(1).getAttribute('class')).includes('is-selected'), 'выбранная обложка без .is-selected');
+    await page.locator('#pl-title').fill('  На выходные  ');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+    await page.waitForSelector('.pl-item', { timeout: 10000 });
+    check((await page.locator('.pl-item').count()) === 4, 'новый плейлист не появился в /playlists');
+    check((await page.locator('.pl-item__title').allTextContents()).some((t) => t.trim() === 'На выходные'), 'название не обрезано или отсутствует');
+    data = await demoData(page);
+    const created = data.playlists.find((item) => item.title === 'На выходные');
+    check(Boolean(created), 'новый плейлист не сохранён в localStorage');
+    check(created.owner_id === 'maria' && created.kind === 'user' && created.visibility === 'private', 'поля нового плейлиста неверны');
+    check(created.cover_film_id === 'seven', `обложка нового плейлиста: ${created.cover_film_id}`);
+    check(created.created_at === '2026-12-25T09:00:00Z' && created.updated_at === '2026-12-25T09:00:00Z', 'даты нового плейлиста не DEMO_NOW');
+    const createdItems = data.playlist_items
+      .filter((item) => item.playlist_id === created.id)
+      .sort((a, b) => a.position - b.position);
+    check(JSON.stringify(createdItems.map((i) => i.film_id)) === JSON.stringify(['zodiac', 'seven']), 'состав нового плейлиста неверен');
+    check(JSON.stringify(createdItems.map((i) => i.position)) === JSON.stringify([1, 2]), 'позиции нового плейлиста неверны');
+    check(createdItems.every((i) => i.added_at === '2026-12-25T09:00:00Z'), 'added_at нового элемента не DEMO_NOW');
+    await page.locator('.pl-item__main').filter({ hasText: 'На выходные' }).click();
+    await page.waitForURL((url) => url.pathname === `/p/${created.id}`, { timeout: 5000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    check((await page.locator('.playlist-film__title').allTextContents()).map((t) => t.trim()).join(',') === 'Зодиак,Семь', 'порядок фильмов на странице нового плейлиста неверен');
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('section[aria-labelledby="playlists-title"]', { timeout: 10000 });
+    check((await page.locator('section[aria-labelledby="playlists-title"]').textContent()).includes('На выходные'), 'новый плейлист не попал в блок «Мои плейлисты» на полке');
+
+    // /playlists/new?film=seven: фильм и его обложка сразу.
+    await page.goto(`${baseUrl}/playlists/new?film=seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.edit-film', { timeout: 10000 });
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Семь', '?film=seven не добавил «Семь»');
+    check((await page.locator('.cover-opt.is-selected').count()) === 1, 'у ?film=seven не выбрана обложка');
+    check((await page.locator('.cover-opt.is-selected img').getAttribute('src')).includes('se7en'), 'обложка ?film=seven не постер «Семь»');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: создание из листа фильма с подтверждением', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/films/seven`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForSelector('.sheet[role="dialog"]', { timeout: 5000 });
+    await page.locator('.sheet a', { hasText: '＋ Создать новый плейлист' }).click();
+    await page.waitForURL(
+      (url) => url.pathname === '/playlists/new' && url.searchParams.get('film') === 'seven',
+      { timeout: 5000 },
+    );
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Семь', 'из листа фильма открыт новый плейлист без «Семь»');
+    await page.locator('#pl-title').fill('Для семи');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForURL((url) => url.pathname === '/films/seven', { timeout: 5000 });
+    await page.waitForSelector('.notice[role="status"]', { timeout: 5000 });
+    const notice = await page.locator('.notice[role="status"]').textContent();
+    check(notice.includes('Для семи') && notice.includes('Семь'), `подтверждение не содержит название и фильм: ${notice}`);
+    const data = await demoData(page);
+    const created = data.playlists.find((item) => item.title === 'Для семи');
+    check(Boolean(created), 'плейлист из листа фильма не сохранён');
+    check(
+      data.playlist_items.some((item) => item.playlist_id === created.id && item.film_id === 'seven'),
+      'фильм не попал в созданный из листа плейлист',
+    );
+    // Подтверждение не должно переезжать на другую карточку фильма.
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'После полуночи' }).click();
+    await page.waitForURL((url) => url.pathname === '/films/after-midnight', { timeout: 5000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    check(
+      (await page.locator('.notice[role="status"]').count()) === 0,
+      'подтверждение создания плейлиста осталось на другой карточке фильма',
+    );
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: брошенный черновик не восстанавливается при новом открытии', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/playlists`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.pl-item', { timeout: 10000 });
+    await page.locator('main a.btn', { hasText: '＋ Создать' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    await page.locator('#pl-title').fill('Брошенный');
+    await page.locator('a', { hasText: '＋ Добавить фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'playlist', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Зодиак' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Зодиак', 'перед уходом выбран не тот фильм');
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+
+    await page.locator('main a.btn', { hasText: '＋ Создать' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/new', { timeout: 5000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    check((await page.locator('#pl-title').inputValue()) === '', 'брошенный черновик вернул название');
+    check((await page.locator('.edit-film').count()) === 0, 'брошенный черновик вернул фильм');
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+
+    // Свежий ?film=<id> не перекрывается брошенным черновиком.
+    await page.locator('.tab', { hasText: 'Картотека' }).click();
+    await page.waitForURL((url) => url.pathname === '/films', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Семь' }).click();
+    await page.waitForURL((url) => url.pathname === '/films/seven', { timeout: 5000 });
+    await page.waitForSelector('.film-hero__title', { timeout: 10000 });
+    await page.getByRole('button', { name: '＋ Добавить в плейлист' }).click();
+    await page.waitForSelector('.sheet[role="dialog"]', { timeout: 5000 });
+    await page.locator('.sheet a', { hasText: '＋ Создать новый плейлист' }).click();
+    await page.waitForURL(
+      (url) => url.pathname === '/playlists/new' && url.searchParams.get('film') === 'seven',
+      { timeout: 5000 },
+    );
+    await page.waitForSelector('.edit-film', { timeout: 5000 });
+    check((await page.locator('#pl-title').inputValue()) === '', 'брошенный черновик перекрыл ?film=seven');
+    check((await page.locator('.edit-film').count()) === 1, '?film=seven добавил не один фильм');
+    check((await page.locator('.edit-film__title').textContent()).trim() === 'Семь', '?film=seven не показал «Семь» после брошенного черновика');
+    check((await page.locator('.cover-opt.is-selected img').getAttribute('src')).includes('se7en'), 'обложка ?film=seven не постер «Семь»');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: правка, удаление, добавление, порядок и сохранение', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/p/vechernee-kino`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    await page.locator('.list-actions a.btn--primary', { hasText: 'Редактировать' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/vechernee-kino/edit', { timeout: 5000 });
+    await page.waitForSelector('.edit-film', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Редактирование плейлиста', 'нет заголовка «Редактирование плейлиста»');
+    check((await page.locator('.actionbar__title').getAttribute('class')).includes('actionbar__title--long'), 'длинный заголовок без .actionbar__title--long');
+    check((await page.locator('.topbar').count()) === 0, 'в редакторе осталась .topbar');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'в редакторе не активна «Моя полка»');
+    check((await page.locator('#pl-title').inputValue()) === 'Вечернее кино', 'название не предзаполнено');
+    check(
+      (await page.locator('#pl-desc').inputValue()) === 'Три разговора о том, что не сказано вслух: от рассвета до полуночи.',
+      'описание не предзаполнено',
+    );
+    check((await page.locator('.cover-opt').count()) === 3, 'в обложках не 3 фильма');
+    check((await page.locator('.cover-opt.is-selected').count()) === 1, 'обложка существующего плейлиста не выбрана');
+    check(
+      ((await page.locator('.cover-opt.is-selected').getAttribute('aria-label')) || '').includes('Перед рассветом'),
+      'выбрана не обложка плейлиста',
+    );
+
+    const titlesBefore = (await page.locator('.edit-film__title').allTextContents()).map((t) => t.trim());
+    check(JSON.stringify(titlesBefore) === JSON.stringify(['Перед рассветом', 'Перед закатом', 'Перед полуночью']), `неверный порядок фильмов: ${JSON.stringify(titlesBefore)}`);
+    const firstRow = page.locator('.edit-film').filter({ hasText: 'Перед рассветом' });
+    check((await firstRow.locator('.review__score').textContent()).replace(/\s+/g, '').includes('4,5'), 'у «Перед рассветом» нет личной оценки 4,5');
+    const sunsetRow = page.locator('.edit-film').filter({ hasText: 'Перед закатом' });
+    check((await sunsetRow.locator('.review__score').count()) === 0, 'у «Перед закатом» появилась личная оценка без заметки');
+    const midnightRow = page.locator('.edit-film').filter({ hasText: 'Перед полуночью' });
+    check((await midnightRow.locator('.review__score').count()) === 0, 'у «Перед полуночью» появилась личная оценка без заметки');
+    check((await page.locator('.edit-film .review__score').count()) === 1, 'личных оценок в редакторе не 1');
+    check((await page.locator('.drag-handle').count()) === 3, 'нет ручек перетаскивания');
+    check(((await page.locator('.drag-handle').first().getAttribute('aria-label')) || '') === 'Перетащить фильм «Перед рассветом»', 'неверная подпись ручки перетаскивания');
+    check((await page.locator('.edit-films__hint').textContent()).trim() === 'Перетащите фильмы, чтобы изменить порядок.', 'нет подсказки о перетаскивании');
+    const cardHeight = await firstRow.evaluate((el) => el.getBoundingClientRect().height);
+    check(cardHeight >= 70 && cardHeight <= 80, `высота карточки фильма не компактная: ${cardHeight}`);
+    const handleSize = await page.locator('.drag-handle').first().evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { w: rect.width, h: rect.height };
+    });
+    check(handleSize.w >= 43.5 && handleSize.h >= 43.5, `ручка перетаскивания меньше 44 px: ${JSON.stringify(handleSize)}`);
+
+    const beforeData = await demoData(page);
+    const oldSunrise = beforeData.playlist_items.find((i) => i.playlist_id === 'vechernee-kino' && i.film_id === 'sunrise');
+    const oldSunset = beforeData.playlist_items.find((i) => i.playlist_id === 'vechernee-kino' && i.film_id === 'sunset');
+
+    // Убрать фильм.
+    await midnightRow.locator('.edit-film__remove').click();
+    await page.waitForFunction(() => document.querySelectorAll('.edit-film').length === 2, null, { timeout: 5000 });
+    check((await page.locator('.cover-opt').count()) === 2, 'после удаления фильма обложек не 2');
+
+    // Добавить фильм через справочник.
+    await page.locator('a', { hasText: '＋ Добавить фильм' }).click();
+    await page.waitForURL((url) => url.pathname === '/films' && url.searchParams.get('pick') === 'playlist', { timeout: 5000 });
+    await page.waitForSelector('.film-list__item', { timeout: 10000 });
+    await page.locator('.film-list__item').filter({ hasText: 'Зодиак' }).click();
+    await page.waitForURL((url) => url.pathname === '/playlists/vechernee-kino/edit', { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelectorAll('.edit-film').length === 3, null, { timeout: 5000 });
+    check((await page.locator('#pl-title').inputValue()) === 'Вечернее кино', 'черновик названия потерян после выбора фильма');
+    check((await page.locator('.edit-film__title').allTextContents()).map((t) => t.trim()).includes('Зодиак'), 'добавленный фильм не появился');
+
+    // Перетащить «Перед закатом» на первую позицию.
+    const dragSource = page.locator('.edit-film').filter({ hasText: 'Перед закатом' }).locator('.drag-handle');
+    const dragTarget = page.locator('.edit-film').filter({ hasText: 'Перед рассветом' });
+    await dragSource.dragTo(dragTarget);
+    await page.waitForFunction(
+      () => document.querySelector('.edit-film .edit-film__title')?.textContent.trim() === 'Перед закатом',
+      null,
+      { timeout: 5000 },
+    );
+    const orderAfterDrag = (await page.locator('.edit-film__title').allTextContents()).map((t) => t.trim());
+    check(JSON.stringify(orderAfterDrag) === JSON.stringify(['Перед закатом', 'Перед рассветом', 'Зодиак']), `перетаскивание не изменило порядок: ${JSON.stringify(orderAfterDrag)}`);
+
+    await page.locator('#pl-title').fill('  Вечер вдвоём  ');
+    await page.locator('#pl-desc').fill('Новое описание для вечера.');
+    await page.locator('.cover-opt').filter({ has: page.locator('img[src*="zodiac"]') }).click();
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await page.waitForURL((url) => url.pathname === '/p/vechernee-kino', { timeout: 5000 });
+    await page.waitForSelector('.list-hero__title', { timeout: 10000 });
+    check((await page.locator('.list-hero__title').textContent()).trim() === 'Вечер вдвоём', 'сохранённое название не видно на странице плейлиста');
+    check((await page.locator('.list-hero__desc').textContent()).trim() === 'Новое описание для вечера.', 'сохранённое описание не видно на странице плейлиста');
+    const orderOnPage = (await page.locator('.playlist-film__title').allTextContents()).map((t) => t.trim());
+    check(JSON.stringify(orderOnPage) === JSON.stringify(['Перед закатом', 'Перед рассветом', 'Зодиак']), `порядок на странице плейлиста неверен: ${JSON.stringify(orderOnPage)}`);
+    const afterData = await demoData(page);
+    const playlist = afterData.playlists.find((p) => p.id === 'vechernee-kino');
+    check(playlist.title === 'Вечер вдвоём' && playlist.cover_film_id === 'zodiac', 'поля плейлиста не обновились');
+    check(playlist.updated_at === '2026-12-25T09:00:00Z', 'updated_at не DEMO_NOW');
+    const items = afterData.playlist_items.filter((i) => i.playlist_id === 'vechernee-kino').sort((a, b) => a.position - b.position);
+    check(JSON.stringify(items.map((i) => i.film_id)) === JSON.stringify(['sunset', 'sunrise', 'zodiac']), 'порядок элементов не сохранился');
+    check(JSON.stringify(items.map((i) => i.position)) === JSON.stringify([1, 2, 3]), 'позиции элементов не 1..N');
+    const newSunrise = items.find((i) => i.film_id === 'sunrise');
+    const newSunset = items.find((i) => i.film_id === 'sunset');
+    const newZodiac = items.find((i) => i.film_id === 'zodiac');
+    check(newSunrise.id === oldSunrise.id && newSunrise.added_at === oldSunrise.added_at, 'существующий элемент «Перед рассветом» потерял id/added_at');
+    check(newSunset.id === oldSunset.id && newSunset.added_at === oldSunset.added_at, 'существующий элемент «Перед закатом» потерял id/added_at');
+    check(newZodiac.added_at === '2026-12-25T09:00:00Z', 'новый элемент получил не DEMO_NOW');
+    check(!items.some((i) => i.film_id === 'before-midnight'), 'удалённый элемент остался');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: ссылка, публичность и удаление через лист', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/playlists/vechernee-kino/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.editor-publish', { timeout: 10000 });
+    const publish = page.locator('.editor-publish');
+    check((await publish.getAttribute('aria-pressed')) === 'false', 'приватный плейлист с aria-pressed=true');
+    check(!(await publish.getAttribute('class')).includes('is-on'), 'приватный плейлист с .is-on');
+    check((await publish.textContent()).trim() === 'Сделать публичным', 'неверная подпись приватного переключателя');
+    check((await page.locator('.link-copy__url').textContent()).trim() === '/p/vechernee-kino', 'неверный адрес ссылки в редакторе');
+    await page.locator('.link-copy button', { hasText: 'Скопировать ссылку' }).click();
+    await page.waitForSelector('[role="status"]', { timeout: 5000 });
+    check((await page.locator('[role="status"]').textContent()).trim() === 'Ссылка скопирована', 'нет подтверждения копирования ссылки');
+
+    await publish.click();
+    await page.waitForFunction(
+      () => document.querySelector('.editor-publish')?.getAttribute('aria-pressed') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    check((await publish.getAttribute('class')).includes('is-on'), 'публичный плейлист без .is-on');
+    check((await publish.textContent()).trim() === 'Сделать приватным', 'неверная подпись публичного переключателя');
+    let data = await demoData(page);
+    check(data.playlists.find((p) => p.id === 'vechernee-kino').visibility === 'public', 'публичность не сохранилась в localStorage');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.editor-publish', { timeout: 10000 });
+    check((await page.locator('.editor-publish').getAttribute('aria-pressed')) === 'true', 'публичность не сохранилась после reload');
+    await page.goto(`${baseUrl}/playlists`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.pl-item', { timeout: 10000 });
+    const vechernee = page.locator('.pl-item').filter({ hasText: 'Вечернее кино' });
+    check((await vechernee.locator('.vis-badge--public').textContent()).trim() === 'Публичный', 'бейдж в /playlists не стал публичным');
+    await page.goto(`${baseUrl}/films?q=${encodeURIComponent('Вечернее кино')}`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.playlist-tile', { timeout: 10000 });
+    check((await page.locator('.playlist-tile').textContent()).includes('Вечернее кино'), 'публичный плейлист не найден в картотеке');
+
+    await page.goto(`${baseUrl}/playlists/vechernee-kino/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.editor-publish', { timeout: 10000 });
+    await page.locator('.editor-publish').click();
+    await page.waitForFunction(
+      () => document.querySelector('.editor-publish')?.getAttribute('aria-pressed') === 'false',
+      null,
+      { timeout: 5000 },
+    );
+    data = await demoData(page);
+    check(data.playlists.find((p) => p.id === 'vechernee-kino').visibility === 'private', 'возврат к приватности не сохранился');
+    await page.goto(`${baseUrl}/films?q=${encodeURIComponent('Вечернее кино')}`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.empty-state', { timeout: 10000 });
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Ничего не найдено', 'приватный плейлист снова найден поиском');
+
+    await page.goto(`${baseUrl}/playlists/vechernee-kino/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.note-delete', { timeout: 10000 });
+    const openDelete = async () => {
+      await page.locator('.note-delete').click();
+      await page.waitForSelector('.sheet[role="dialog"][aria-modal="true"]', { timeout: 5000 });
+    };
+    await openDelete();
+    check((await page.locator('.sheet__title').textContent()).trim() === 'Удалить плейлист?', 'неверный заголовок удаления плейлиста');
+    check(
+      (await page.locator('.sheet .page-lead').textContent()).trim() ===
+        'Плейлист «Вечернее кино» исчезнет из «Моих плейлистов» и перестанет открываться по ссылке. Фильмы и заметки останутся на месте.',
+      'неверный текст подтверждения удаления плейлиста',
+    );
+    check((await page.locator('.sheet .btn--secondary').textContent()).trim() === 'Удалить', 'нет кнопки «Удалить»');
+    check((await page.locator('.sheet .btn--line').textContent()).trim() === 'Отмена', 'нет кнопки «Отмена»');
+    await page.locator('.sheet__close').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.locator('.sheet-scrim').click({ position: { x: 10, y: 10 } });
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    await openDelete();
+    await page.locator('.sheet .btn--line').click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    data = await demoData(page);
+    check(Boolean(data.playlists.find((p) => p.id === 'vechernee-kino')), 'отмена удаления удалила плейлист');
+    await openDelete();
+    await page.locator('.sheet .btn--secondary').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+    data = await demoData(page);
+    check(!data.playlists.some((p) => p.id === 'vechernee-kino'), 'удалённый плейлист остался в localStorage');
+    check(!data.playlist_items.some((i) => i.playlist_id === 'vechernee-kino'), 'элементы удалённого плейлиста остались');
+    await page.waitForSelector('.pl-item', { timeout: 10000 });
+    check(!(await page.locator('main').textContent()).includes('Вечернее кино'), 'удалённый плейлист остался в /playlists');
+    await resetDemo(page);
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'редактор плейлиста: чужой, несуществующий и «Назад» при прямом входе', async (page) => {
+    await resetDemo(page);
+    for (const path of ['/playlists/doroga-domoy/edit', '/playlists/missing/edit']) {
+      await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForSelector('.empty-state', { timeout: 10000 });
+      check((await page.locator('.empty-state__title').textContent()).trim() === 'Плейлист не найден', `${path}: нет «Плейлист не найден»`);
+      const link = page.locator('.empty-state a');
+      check((await link.textContent()).trim() === 'К плейлистам', `${path}: нет ссылки «К плейлистам»`);
+      check((await link.getAttribute('href')) === '/playlists', `${path}: ссылка ведёт не на /playlists`);
+    }
+    await page.goto(`${baseUrl}/playlists/new`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.editor-form', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+    await page.goto(`${baseUrl}/playlists/vechernee-kino/edit`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.edit-film', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/playlists', { timeout: 5000 });
+  });
 }
 
 async function main() {

@@ -11,6 +11,8 @@ pub mod list_page;
 pub mod note;
 pub mod notes_page;
 pub mod params;
+pub mod playlist_editor;
+pub mod playlist_editor_page;
 pub mod playlists_page;
 pub mod routes;
 pub mod shelf_page;

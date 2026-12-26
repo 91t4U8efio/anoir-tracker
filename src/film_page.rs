@@ -74,10 +74,17 @@ pub fn FilmPage() -> impl IntoView {
     let sheet_open = RwSignal::new(false);
     let poster_failed = RwSignal::new(false);
     let feedback = RwSignal::new(Option::<String>::None);
+    let confirmation = expect_context::<RwSignal<Option<(String, String)>>>();
 
     Effect::new(move |_| {
-        let _ = film_id.get();
+        let id = film_id.get();
         poster_failed.set(false);
+        if confirmation
+            .get_untracked()
+            .is_some_and(|(target, _)| target != id)
+        {
+            confirmation.set(None);
+        }
     });
 
     let escape_handle = window_event_listener(ev::keydown, move |ev| {
@@ -194,6 +201,7 @@ pub fn FilmPage() -> impl IntoView {
                 // Кнопка «Добавить в плейлист».
                 let sheet_click = move |_| {
                     feedback.set(None);
+                    confirmation.set(None);
                     sheet_open.set(true);
                 };
 
@@ -324,14 +332,20 @@ pub fn FilmPage() -> impl IntoView {
                     view! { <div>{review_items}</div> }.into_any()
                 };
 
-                let feedback_block = feedback.get().map(|message| {
-                    view! {
-                        <div class="notice" role="status">
-                            <span class="notice__label">"Плейлист"</span>
-                            <p class="notice__text">{message}</p>
-                        </div>
-                    }
-                });
+                let confirmation_message = confirmation
+                    .get()
+                    .and_then(|(target, message)| (target == id).then_some(message));
+                let feedback_block = feedback
+                    .get()
+                    .or(confirmation_message)
+                    .map(|message| {
+                        view! {
+                            <div class="notice" role="status">
+                                <span class="notice__label">"Плейлист"</span>
+                                <p class="notice__text">{message}</p>
+                            </div>
+                        }
+                    });
 
                 view! {
                     <section class="film-hero" aria-labelledby="film-title">

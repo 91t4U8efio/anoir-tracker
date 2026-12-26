@@ -424,6 +424,53 @@ impl DemoStore {
         });
     }
 
+    /// Создаёт новый приватный плейлист текущего пользователя.
+    pub fn create_playlist(
+        &self,
+        draft: &crate::playlist_editor::PlaylistDraft,
+    ) -> Result<String, &'static str> {
+        let mut id = String::new();
+        let mut result = Err(crate::playlist_editor::TITLE_ERROR);
+        self.update_data(|data| {
+            match crate::playlist_editor::create_playlist(data, CURRENT_USER_ID, draft) {
+                Ok(created) => {
+                    id = created;
+                    result = Ok(());
+                }
+                Err(error) => result = Err(error),
+            }
+        });
+        result.map(|_| id)
+    }
+
+    /// Обновляет свой плейлист из черновика.
+    pub fn update_playlist(
+        &self,
+        playlist_id: &str,
+        draft: &crate::playlist_editor::PlaylistDraft,
+    ) -> Result<(), &'static str> {
+        let mut result = Err("Плейлист не найден.");
+        self.update_data(|data| {
+            result =
+                crate::playlist_editor::update_playlist(data, CURRENT_USER_ID, playlist_id, draft);
+        });
+        result
+    }
+
+    /// Меняет публичность своего плейлиста и сохраняет состояние.
+    pub fn set_playlist_visibility(&self, playlist_id: &str, is_public: bool) -> bool {
+        let mut updated = false;
+        self.update_data(|data| {
+            updated = crate::playlist_editor::set_playlist_visibility(
+                data,
+                CURRENT_USER_ID,
+                playlist_id,
+                is_public,
+            );
+        });
+        updated
+    }
+
     /// Удаляет свой плейлист вместе с элементами и отслеживаниями.
     /// `true` — плейлист удалён.
     pub fn delete_playlist(&self, playlist_id: &str) -> bool {
