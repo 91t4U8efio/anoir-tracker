@@ -3876,6 +3876,323 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await resetDemo(page);
   });
 
+  await runBehavior(browser, baseUrl, allViolations, 'профиль: карточка, строки и заглушка поддержки', async (page) => {
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/profile?theme=light`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-hero', { timeout: 10000 });
+    check(
+      (await page.locator('.page-head h1').first().textContent())?.trim() === 'Профиль',
+      'на /profile нет заголовка «Профиль»',
+    );
+    check((await page.locator('.topbar .brand').count()) === 1, 'на /profile нет бренда в верхней панели');
+    const profileIcon = page.locator('.topbar .iconbtn[aria-label="Профиль"]');
+    check((await profileIcon.count()) === 1, 'на /profile нет иконки профиля');
+    check((await profileIcon.getAttribute('aria-current')) === 'page', 'у иконки профиля на /profile нет aria-current="page"');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'на /profile не активна вкладка «Моя полка»');
+    check(await page.evaluate(() => document.body.classList.contains('theme-light')), 'на /profile нет theme-light');
+
+    const hero = page.locator('.auth-card.profile-hero');
+    check((await hero.count()) === 1, 'на /profile нет .auth-card.profile-hero');
+    check((await hero.locator('.auth-card__eyebrow').textContent()).trim() === 'Мой профиль', 'неверная метка профиля');
+    const avatar = hero.locator('.profile-hero__avatar');
+    check((await avatar.count()) === 1, 'нет заглушки аватара профиля');
+    check((await avatar.textContent()).trim() === 'М', `заглушка аватара не «М»: ${await avatar.textContent()}`);
+    const avatarBox = await avatar.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    check(Math.abs(avatarBox.width - 56) <= 1 && Math.abs(avatarBox.height - 56) <= 1, `аватар профиля не 56×56: ${JSON.stringify(avatarBox)}`);
+    check((await hero.locator('.profile-hero__name').textContent()).trim() === 'Мария К.', 'неверное имя в профиле');
+    check(
+      (await hero.locator('.profile-hero__meta').textContent()).trim() === '@maria_k · 5 фильмов',
+      `неверная мета профиля: ${(await hero.locator('.profile-hero__meta').textContent()).trim()}`,
+    );
+    check(
+      (await hero.locator('.profile-hero__bio').textContent()).trim() === 'Смотрю медленно, записываю мысли. Люблю тихое кино и разговоры после.',
+      'неверное описание в профиле',
+    );
+
+    const rows = page.locator('.list-card .list-row');
+    check((await rows.count()) === 3, 'в списке профиля не три строки');
+    const subscriptionRow = page.locator('.list-row', { hasText: 'Моя подписка' });
+    check((await subscriptionRow.locator('.list-row__meta').textContent()).trim() === 'Активна · до 14 января', 'неверная подпись подписки');
+    check((await subscriptionRow.getAttribute('href')) === '/demo', 'строка «Моя подписка» ведёт не на /demo');
+    const settingsRow = page.locator('a.list-row', { hasText: 'Настройки' });
+    check((await settingsRow.getAttribute('href')) === '/settings', 'строка «Настройки» ведёт не на /settings');
+    check((await settingsRow.locator('.list-row__meta').textContent()).trim() === 'Профиль, уведомления, поддержка', 'неверная подпись строки «Настройки»');
+    const supportRow = page.locator('button.list-row', { hasText: 'Поддержка' });
+    check((await supportRow.count()) === 1 && (await supportRow.getAttribute('type')) === 'button', 'строка «Поддержка» не кнопка type=button');
+    check((await supportRow.locator('.list-row__meta').textContent()).trim() === 'Написать в Telegram-бот', 'неверная подпись поддержки');
+    const profileText = await page.locator('main').textContent();
+    check(!profileText.includes('Выйти'), 'в профиле есть кнопка «Выйти»');
+    check((await page.locator('.profile-actions').count()) === 0, 'в профиле есть .profile-actions');
+
+    const checkSheet = async () => {
+      const sheet = page.locator('.sheet[role="dialog"][aria-modal="true"]');
+      check((await sheet.count()) === 1, 'заглушка поддержки не открылась');
+      check((await sheet.locator('.sheet__title').textContent()).trim() === 'Поддержка', 'неверный заголовок поддержки');
+      check((await sheet.locator('.sheet__close').getAttribute('aria-label')) === 'Закрыть', 'у крестика поддержки нет aria-label');
+      const lead = (await sheet.locator('.page-lead').textContent()).trim();
+      check(lead.includes('В демо') && lead.includes('Telegram-бот'), `неверное пояснение поддержки: ${lead}`);
+      check((await sheet.locator('.notice__label').textContent()).trim() === 'Текст обращения', 'нет метки «Текст обращения»');
+      const contextText = await sheet.locator('.notice__text').innerText();
+      check(contextText.includes('Тема: Поддержка'), `нет темы в контексте поддержки: ${contextText}`);
+      check(contextText.includes('user_id: maria'), `нет user_id: maria в контексте поддержки: ${contextText}`);
+    };
+    const openSupport = async () => {
+      await supportRow.click();
+      await page.waitForSelector('.sheet[role="dialog"]', { timeout: 5000 });
+    };
+    const waitSheetClosed = async () => {
+      await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    };
+
+    await openSupport();
+    await checkSheet();
+    await page.locator('.sheet__close').click();
+    await waitSheetClosed();
+    await openSupport();
+    await page.locator('.sheet__actions button', { hasText: 'Закрыть' }).click();
+    await waitSheetClosed();
+    await openSupport();
+    await page.locator('.sheet-scrim').click({ position: { x: 5, y: 5 } });
+    await waitSheetClosed();
+    await openSupport();
+    await page.keyboard.press('Escape');
+    await waitSheetClosed();
+    await openSupport();
+    await checkSheet();
+    await page.keyboard.press('Escape');
+    await waitSheetClosed();
+
+    await settingsRow.click();
+    await page.waitForURL((url) => url.pathname === '/settings', { timeout: 5000 });
+    await page.waitForSelector('.settings-form', { timeout: 5000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Настройки', 'переход по «Настройки» не открыл /settings');
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/profile', { timeout: 5000 });
+    await page.waitForSelector('.profile-hero', { timeout: 5000 });
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'настройки: поля, переключатели, ошибки и сохранение', async (page) => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z1i8AAAAASUVORK5CYII=',
+      'base64',
+    );
+    const switchRow = (label) => page.locator('.switch-row', { hasText: label }).locator('.switch');
+    const switchState = async (label) => {
+      const sw = switchRow(label);
+      return {
+        checked: await sw.getAttribute('aria-checked'),
+        on: await sw.evaluate((el) => el.classList.contains('is-on')),
+      };
+    };
+    const checkSwitches = async (expected) => {
+      const labels = ['Новый фильм', 'Конец обсуждения', 'Выход материала', 'Окончание подписки'];
+      for (let i = 0; i < labels.length; i += 1) {
+        const state = await switchState(labels[i]);
+        const value = expected[i] ? 'true' : 'false';
+        check(state.checked === value && state.on === expected[i], `неверное состояние переключателя «${labels[i]}»: ${JSON.stringify(state)}`);
+      }
+    };
+
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/settings?theme=light`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    check((await page.locator('.actionbar__title').textContent()).trim() === 'Настройки', 'на /settings нет заголовка «Настройки»');
+    check((await page.locator('.back').count()) === 1, 'на /settings нет кнопки «Назад»');
+    check((await page.locator('.topbar').count()) === 0, 'на /settings осталась верхняя панель');
+    check((await page.locator('.tab.is-active').textContent()).trim() === 'Моя полка', 'на /settings не активна «Моя полка»');
+    check((await page.locator('#settings-name').inputValue()) === 'Мария К.', 'имя не предзаполнено');
+    check(
+      (await page.locator('#settings-bio').inputValue()) === 'Смотрю медленно, записываю мысли. Люблю тихое кино и разговоры после.',
+      'описание не предзаполнено',
+    );
+    check((await page.locator('#settings-email').inputValue()) === 'maria@example.ru', 'email не предзаполнен');
+    const avatarPreview = page.locator('.avatar-card__img');
+    check((await avatarPreview.textContent()).trim() === 'М', 'заглушка аватара в настройках не «М»');
+    const settingsAvatarBox = await avatarPreview.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    check(Math.abs(settingsAvatarBox.width - 56) <= 1 && Math.abs(settingsAvatarBox.height - 56) <= 1, `аватар настроек не 56×56: ${JSON.stringify(settingsAvatarBox)}`);
+    check((await page.locator('.avatar-card__hint').textContent()).trim() === 'Своё фото: JPG или PNG.', 'неверная подсказка аватара');
+    check((await page.locator('.switch[role="switch"]').count()) === 4, 'в настройках не 4 переключателя');
+    await checkSwitches([true, true, false, true]);
+    check(!(await page.locator('main').textContent()).includes('Выйти'), 'в настройках есть кнопка «Выйти»');
+
+    // Поддержка из настроек не сбрасывает несохранённые поля.
+    await page.locator('#settings-name').fill('Черновик Имени');
+    await switchRow('Выход материала').click();
+    await page.locator('.settings-account button', { hasText: 'Поддержка' }).click();
+    await page.waitForSelector('.sheet[role="dialog"]', { timeout: 5000 });
+    check((await page.locator('.sheet .notice__text').innerText()).includes('user_id: maria'), 'в поддержке из настроек нет user_id');
+    await page.locator('.sheet__actions button', { hasText: 'Закрыть' }).click();
+    await page.waitForSelector('.sheet', { state: 'detached', timeout: 5000 });
+    check((await page.locator('#settings-name').inputValue()) === 'Черновик Имени', 'поддержка сбросила несохранённое имя');
+    check((await switchState('Выход материала')).checked === 'true', 'поддержка сбросила несохранённый переключатель');
+
+    // Ошибки формы.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    const beforeRaw = await page.evaluate(() => localStorage.getItem('anoir.demo.v1'));
+    await page.locator('#settings-name').fill('');
+    await page.locator('#settings-email').fill('maria@');
+    await page.locator('#settings-bio').fill('я'.repeat(501));
+    await switchRow('Выход материала').click();
+    await page.locator('.settings-form button[type="submit"]').click();
+    await page.waitForSelector('#name-error', { timeout: 5000 });
+    check((await page.locator('#name-error').textContent()).trim() === 'Введите имя.', 'нет ошибки имени');
+    check((await page.locator('#email-error').textContent()).trim() === 'Проверьте адрес: нужен формат имя@домен.ру.', 'нет ошибки email');
+    check((await page.locator('#bio-error').textContent()).trim() === 'Описание слишком длинное.', 'нет ошибки описания');
+    for (const [selector, errorId] of [
+      ['#settings-name', 'name-error'],
+      ['#settings-email', 'email-error'],
+      ['#settings-bio', 'bio-error'],
+    ]) {
+      const field = page.locator(selector);
+      check(await field.evaluate((el) => el.classList.contains('is-error')), `поле ${selector} без .is-error`);
+      check((await field.getAttribute('aria-invalid')) === 'true', `поле ${selector} без aria-invalid="true"`);
+      check((await field.getAttribute('aria-describedby')) === errorId, `поле ${selector} без aria-describedby=${errorId}`);
+    }
+    check((await page.locator('#settings-name').inputValue()) === '', 'ошибка сбросила имя');
+    check((await page.locator('#settings-email').inputValue()) === 'maria@', 'ошибка сбросила email');
+    check((await page.locator('#settings-bio').inputValue()).length === 501, 'ошибка сбросила описание');
+    check((await switchState('Выход материала')).checked === 'true', 'ошибка сбросила переключатель');
+    check((await page.evaluate(() => localStorage.getItem('anoir.demo.v1'))) === beforeRaw, 'ошибка формы изменила localStorage');
+
+    await page.locator('#settings-name').fill('Мария');
+    await page.locator('#settings-email').fill('maria@example.ru');
+    await page.locator('#settings-bio').fill('Короткое описание');
+    check((await page.locator('.field-error').count()) === 0, 'ошибки не снялись при вводе');
+    check((await page.locator('#settings-name').getAttribute('aria-invalid')) === null, 'aria-invalid не снят при вводе');
+
+    // Сохранение с аватаром, переключателями и полями.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    await switchRow('Новый фильм').click();
+    await switchRow('Выход материала').click();
+    await switchRow('Окончание подписки').click();
+    await page.locator('#settings-avatar-input').setInputFiles({
+      name: 'avatar.png',
+      mimeType: 'image/png',
+      buffer: png,
+    });
+    await page.waitForSelector('img.avatar-card__img[alt="Предпросмотр аватара"]', { timeout: 5000 });
+    const previewSrc = await page.locator('img.avatar-card__img').getAttribute('src');
+    check(previewSrc && previewSrc.startsWith('data:image/png'), `предпросмотр аватара не data:image/png: ${previewSrc}`);
+    check((await page.locator('#settings-avatar-input').inputValue()) === '', 'value файла не сброшен после выбора');
+    await page.locator('#settings-name').fill('Мария Иванова');
+    await page.locator('#settings-bio').fill('Новое описание профиля.');
+    await page.locator('#settings-email').fill('maria.new@example.ru');
+    await page.locator('.settings-form button[type="submit"]').click();
+    await page.waitForSelector('.notice[role="status"]', { timeout: 5000 });
+    check((await page.locator('.notice[role="status"] .notice__label').textContent()).trim() === 'Сохранено', 'нет метки «Сохранено»');
+    check((await page.locator('.notice[role="status"] .notice__text').textContent()).trim() === 'Изменения профиля сохранены.', 'неверный текст сохранения');
+    let data = await demoData(page);
+    let maria = data.users.find((user) => user.id === 'maria');
+    check(maria.display_name === 'Мария Иванова', `display_name не сохранён: ${maria.display_name}`);
+    check(maria.bio === 'Новое описание профиля.', `bio не сохранён: ${maria.bio}`);
+    check(maria.email === 'maria.new@example.ru', `email не сохранён: ${maria.email}`);
+    check(
+      JSON.stringify(maria.notification_settings) ===
+        JSON.stringify({ new_film: false, deadline: true, material: true, subscription_ending: false }),
+      `notification_settings не сохранены: ${JSON.stringify(maria.notification_settings)}`,
+    );
+    check(typeof maria.avatar_url === 'string' && maria.avatar_url.startsWith('data:image/png'), `avatar_url не data:image/png: ${maria.avatar_url}`);
+
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    check((await page.locator('#settings-name').inputValue()) === 'Мария Иванова', 'имя не пережило reload');
+    check((await page.locator('#settings-bio').inputValue()) === 'Новое описание профиля.', 'описание не пережило reload');
+    check((await page.locator('#settings-email').inputValue()) === 'maria.new@example.ru', 'email не пережил reload');
+    await checkSwitches([false, true, true, false]);
+    const reloadedPreview = await page.locator('img.avatar-card__img').getAttribute('src');
+    check(reloadedPreview && reloadedPreview.startsWith('data:image/png'), 'превью аватара не пережило reload');
+
+    await page.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-hero', { timeout: 10000 });
+    check((await page.locator('.profile-hero__name').textContent()).trim() === 'Мария Иванова', '/profile не показал новое имя');
+    check((await page.locator('.profile-hero__bio').textContent()).trim() === 'Новое описание профиля.', '/profile не показал новое описание');
+    const heroPhoto = page.locator('img.profile-hero__avatar');
+    check((await heroPhoto.count()) === 1 && (await heroPhoto.getAttribute('alt')) === 'Фото профиля', '/profile не показал фото аватара');
+    const heroPhotoBox = await heroPhoto.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    check(Math.abs(heroPhotoBox.width - 56) <= 1 && Math.abs(heroPhotoBox.height - 56) <= 1, `фото профиля не 56×56: ${JSON.stringify(heroPhotoBox)}`);
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.profile-hero', { timeout: 10000 });
+    check((await page.locator('.profile-hero__name').textContent()).trim() === 'Мария Иванова', '/profile не сохранил имя после reload');
+    check((await page.locator('img.profile-hero__avatar').count()) === 1, '/profile не сохранил фото после reload');
+
+    // Неверный и большой файл.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    check((await page.locator('span.avatar-card__img').textContent()).trim() === 'М', 'после сброса нет заглушки «М»');
+    await page.locator('#settings-avatar-input').setInputFiles({
+      name: 'note.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('не картинка'),
+    });
+    await page.waitForSelector('#avatar-error', { timeout: 5000 });
+    check((await page.locator('#avatar-error').textContent()).trim() === 'Нужен файл JPG или PNG.', 'неверная ошибка типа файла');
+    check((await page.locator('span.avatar-card__img').textContent()).trim() === 'М', 'неверный файл изменил предпросмотр');
+    await page.locator('#settings-avatar-input').setInputFiles({
+      name: 'big.png',
+      mimeType: 'image/png',
+      buffer: Buffer.alloc(2 * 1024 * 1024 + 1, 1),
+    });
+    await page.waitForFunction(() => document.querySelector('#avatar-error')?.textContent?.trim() === 'Файл больше 2 МБ.', null, { timeout: 5000 });
+    check((await page.locator('span.avatar-card__img').textContent()).trim() === 'М', 'большой файл изменил предпросмотр');
+    await page.locator('#settings-avatar-input').setInputFiles({
+      name: 'small.png',
+      mimeType: 'image/png',
+      buffer: png,
+    });
+    await page.waitForSelector('img.avatar-card__img', { timeout: 5000 });
+    const validAfterError = await page.locator('img.avatar-card__img').getAttribute('src');
+    check(validAfterError && validAfterError.startsWith('data:image/png'), 'валидный PNG после ошибок не показал предпросмотр');
+    check((await page.locator('#avatar-error').count()) === 0, 'ошибка аватара не снялась после валидного файла');
+
+    // Сброс демо возвращает профиль.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    check((await page.locator('#settings-name').inputValue()) === 'Мария К.', 'сброс не вернул имя');
+    check((await page.locator('#settings-email').inputValue()) === 'maria@example.ru', 'сброс не вернул email');
+    check(
+      (await page.locator('#settings-bio').inputValue()) === 'Смотрю медленно, записываю мысли. Люблю тихое кино и разговоры после.',
+      'сброс не вернул описание',
+    );
+    await checkSwitches([true, true, false, true]);
+    check((await page.locator('span.avatar-card__img').textContent()).trim() === 'М', 'сброс не вернул заглушку аватара');
+    data = await demoData(page);
+    maria = data.users.find((user) => user.id === 'maria');
+    check(maria.avatar_url === 'М', 'сброс не вернул avatar_url «М»');
+
+    // Смена имени без фото меняет букву заглушки.
+    await page.locator('#settings-name').fill('иван');
+    check((await page.locator('span.avatar-card__img').textContent()).trim() === 'И', 'буква заглушки не меняется по имени из поля');
+    await page.locator('#settings-name').fill('Мария К.');
+    await page.goto(`${baseUrl}/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.settings-form', { timeout: 10000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/profile', { timeout: 5000 });
+    await page.waitForSelector('.profile-hero', { timeout: 5000 });
+    await page.locator('a.list-row', { hasText: 'Настройки' }).click();
+    await page.waitForURL((url) => url.pathname === '/settings', { timeout: 5000 });
+    await page.waitForSelector('.settings-form', { timeout: 5000 });
+    await page.locator('.back').click();
+    await page.waitForURL((url) => url.pathname === '/profile', { timeout: 5000 });
+    await page.waitForSelector('.profile-hero', { timeout: 5000 });
+    const bodyClass = await page.evaluate(() => document.body.className);
+    check(bodyClass.includes('theme-light'), `после ухода с /settings сломалась тема: ${bodyClass}`);
+  });
+
 }
 
 async function main() {
@@ -3969,6 +4286,37 @@ async function main() {
         try {
           await shotPage.goto(`${baseUrl}/club/anuar/screenings/active?tab=${tab}&theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
           await shotPage.waitForSelector(tab === 'posts' ? '.thread-root' : '.post.question', { timeout: 10000 });
+          await shotPage.evaluate(() => window.scrollTo(0, 0));
+          await shotPage.evaluate(() => document.fonts.ready);
+          const file = path.join(SCREENS_DIR, filename);
+          await shotPage.screenshot({ path: file, fullPage: false });
+          screenshotRoutes.add(path.relative(ROOT, file));
+          console.log(`✓ снимок ${path.relative(ROOT, file)}`);
+        } catch (error) {
+          allViolations.push(`[снимок ${filename}] исключение: ${error instanceof Error ? error.message : String(error)}`);
+        } finally {
+          await shotContext.close();
+        }
+      }
+    }
+
+    // Снимки состояния ошибки формы настроек S-21 в обеих темах.
+    if (routes.includes('/settings')) {
+      const shots = [
+        ['light', 'settings-error-mobile.png'],
+        ['dark', 'settings-error-dark-mobile.png'],
+      ];
+      for (const [theme, filename] of shots) {
+        const shotContext = await browser.newContext({ viewport: { width: 390, height: HEIGHT }, deviceScaleFactor: 1 });
+        const shotPage = await shotContext.newPage();
+        try {
+          await shotPage.goto(`${baseUrl}/settings?theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
+          await shotPage.waitForSelector('.settings-form', { timeout: 10000 });
+          await shotPage.locator('#settings-name').fill('');
+          await shotPage.locator('#settings-email').fill('maria@');
+          await shotPage.locator('#settings-bio').fill('я'.repeat(501));
+          await shotPage.locator('.settings-form button[type="submit"]').click();
+          await shotPage.waitForSelector('#email-error', { timeout: 5000 });
           await shotPage.evaluate(() => window.scrollTo(0, 0));
           await shotPage.evaluate(() => document.fonts.ready);
           const file = path.join(SCREENS_DIR, filename);

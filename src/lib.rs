@@ -18,6 +18,8 @@ pub mod params;
 pub mod playlist_editor;
 pub mod playlist_editor_page;
 pub mod playlists_page;
+pub mod profile;
+pub mod profile_page;
 pub mod routes;
 pub mod screening;
 pub mod screening_discussion;
@@ -31,6 +33,11 @@ pub use demo::{PersistedState, DEMO_NOW};
 pub use demo_data::initial_data;
 pub use feed::{feed_cards, filter_cards, FeedCard, FeedFilter, FeedMode};
 pub use playlists_page::{playlists_count_label, plural_playlists};
+pub use profile::{
+    apply_profile_update, avatar_letter, is_photo_avatar, profile_bio, profile_meta,
+    subscription_label, support_context, validate_avatar_file, validate_bio, validate_email,
+    validate_name, ProfileUpdate,
+};
 pub use screening_discussion::{
     create_post, create_question, create_reply, is_screening_writable, plural_posts,
     plural_questions, posts_count_label, questions_count_label, reply_collapse,

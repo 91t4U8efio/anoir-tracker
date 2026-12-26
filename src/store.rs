@@ -252,6 +252,15 @@ impl DemoStore {
             .find(|user| user.id == CURRENT_USER_ID)
     }
 
+    /// Сохраняет изменения профиля текущего пользователя и пишет состояние в хранилище.
+    pub fn update_profile(&self, update: &crate::profile::ProfileUpdate) -> bool {
+        let mut updated = false;
+        self.update_data(|data| {
+            updated = crate::profile::apply_profile_update(data, CURRENT_USER_ID, update);
+        });
+        updated
+    }
+
     /// Все фильмы.
     pub fn films(&self) -> Vec<Film> {
         self.state.get().data.films
@@ -1506,6 +1515,55 @@ pub(crate) mod tests {
             assert!(!reloaded.is_in_watchlist("before-midnight"));
             assert_eq!(reloaded.watchlist().len(), 3);
         });
+    }
+
+    #[test]
+    fn profile_update_persists_and_resets() {
+        untrack(|| {
+            let storage = Arc::new(MemoryStorage::default());
+            let store = DemoStore::with_storage(storage.clone());
+            let update = crate::profile::ProfileUpdate {
+                display_name: "Мария Иванова".to_string(),
+                bio: "Новое описание профиля.".to_string(),
+                email: Some("maria.new@example.ru".to_string()),
+                notification_settings: NotificationSettings {
+                    new_film: false,
+                    deadline: true,
+                    material: true,
+                    subscription_ending: false,
+                },
+                avatar_url: Some("data:image/png;base64,AAAA".to_string()),
+            };
+            assert!(store.update_profile(&update));
+
+            let reloaded = DemoStore::with_storage(storage.clone());
+            let user = reloaded.current_user().unwrap();
+            assert_eq!(user.display_name, "Мария Иванова");
+            assert_eq!(user.bio, "Новое описание профиля.");
+            assert_eq!(user.email.as_deref(), Some("maria.new@example.ru"));
+            assert_eq!(user.notification_settings, update.notification_settings);
+            assert_eq!(
+                user.avatar_url.as_deref(),
+                Some("data:image/png;base64,AAAA")
+            );
+
+            reloaded.reset();
+            let after_reset = DemoStore::with_storage(storage);
+            let user = after_reset.current_user().unwrap();
+            assert_eq!(user.display_name, "Мария К.");
+            assert_eq!(user.email.as_deref(), Some("maria@example.ru"));
+            assert_eq!(user.avatar_url.as_deref(), Some("М"));
+            assert_eq!(user.notification_settings, notification_settings_default());
+        });
+    }
+
+    fn notification_settings_default() -> NotificationSettings {
+        NotificationSettings {
+            new_film: true,
+            deadline: true,
+            material: false,
+            subscription_ending: true,
+        }
     }
 
     #[test]

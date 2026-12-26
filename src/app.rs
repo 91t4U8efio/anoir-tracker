@@ -17,6 +17,7 @@ use crate::notes_page::{NoteEditPage, NoteNewPage, NotesPage};
 use crate::playlist_editor::PlaylistDraft;
 use crate::playlist_editor_page::PlaylistEditorPage;
 use crate::playlists_page::{PlaylistPage, PlaylistsPage};
+use crate::profile_page::{ProfilePage, SettingsPage};
 use crate::routes::{Page, Tab};
 use crate::screening_page::ScreeningPage;
 use crate::shelf_page::ShelfPage;
@@ -198,6 +199,10 @@ fn Shell() -> impl IntoView {
                     let fallback = format!("/club/{slug}");
                     view! { <Actionbar title="Показ" fallback=fallback/> }.into_any()
                 }
+                Page::Settings => view! {
+                    <Actionbar title="Настройки" fallback="/profile"/>
+                }
+                .into_any(),
                 _ => view! { <Topbar/> }.into_any(),
             }}
 
@@ -219,8 +224,8 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/u/:slug") view=HostPage/>
                 <Route path=path!("/club/:slug") view=ClubPage/>
                 <Route path=path!("/club/:slug/screenings/:id") view=ScreeningPage/>
-                <Route path=path!("/profile") view=StubPage/>
-                <Route path=path!("/settings") view=StubPage/>
+                <Route path=path!("/profile") view=ProfilePage/>
+                <Route path=path!("/settings") view=SettingsPage/>
             </Routes>
 
             <nav class="tabbar" aria-label="Основная навигация">
@@ -312,6 +317,7 @@ fn AppLink(
     class: &'static str,
     #[prop(optional)] aria_label: Option<&'static str>,
     #[prop(optional)] title: Option<&'static str>,
+    #[prop(optional)] current_path: Option<&'static str>,
     children: Children,
 ) -> impl IntoView {
     let navigate = use_navigate();
@@ -332,8 +338,17 @@ fn AppLink(
         }
         navigate(href, Default::default());
     };
+    let is_current =
+        move || current_path.is_some_and(|path| pathname.get().trim_end_matches('/') == path);
     view! {
-        <a href=href class=class aria-label=aria_label title=title on:click=onclick>
+        <a
+            href=href
+            class=class
+            aria-label=aria_label
+            title=title
+            aria-current=move || is_current().then_some("page")
+            on:click=onclick
+        >
             {children()}
         </a>
     }
@@ -342,7 +357,13 @@ fn AppLink(
 #[component]
 fn UserButton() -> impl IntoView {
     view! {
-        <AppLink href="/profile" class="iconbtn" aria_label="Профиль" title="Профиль">
+        <AppLink
+            href="/profile"
+            class="iconbtn"
+            aria_label="Профиль"
+            title="Профиль"
+            current_path="/profile"
+        >
             <svg viewBox="0 0 20 20" aria-hidden="true">
                 <circle cx="10" cy="6.7" r="3.2" fill="currentColor"/>
                 <path d="M3.8 18c0-3.7 2.6-5.9 6.2-5.9s6.2 2.2 6.2 5.9H3.8Z" fill="currentColor"/>
