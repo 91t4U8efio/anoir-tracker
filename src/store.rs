@@ -10,12 +10,26 @@ use crate::demo::{
     User, Visibility, DEMO_NOW,
 };
 use crate::demo_data::initial_data;
+use crate::screening_discussion::{ReplyDraft, ScreeningDrafts};
 
 /// Версия формата сохранённого состояния.
 pub const STATE_VERSION: u32 = 1;
 
 /// Ключ демо-состояния в `localStorage`. Ключ темы `anoir.theme` не затрагивается.
 pub const STORAGE_KEY: &str = "anoir.demo.v1";
+
+/// Ключ черновиков форм показа в `localStorage` (не ломает старый `anoir.demo.v1`).
+pub const SCREENING_DRAFTS_KEY: &str = "anoir.screening.drafts.v1";
+
+/// Падение черновиков показа к пустому значению.
+pub fn parse_screening_drafts(raw: &str) -> ScreeningDrafts {
+    serde_json::from_str(raw).unwrap_or_default()
+}
+
+/// Сериализация черновиков показа.
+pub fn serialize_screening_drafts(drafts: &ScreeningDrafts) -> String {
+    serde_json::to_string(drafts).expect("screening drafts are always serializable")
+}
 
 /// Идентификатор единственного пользователя демо: Мария К. с активной подпиской.
 pub const CURRENT_USER_ID: &str = "maria";
@@ -95,6 +109,7 @@ pub struct Follows {
 #[derive(Clone)]
 pub struct DemoStore {
     state: RwSignal<PersistedState>,
+    drafts: RwSignal<ScreeningDrafts>,
     storage: Arc<dyn StorageBackend>,
 }
 
@@ -117,8 +132,17 @@ impl DemoStore {
             .as_deref()
             .and_then(parse_state)
             .unwrap_or_else(initial_state);
+        let drafts = storage
+            .get(SCREENING_DRAFTS_KEY)
+            .as_deref()
+            .map(parse_screening_drafts)
+            .unwrap_or_default();
         let state = RwSignal::new(loaded);
-        Self { state, storage }
+        Self {
+            state,
+            drafts: RwSignal::new(drafts),
+            storage,
+        }
     }
 
     /// Реактивный снимок состояния для чтения в компонентах.
@@ -142,15 +166,75 @@ impl DemoStore {
         self.save();
     }
 
-    /// Сбрасывает состояние к начальным данным.
+    /// Сбрасывает состояние к начальным данным и очищает черновики показа.
     pub fn reset(&self) {
         self.state.set(initial_state());
         self.save();
+        self.drafts.set(ScreeningDrafts::default());
+        self.save_drafts();
     }
 
     fn save(&self) {
         let raw = serialize_state(&self.state.get_untracked());
         self.storage.set(STORAGE_KEY, &raw);
+    }
+
+    fn save_drafts(&self) {
+        let raw = serialize_screening_drafts(&self.drafts.get_untracked());
+        self.storage.set(SCREENING_DRAFTS_KEY, &raw);
+    }
+
+    /// Текущие черновики форм показа.
+    pub fn screening_drafts(&self) -> ScreeningDrafts {
+        self.drafts.get()
+    }
+
+    /// Сохраняет черновик формы поста.
+    pub fn set_post_draft(&self, text: &str) {
+        self.drafts.update(|drafts| drafts.post = text.to_string());
+        self.save_drafts();
+    }
+
+    /// Очищает черновик формы поста.
+    pub fn clear_post_draft(&self) {
+        self.drafts.update(|drafts| drafts.post.clear());
+        self.save_drafts();
+    }
+
+    /// Сохраняет черновик формы вопроса.
+    pub fn set_question_draft(&self, text: &str) {
+        self.drafts
+            .update(|drafts| drafts.question = text.to_string());
+        self.save_drafts();
+    }
+
+    /// Очищает черновик формы вопроса.
+    pub fn clear_question_draft(&self) {
+        self.drafts.update(|drafts| drafts.question.clear());
+        self.save_drafts();
+    }
+
+    /// Сохраняет черновик ответа вместе с целью.
+    pub fn set_reply_draft(&self, target_id: &str, text: &str) {
+        self.drafts.update(|drafts| {
+            drafts.reply = Some(ReplyDraft {
+                target_id: target_id.to_string(),
+                text: text.to_string(),
+            });
+        });
+        self.save_drafts();
+    }
+
+    /// Очищает черновик ответа.
+    pub fn clear_reply_draft(&self) {
+        self.drafts.update(|drafts| drafts.reply = None);
+        self.save_drafts();
+    }
+
+    /// Очищает все черновики показа.
+    pub fn clear_screening_drafts(&self) {
+        self.drafts.set(ScreeningDrafts::default());
+        self.save_drafts();
     }
 
     /// Идентификатор текущего пользователя демо.
@@ -878,6 +962,86 @@ impl DemoStore {
                 .then_with(|| b.created_at.cmp(&a.created_at))
         });
         questions
+    }
+
+    /// Ставит или снимает голос текущего пользователя за пост показа.
+    pub fn toggle_post_vote(
+        &self,
+        screening_id: &str,
+        post_id: &str,
+    ) -> Result<bool, &'static str> {
+        let mut result = Err(crate::screening_discussion::ACTION_FORBIDDEN_ERROR);
+        self.update_data(|data| {
+            result = crate::screening_discussion::toggle_post_vote(
+                data,
+                CURRENT_USER_ID,
+                screening_id,
+                post_id,
+            );
+        });
+        result
+    }
+
+    /// Ставит или снимает голос текущего пользователя за вопрос показа.
+    pub fn toggle_question_vote(
+        &self,
+        screening_id: &str,
+        question_id: &str,
+    ) -> Result<bool, &'static str> {
+        let mut result = Err(crate::screening_discussion::ACTION_FORBIDDEN_ERROR);
+        self.update_data(|data| {
+            result = crate::screening_discussion::toggle_question_vote(
+                data,
+                CURRENT_USER_ID,
+                screening_id,
+                question_id,
+            );
+        });
+        result
+    }
+
+    /// Создаёт пост текущего пользователя в показе.
+    pub fn create_post(&self, screening_id: &str, body: &str) -> Result<String, &'static str> {
+        let mut result = Err(crate::screening_discussion::ACTION_FORBIDDEN_ERROR);
+        self.update_data(|data| {
+            result =
+                crate::screening_discussion::create_post(data, CURRENT_USER_ID, screening_id, body);
+        });
+        result
+    }
+
+    /// Создаёт ответ текущего пользователя на пост, ответ или корень.
+    pub fn create_reply(
+        &self,
+        screening_id: &str,
+        target_id: &str,
+        body: &str,
+    ) -> Result<String, &'static str> {
+        let mut result = Err(crate::screening_discussion::ACTION_FORBIDDEN_ERROR);
+        self.update_data(|data| {
+            result = crate::screening_discussion::create_reply(
+                data,
+                CURRENT_USER_ID,
+                screening_id,
+                target_id,
+                body,
+            );
+        });
+        result
+    }
+
+    /// Создаёт вопрос текущего пользователя к показу.
+    pub fn create_question(&self, screening_id: &str, body: &str) -> Result<String, &'static str> {
+        let mut result = Err(crate::screening_discussion::ACTION_FORBIDDEN_ERROR);
+        self.update_data(|data| {
+            result = crate::screening_discussion::create_question(
+                data,
+                CURRENT_USER_ID,
+                screening_id,
+                body,
+            );
+        });
+        result
     }
 }
 

@@ -2555,7 +2555,9 @@ a:focus-visible, button:focus-visible {
   background: var(--surface);
   box-shadow: 2px 2px 0 var(--sun);
 }
+.post { min-width: 0; }
 .post--own { border-color: var(--accent); }
+.post__text, .thread-root__title, .review__name { overflow-wrap: anywhere; }
 .post__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .post__who { min-width: 0; }
 .post__text { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
@@ -3276,6 +3278,16 @@ a:focus-visible, button:focus-visible {
   border: 1.5px solid var(--ink);
   border-radius: 8px;
   background: var(--navy);
+}
+.post__photo.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  font-family: var(--font-poster);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
 }
 .thread-root__title {
   display: block;

@@ -3359,15 +3359,16 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await page.waitForURL((url) => url.pathname === '/club/anuar/screenings/active' && url.searchParams.get('tab') === 'posts' && url.searchParams.get('post') === 'material-tips', { timeout: 5000 });
     await page.waitForFunction(() => document.querySelectorAll('.tabs__btn')[1]?.classList.contains('is-active'), null, { timeout: 5000 });
     check((await tabs.nth(1).getAttribute('aria-current')) === 'page', 'вкладка «Обсуждение» не получила aria-current после «Обсудить»');
-    check((await page.locator('.empty-state__title').textContent()).trim() === 'Обсуждение', 'заглушка «Обсуждение» без заголовка');
-    check((await page.locator('.empty-state__text').textContent()).trim() === 'Здесь появится обсуждение показа.', 'неверный текст заглушки «Обсуждение»');
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    check((await page.locator('.thread-root__title').textContent()).trim() === 'С чего начать: три подсказки перед просмотром', 'корень обсуждения открылся не для material-tips');
+    check((await page.locator('.post-list__head .meta').last().textContent()).trim() === '12 постов', 'неверный счётчик постов после перехода «Обсудить»');
 
     // Переключение вкладок мышью.
     await tabs.nth(2).click();
     check((await tabs.nth(2).evaluate((el) => el.classList.contains('is-active'))) && (await tabs.nth(2).getAttribute('aria-current')) === 'page', 'клик по «Вопросы» не активировал вкладку');
     check((await tabs.nth(1).getAttribute('aria-current')) === null, 'старая вкладка не сняла aria-current');
-    check((await page.locator('.empty-state__title').textContent()).trim() === 'Вопросы', 'заглушка «Вопросы» без заголовка');
-    check((await page.locator('.empty-state__text').textContent()).trim() === 'Здесь появятся вопросы к показу.', 'неверный текст заглушки «Вопросы»');
+    check((await page.locator('.post-list__head .meta').last().textContent()).trim() === '4 вопроса', 'неверный счётчик вопросов');
+    check((await page.locator('.post.question').count()) === 4, 'на вкладке «Вопросы» не 4 вопроса');
     await tabs.nth(0).click();
     check((await tabs.nth(0).evaluate((el) => el.classList.contains('is-active'))) && (await tabs.nth(0).getAttribute('aria-current')) === 'page', 'клик по «От ведущего» не активировал вкладку');
     check((await page.locator('main .host-feed .host-post').count()) === 5, 'после возврата на «От ведущего» лента пропала');
@@ -3396,7 +3397,14 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     check((await page.locator('.closed-block').count()) === 0, 'вкладка архива закрыта .closed-block');
     check((await page.locator('.notice__label').textContent()).trim() === 'Показ в архиве', 'в архиве нет метки .notice');
     check((await page.locator('.notice__text').textContent()).trim() === 'Новые посты, ответы и голоса закрыты. Обсуждение и вопросы остаются для чтения.', 'неверный текст .notice в архиве');
-    check((await page.locator('.empty-state__title').textContent()).trim() === 'Обсуждение', 'у архива нет заглушки «Обсуждение»');
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Постов пока нет', 'у архива нет пустого состояния «Постов пока нет»');
+    check((await page.locator('.empty-state__text').textContent()).trim() === 'Здесь появятся сообщения участников показа.', 'неверный текст пустого состояния постов в архиве');
+    check((await page.locator('.screening-compose').count()) === 0, 'в архиве есть кнопка создания поста');
+    await tabs.nth(2).click();
+    check((await page.locator('.notice__label').textContent()).trim() === 'Показ в архиве', 'на вкладке вопросов архива нет .notice');
+    check((await page.locator('.empty-state__title').textContent()).trim() === 'Вопросов пока нет', 'у архива нет пустого состояния «Вопросов пока нет»');
+    check((await page.locator('.empty-state__text').textContent()).trim() === 'Здесь появятся вопросы участников показа.', 'неверный текст пустого состояния вопросов в архиве');
+    check((await page.locator('.screening-compose').count()) === 0, 'в архиве есть кнопка «Задать вопрос»');
 
     // Активный показ без добавления: закрытый блок и добавление к себе.
     await resetDemo(page);
@@ -3486,6 +3494,388 @@ async function behaviorChecks(browser, baseUrl, allViolations) {
     await resetDemo(page);
   });
 
+  await runBehavior(browser, baseUrl, allViolations, 'показ T-15: обсуждение, ответы, голоса и черновики', async (page) => {
+    const drafts = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('anoir.screening.drafts.v1') || '{}'));
+    await resetDemo(page);
+
+    // Корень записи ленты material-tips и ссылка «К посту в ленте».
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts&post=material-tips`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    const root = page.locator('.post-list > .thread-root');
+    check((await root.count()) === 1 && (await root.getAttribute('id')) === 'host-post', 'корень ведущего не #host-post');
+    const photo = root.locator('.post__photo');
+    const photoBox = await photo.boundingBox();
+    check(photoBox && Math.abs(photoBox.width - 30) < 0.5 && Math.abs(photoBox.height - 30) < 0.5, `фото ведущего не 30×30: ${JSON.stringify(photoBox)}`);
+    check((await photo.getAttribute('src')).includes('curator.jpg'), 'у корня не фото ведущего');
+    check((await photo.getAttribute('alt')) === 'Фото ведущего Ануара Тлегенова', 'неверный alt фото ведущего');
+    const rootName = (await root.locator(':scope > .post__head .review__name').textContent()).replace(/\s+/g, ' ').trim();
+    check(rootName === 'Ануар Тлегенов · ведущий', `имя ведущего в корне: ${rootName}`);
+    check((await root.locator(':scope > .post__head .review__meta').textContent()).trim() === 'Пост ведущего', 'нет метки «Пост ведущего»');
+    check((await root.locator('.thread-root__title').textContent()).trim() === 'С чего начать: три подсказки перед просмотром', 'неверный заголовок корня');
+    check((await root.locator(':scope > .post__text').count()) === 0, 'у корня есть тело записи');
+    const backLink = root.locator('.post__back');
+    check((await backLink.count()) === 1 && (await backLink.textContent()).trim() === '← К посту в ленте', 'нет ссылки «← К посту в ленте»');
+    check((await backLink.getAttribute('href')) === '/club/anuar/screenings/active?tab=feed', 'неверная ссылка «← К посту в ленте»');
+    check((await root.locator(':scope > .post__actions .voice-btn').count()) === 0, 'у корня есть кнопка голосования');
+    // Свёртка корня: три прямых ответа, видно два, скрыт ответ Ани.
+    const rootReplies = root.locator(':scope > .replies > .post.post--reply');
+    check((await rootReplies.count()) === 2, `у корня видно не 2 ответа: ${await rootReplies.count()}`);
+    const rootMore = root.locator('.replies-more');
+    check((await rootMore.count()) === 1 && (await rootMore.textContent()).trim() === 'Показать ответы (1)', 'у корня неверная кнопка свёртки');
+    check(!(await root.textContent()).includes('После подсказки про тишину'), 'скрытый ответ Ани уже в DOM');
+    await rootMore.click();
+    check((await root.locator(':scope > .replies > .post.post--reply').count()) === 3, 'после раскрытия не 3 ответа корня');
+    check((await root.locator('.replies-more').count()) === 0, 'кнопка раскрытия корня не исчезла');
+    check((await root.textContent()).includes('После подсказки про тишину'), 'после раскрытия нет ответа Ани');
+    // Ссылка возвращает на ленту «От ведущего».
+    await backLink.click();
+    await page.waitForURL((url) => url.searchParams.get('tab') === 'feed', { timeout: 5000 });
+    await page.waitForSelector('.host-feed .host-post', { timeout: 10000 });
+    check((await page.locator('.tabs__btn').nth(0).getAttribute('aria-current')) === 'page', 'ссылка «К посту в ленте» не открыла «От ведущего»');
+
+    // Корень material-city без тела записи и ответ к виртуальному корню.
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts&post=material-city`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    const cityRoot = page.locator('.post-list > .thread-root');
+    check((await cityRoot.locator('.thread-root__title').textContent()).trim() === 'Город, который не спит: разбор «После полуночи»', 'неверный корень material-city');
+    check((await cityRoot.locator(':scope > .post__text').count()) === 0, 'у корня material-city есть тело записи');
+    await cityRoot.locator(':scope > .post__actions .text-action').filter({ hasText: 'Ответить' }).click();
+    const cityForm = page.locator('.reply-form');
+    await cityForm.locator('textarea').fill('Ответ к разбору города');
+    await cityForm.locator('button[type="submit"]').click();
+    await page.waitForSelector('.reply-form', { state: 'detached', timeout: 5000 });
+    const cityReply = cityRoot.locator('.post--reply', { hasText: 'Ответ к разбору города' });
+    check((await cityReply.count()) === 1, 'ответ к виртуальному корню не появился');
+    check((await cityReply.locator('.review__meta').textContent()).trim() === '25 дек · 12:00', 'неверная дата ответа к городу');
+    const cityData = await demoData(page);
+    const virtualReply = cityData.posts.find((post) => post.body === 'Ответ к разбору города');
+    check(virtualReply && virtualReply.parent_id === 'material-root-material-city' && virtualReply.depth === 1, 'ответ к материалу сохранился с неверным parent/depth');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    check((await page.locator('.reply-form').count()) === 0, 'форма ответа не закрылась после отправки');
+    check((await page.locator('.post--reply', { hasText: 'Ответ к разбору города' }).count()) === 1, 'ответ к городу не пережил reload');
+
+    // Основной список постов по умолчанию.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    check((await page.locator('.post-list__head .meta').nth(0).textContent()).trim() === 'Сначала новые', 'нет подписи «Сначала новые»');
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '12 постов', 'неверный счётчик постов');
+    const topLevel = page.locator('.post-list > .post, .post-list > .thread-root');
+    check((await topLevel.count()) === 4, `в списке не 4 корневых поста: ${await topLevel.count()}`);
+    check((await topLevel.nth(0).getAttribute('class')).includes('thread-root'), 'первым не корень ведущего');
+    const mariaRoot = topLevel.nth(1);
+    const igorRoot = topLevel.nth(2);
+    const anyaRoot = topLevel.nth(3);
+    check((await mariaRoot.textContent()).includes('Финал сработал только на втором просмотре'), 'вторым не пост Марии');
+    check((await igorRoot.textContent()).includes('Посмотрел ночью'), 'третьим не пост Игоря');
+    check((await anyaRoot.textContent()).includes('После этого фильма хочется пересмотреть'), 'четвёртым не пост Ани');
+    check(await mariaRoot.evaluate((el) => el.classList.contains('post--own')), 'у поста Марии нет .post--own');
+    check((await mariaRoot.locator(':scope > .post__head .review__name i').textContent()).trim() === '· вы', 'у Марии нет «· вы»');
+    check((await mariaRoot.locator(':scope > .post__head .review__meta').textContent()).trim() === '12 дек · 14:20', 'неверная дата поста Марии');
+    check((await igorRoot.locator(':scope > .post__head .review__meta').textContent()).trim() === '11 дек · 21:40', 'неверная дата поста Игоря');
+    check((await anyaRoot.locator(':scope > .post__head .review__meta').textContent()).trim() === '10 дек · 19:12', 'неверная дата поста Ани');
+
+    // Удалённая заглушка у Игоря и раскрытие ветки.
+    const igorReplies = igorRoot.locator(':scope > .replies');
+    check((await igorReplies.locator('.removed-stub').count()) === 1, 'у Игоря нет заглушки «Удалено»');
+    check((await igorReplies.locator('.removed-stub').textContent()).trim() === 'Удалено', 'неверный текст заглушки');
+    check((await igorReplies.locator(':scope > .post.post--reply, :scope > .removed-stub').count()) === 2, 'у Игоря видно не 2 элемента ветки');
+    check((await igorReplies.locator('.replies-more').textContent()).trim() === 'Показать ответы (1)', 'у Игоря неверная кнопка раскрытия');
+    await igorReplies.locator('.replies-more').click();
+    check((await igorReplies.locator(':scope > .post.post--reply').count()) === 2, 'у Игоря не раскрылся ответ Антона');
+    check((await igorRoot.textContent()).includes('И музыка почти не замолкает'), 'ответ Антона не виден');
+    check((await igorReplies.locator('.replies-more').count()) === 0, 'кнопка раскрытия Игоря не исчезла');
+
+    // Удалённый родитель сохраняет вложенный ответ.
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      const parent = state.data.posts.find((post) => post.id === 'post-maria-host-reply');
+      parent.deleted_at = '2026-12-25T09:00:00Z';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    const afterDeleteRoot = page.locator('.post-list > .thread-root');
+    check((await afterDeleteRoot.locator(':scope > .replies > .removed-stub').count()) === 1, 'удалённый родитель не стал заглушкой');
+    check((await afterDeleteRoot.textContent()).includes('Согласен: паузы здесь важнее действия'), 'вложенный ответ удалённого родителя пропал');
+
+    // Голосование за посты.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post-list > .post', { timeout: 10000 });
+    const mariaPost = page.locator('.post-list > .post', { hasText: 'Финал сработал только на втором просмотре' });
+    const mariaVote = mariaPost.locator(':scope > .post__actions .voice-btn');
+    check(await mariaVote.evaluate((el) => el.classList.contains('is-voted')), 'у поста Марии нет .is-voted');
+    check((await mariaVote.getAttribute('aria-pressed')) === 'true', 'aria-pressed поста Марии не true');
+    check((await mariaVote.getAttribute('aria-label')) === 'Вы проголосовали, голосов: 6', `неверный aria-label голоса Марии: ${await mariaVote.getAttribute('aria-label')}`);
+    check((await mariaVote.locator('b').textContent()).trim() === '6', 'число голосов поста Марии не 6');
+    check(!(await mariaVote.textContent()).includes('голосов'), 'в видимом тексте кнопки есть слово «голосов»');
+    await mariaVote.click();
+    check((await mariaVote.locator('b').textContent()).trim() === '5', 'голос не снялся 6 → 5');
+    check(!(await mariaVote.evaluate((el) => el.classList.contains('is-voted'))), 'голос снят, но .is-voted остался');
+    check((await mariaVote.getAttribute('aria-pressed')) === 'false', 'голос снят, но aria-pressed true');
+    check((await mariaVote.getAttribute('aria-label')) === 'Голосовать, голосов: 5', 'неверный aria-label без голоса');
+    let votes = await page.evaluate(() => JSON.parse(localStorage.getItem('anoir.demo.v1')).data.post_votes);
+    check(!votes.some((vote) => vote.post_id === 'post-maria-root' && vote.user_id === 'maria'), 'запись post_votes не удалена');
+    await mariaVote.click();
+    check((await mariaVote.locator('b').textContent()).trim() === '6', 'голос не вернулся 5 → 6');
+    check(await mariaVote.evaluate((el) => el.classList.contains('is-voted')), 'после возврата нет .is-voted');
+    votes = await page.evaluate(() => JSON.parse(localStorage.getItem('anoir.demo.v1')).data.post_votes);
+    const restoredVote = votes.find((vote) => vote.post_id === 'post-maria-root' && vote.user_id === 'maria');
+    check(restoredVote && restoredVote.created_at === '2026-12-25T09:00:00Z', 'возвращённый голос не с DEMO_NOW');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post-list > .post', { timeout: 10000 });
+    const reloadedVote = page.locator('.post-list > .post', { hasText: 'Финал сработал только на втором просмотре' }).locator(':scope > .post__actions .voice-btn');
+    check((await reloadedVote.locator('b').textContent()).trim() === '6' && await reloadedVote.evaluate((el) => el.classList.contains('is-voted')), 'голос не пережил reload');
+    const anyaPost = page.locator('.post-list > .post', { hasText: 'После этого фильма хочется пересмотреть' });
+    const anyaVote = anyaPost.locator(':scope > .post__actions .voice-btn');
+    check((await anyaVote.locator('b').textContent()).trim() === '2', 'у поста Ани не 2 голоса');
+    await anyaVote.click();
+    check((await anyaVote.locator('b').textContent()).trim() === '3', 'голос Ани не 2 → 3');
+    await anyaVote.click();
+    check((await anyaVote.locator('b').textContent()).trim() === '2', 'голос Ани не 3 → 2');
+
+    // Форма ответа: ошибка, черновик и отправка.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post-list > .post', { timeout: 10000 });
+    const igorPost = page.locator('.post-list > .post', { hasText: 'Посмотрел ночью' });
+    await igorPost.locator(':scope > .post__actions .text-action').filter({ hasText: 'Ответить' }).click();
+    check((await page.locator('.reply-form').count()) === 1, 'форма ответа не открылась');
+    const replyForm = page.locator('.reply-form');
+    check((await replyForm.locator('textarea').getAttribute('placeholder')) === 'Ответить Игорю…', 'неверный placeholder ответа');
+    await replyForm.locator('button[type="submit"]').click();
+    check((await replyForm.locator('.field-error').textContent()).trim() === 'Введите текст.', 'пустой ответ без ошибки «Введите текст.»');
+    check(await replyForm.locator('textarea').evaluate((el) => el.classList.contains('is-error') && el.getAttribute('aria-invalid') === 'true'), 'textarea ответа без is-error/aria-invalid');
+    await replyForm.locator('textarea').fill('Ответ на пост');
+    check((await replyForm.locator('.field-error').count()) === 0, 'ошибка ответа не снялась при вводе');
+    check((await drafts(page)).reply?.target_id === 'post-igor-root', 'черновик ответа не сохранил цель');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.reply-form', { timeout: 10000 });
+    check((await page.locator('.reply-form textarea').inputValue()) === 'Ответ на пост', 'черновик ответа не пережил reload');
+    check((await page.locator('.reply-form textarea').getAttribute('placeholder')) === 'Ответить Игорю…', 'форма ответа восстановилась у другой цели');
+    await page.locator('.reply-form button[type="submit"]').click();
+    await page.waitForSelector('.reply-form', { state: 'detached', timeout: 5000 });
+    const newReply = igorPost.locator('.post--reply', { hasText: 'Ответ на пост' });
+    check((await newReply.count()) === 1, 'ответ не добавился к посту Игоря');
+    const replyName = (await newReply.locator('.review__name').textContent()).replace(/\s+/g, ' ').trim();
+    check(replyName === 'Мария К. · вы', `неверный автор ответа: ${replyName}`);
+    check((await newReply.locator('.review__meta').textContent()).trim() === '25 дек · 12:00', 'неверная дата ответа');
+    check((await drafts(page)).reply == null, 'черновик ответа не очищен после отправки');
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '13 постов', 'счётчик постов не вырос после ответа');
+
+    // Вложенность: ответ на ответ и ответ на depth 2.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post-list > .post', { timeout: 10000 });
+    const mRoot = page.locator('.post-list > .post', { hasText: 'Финал сработал только на втором просмотре' });
+    const pavelReply = mRoot.locator('.post--reply', { hasText: 'Заметил то же самое' });
+    await pavelReply.locator(':scope > .post__actions .text-action').filter({ hasText: 'Ответить' }).click();
+    await page.locator('.reply-form textarea').fill('Ответ на ответ');
+    await page.locator('.reply-form button[type="submit"]').click();
+    await page.waitForSelector('.reply-form', { state: 'detached', timeout: 5000 });
+    const nestedNew = pavelReply.locator('.post--reply', { hasText: 'Ответ на ответ' });
+    check((await nestedNew.count()) === 1, 'ответ на depth 1 не вложился');
+    let state = await demoData(page);
+    let created = state.posts.find((post) => post.body === 'Ответ на ответ');
+    check(created && created.depth === 2 && created.parent_id === 'post-pavel-maria-reply', 'ответ на depth 1 сохранился с неверной глубиной');
+    const existingDepth2 = pavelReply.locator('.post--reply', { hasText: 'Тогда сцена на мосту — это обратный отсчёт.' });
+    await existingDepth2.locator(':scope > .post__actions .text-action').filter({ hasText: 'Ответить' }).click();
+    await page.locator('.reply-form textarea').fill('Ответ на depth 2');
+    await page.locator('.reply-form button[type="submit"]').click();
+    await page.waitForSelector('.reply-form', { state: 'detached', timeout: 5000 });
+    state = await demoData(page);
+    created = state.posts.find((post) => post.body === 'Ответ на depth 2');
+    check(created && created.depth === 2 && created.parent_id === 'post-pavel-maria-reply', 'ответ на depth 2 создал неверную глубину/parent');
+    const siblingDepth2 = pavelReply.locator('.post--reply', { hasText: 'Ответ на depth 2' });
+    check((await siblingDepth2.count()) === 1, 'ответ на depth 2 не стал соседом');
+    check((await page.locator('.replies .replies .replies').count()) === 0, 'в DOM появился третий уровень .replies');
+
+    // Отмена ответа очищает черновик.
+    await mRoot.locator(':scope > .post__actions .text-action').filter({ hasText: 'Ответить' }).click();
+    await page.locator('.reply-form textarea').fill('Отменённый ответ');
+    await page.locator('.reply-form').locator('button', { hasText: 'Отмена' }).click();
+    check((await page.locator('.reply-form').count()) === 0, '«Отмена» не закрыла форму ответа');
+    check((await drafts(page)).reply == null, '«Отмена» не очистила черновик ответа');
+
+    // Новая тема: ошибки, черновик, длинный текст и отправка.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.screening-compose', { timeout: 10000 });
+    const composePost = page.locator('.screening-compose', { hasText: '＋ Написать пост' });
+    check((await composePost.count()) === 1, 'нет кнопки «＋ Написать пост»');
+    await composePost.click();
+    check((await page.locator('.screening-compose').count()) === 0, 'кнопка «Написать пост» не скрылась при открытой форме');
+    const composer = page.locator('form.composer');
+    check((await composer.locator('.field-label').textContent()).trim() === 'Написать пост', 'неверная метка формы поста');
+    check((await composer.locator('textarea').getAttribute('placeholder')) === 'Что вы думаете о фильме?', 'неверный placeholder формы поста');
+    await composer.locator('button[type="submit"]').click();
+    check((await composer.locator('.field-error').textContent()).trim() === 'Введите текст.', 'пустой пост без ошибки');
+    const longText = 'я'.repeat(2001);
+    await composer.locator('textarea').fill(longText);
+    await composer.locator('button[type="submit"]').click();
+    check((await composer.locator('.field-error').textContent()).trim() === 'Текст слишком длинный.', 'длинный пост без ошибки «Текст слишком длинный.»');
+    check((await composer.locator('textarea').inputValue()).length === 2001, 'длинный текст не сохранился в поле');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('form.composer', { timeout: 10000 });
+    check((await page.locator('form.composer textarea').inputValue()).length === 2001, 'черновик поста не пережил reload');
+    await page.locator('form.composer textarea').fill('Новый пост Марии');
+    await page.locator('form.composer button[type="submit"]').click();
+    await page.waitForSelector('form.composer', { state: 'detached', timeout: 5000 });
+    const firstOrdinary = page.locator('.post-list > .post:not(.thread-root)').first();
+    check((await firstOrdinary.textContent()).includes('Новый пост Марии'), 'новый пост не стал первым');
+    check(await firstOrdinary.evaluate((el) => el.classList.contains('post--own')), 'у нового поста нет .post--own');
+    check((await firstOrdinary.locator('.review__meta').textContent()).trim() === '25 дек · 12:00', 'неверная дата нового поста');
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '13 постов', 'счётчик постов не вырос после нового поста');
+    check((await drafts(page)).post === '', 'черновик поста не очищен');
+  });
+
+  await runBehavior(browser, baseUrl, allViolations, 'показ T-15: вопросы, голоса, черновики и архив', async (page) => {
+    const drafts = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('anoir.screening.drafts.v1') || '{}'));
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=questions`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post.question', { timeout: 10000 });
+    check((await page.locator('.post-list__head .meta').nth(0).textContent()).trim() === 'По числу голосов', 'нет подписи «По числу голосов»');
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '4 вопроса', 'неверный счётчик вопросов');
+    const questionCards = page.locator('.post.question');
+    const texts = await questionCards.locator('.post__text').allTextContents();
+    check(texts.length === 4, 'на вкладке вопросов не 4 карточки');
+    check(texts[0].includes('возвращается именно на мост') && texts[1].includes('Часы в кадре') && texts[2].includes('сцену в бассейне') && texts[3].includes('называется «После полуночи»'), `неверный порядок вопросов: ${JSON.stringify(texts)}`);
+    check((await page.locator('.post.question .post__actions .text-action').count()) === 0, 'у вопроса есть кнопка «Ответить»');
+    const bridge = questionCards.nth(0);
+    const bridgeVote = bridge.locator('.voice-btn');
+    check(await bridgeVote.evaluate((el) => el.classList.contains('is-voted')) && (await bridgeVote.getAttribute('aria-label')) === 'Вы проголосовали, голосов: 9', 'неверное состояние голоса за question-bridge');
+    await bridgeVote.click();
+    check((await questionCards.nth(0).locator('.voice-btn b').textContent()).trim() === '8', 'голос за bridge не 9 → 8');
+    check((await questionCards.nth(0).locator('.voice-btn').getAttribute('aria-pressed')) === 'false', 'aria-pressed bridge не false');
+    let votes = await page.evaluate(() => JSON.parse(localStorage.getItem('anoir.demo.v1')).data.question_votes);
+    check(!votes.some((vote) => vote.question_id === 'question-bridge' && vote.user_id === 'maria'), 'голос bridge не удалён из question_votes');
+    await questionCards.nth(0).locator('.voice-btn').click();
+    check((await questionCards.nth(0).locator('.voice-btn b').textContent()).trim() === '9', 'голос bridge не вернулся 8 → 9');
+    const clockCard = questionCards.filter({ hasText: 'Часы в кадре' });
+    await clockCard.locator('.voice-btn').click();
+    check((await clockCard.locator('.voice-btn b').textContent()).trim() === '8', 'голос clock не 7 → 8');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post.question', { timeout: 10000 });
+    const reloadedClock = page.locator('.post.question', { hasText: 'Часы в кадре' });
+    check((await reloadedClock.locator('.voice-btn b').textContent()).trim() === '8' && await reloadedClock.locator('.voice-btn').evaluate((el) => el.classList.contains('is-voted')), 'голос за вопрос не пережил reload');
+
+    // Удалённый вопрос исчезает из списка и счётчика.
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.questions.find((question) => question.id === 'question-clock').deleted_at = '2026-12-25T09:00:00Z';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post.question', { timeout: 10000 });
+    check((await page.locator('.post.question').count()) === 3, 'удалённый вопрос остался в списке');
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '3 вопроса', 'удалённый вопрос учтён в счётчике');
+
+    // Создание вопроса: ошибки, черновик, отправка и голос.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=questions`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.screening-compose', { timeout: 10000 });
+    await page.locator('.screening-compose', { hasText: '＋ Задать вопрос' }).click();
+    check((await page.locator('.screening-compose').count()) === 0, 'кнопка «Задать вопрос» не скрылась');
+    const composer = page.locator('form.composer');
+    check((await composer.locator('.field-label').textContent()).trim() === 'Задать вопрос', 'неверная метка формы вопроса');
+    check((await composer.locator('textarea').getAttribute('placeholder')) === 'Что хотите спросить у ведущего?', 'неверный placeholder вопроса');
+    check((await composer.locator('.composer__hint').textContent()).trim() === 'Ведущий ответит сразу на все вопросы в одном материале показа.', 'неверная подсказка формы вопроса');
+    await composer.locator('button[type="submit"]').click();
+    check((await composer.locator('.field-error').textContent()).trim() === 'Введите текст.', 'пустой вопрос без ошибки');
+    await composer.locator('textarea').fill('в'.repeat(2001));
+    await composer.locator('button[type="submit"]').click();
+    check((await composer.locator('.field-error').textContent()).trim() === 'Текст слишком длинный.', 'длинный вопрос без ошибки');
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('form.composer', { timeout: 10000 });
+    check((await page.locator('form.composer textarea').inputValue()).length === 2001, 'черновик вопроса не пережил reload');
+    await page.locator('form.composer textarea').fill('  Новый вопрос Марии?  ');
+    await page.locator('form.composer button[type="submit"]').click();
+    await page.waitForSelector('form.composer', { state: 'detached', timeout: 5000 });
+    check((await page.locator('.post-list__head .meta').nth(1).textContent()).trim() === '5 вопросов', 'счётчик вопросов не стал 5 вопросов');
+    const newQuestion = page.locator('.post.question', { hasText: 'Новый вопрос Марии?' });
+    check((await newQuestion.count()) === 1, 'новый вопрос не появился');
+    check(await newQuestion.evaluate((el) => el.classList.contains('post--own')), 'у нового вопроса нет .post--own');
+    const newName = (await newQuestion.locator('.review__name').textContent()).replace(/\s+/g, ' ').trim();
+    check(newName === 'Мария К. · вы', `неверный автор вопроса: ${newName}`);
+    check((await newQuestion.locator('.review__meta').textContent()).trim() === '25 дек · 12:00', 'неверная дата нового вопроса');
+    check((await newQuestion.locator('.voice-btn b').textContent()).trim() === '0', 'у нового вопроса не 0 голосов');
+    check((await drafts(page)).question === '', 'черновик вопроса не очищен');
+    let state = await demoData(page);
+    const created = state.questions.find((question) => question.body === 'Новый вопрос Марии?');
+    check(created && created.created_at === '2026-12-25T09:00:00Z' && created.votes_count === 0 && created.user_id === 'maria', 'новый вопрос сохранился неверно');
+    await newQuestion.locator('.voice-btn').click();
+    check((await page.locator('.post.question', { hasText: 'Новый вопрос Марии?' }).locator('.voice-btn b').textContent()).trim() === '1', 'нельзя сразу голосовать за новый вопрос');
+
+    // Архив: чтение без мутаций.
+    await resetDemo(page);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('anoir.demo.v1'));
+      state.data.club_screenings.find((screening) => screening.id === 'active').status = 'archive';
+      localStorage.setItem('anoir.demo.v1', JSON.stringify(state));
+    });
+    await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.notice', { timeout: 10000 });
+    const beforeArchive = await page.evaluate(() => localStorage.getItem('anoir.demo.v1'));
+    check((await page.locator('.notice__label').textContent()).trim() === 'Показ в архиве', 'в архиве active нет .notice');
+    check((await page.locator('.notice__text').textContent()).trim() === 'Новые посты, ответы и голоса закрыты. Обсуждение и вопросы остаются для чтения.', 'неверный текст notice архива');
+    check((await page.locator('.thread-root').count()) === 1, 'в архиве не читается корень');
+    check((await page.locator('.thread-root .post__back').count()) === 1, 'в архиве пропала ссылка «← К посту в ленте»');
+    check((await page.locator('.screening-compose, .composer, .reply-form, .voice-btn').count()) === 0, 'в архиве есть активные формы или голосующие кнопки');
+    check((await page.locator('button, a').filter({ hasText: /^(Ответить|Написать пост|Задать вопрос)$/ }).count()) === 0, 'в архиве есть кнопки ответа/создания');
+    const archiveMaria = page.locator('.post-list > .post', { hasText: 'Финал сработал только на втором просмотре' });
+    const archiveCount = archiveMaria.locator(':scope > .post__actions .voice-count');
+    check((await archiveCount.count()) === 1 && (await archiveCount.getAttribute('aria-label')) === 'Голосов: 6', 'в архиве у поста неверный .voice-count');
+    check((await archiveCount.textContent()).trim() === '6', 'в архиве число голосов не 6');
+    await page.locator('.tabs__btn').nth(2).click();
+    await page.waitForSelector('.post.question', { timeout: 10000 });
+    check((await page.locator('.notice__label').textContent()).trim() === 'Показ в архиве', 'на вопросах архива нет .notice');
+    check((await page.locator('.post.question').count()) === 4, 'в архиве не читаются вопросы');
+    check((await page.locator('.post.question .voice-btn, .screening-compose, .composer').count()) === 0, 'в архиве вопросов есть активные элементы');
+    const archiveBridge = page.locator('.post.question', { hasText: 'возвращается именно на мост' });
+    check((await archiveBridge.locator('.voice-count').getAttribute('aria-label')) === 'Голосов: 9', 'в архиве у вопроса неверный .voice-count');
+    const afterArchive = await page.evaluate(() => localStorage.getItem('anoir.demo.v1'));
+    check(beforeArchive === afterArchive, 'просмотр архива изменил localStorage');
+
+    // Ширина 320 и остальные ширины/темы без горизонтальной прокрутки.
+    await resetDemo(page);
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=posts&theme=light`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.thread-root', { timeout: 10000 });
+    await page.locator('.post-list > .thread-root .replies-more').click();
+    const overflowPosts = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    check(overflowPosts.scroll <= overflowPosts.inner + 1, `горизонтальная прокрутка постов на 320: ${JSON.stringify(overflowPosts)}`);
+    const clipped = await page.evaluate(() => {
+      const bad = [];
+      for (const el of document.querySelectorAll('.post--reply, .post__text, .thread-root__title')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1)) bad.push(el.className || el.tagName);
+      }
+      return bad;
+    });
+    check(clipped.length === 0, `вложенные ответы обрезаны на 320: ${JSON.stringify(clipped)}`);
+    await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=questions&theme=dark`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('.post.question', { timeout: 10000 });
+    const overflowQuestions = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    check(overflowQuestions.scroll <= overflowQuestions.inner + 1, `горизонтальная прокрутка вопросов на 320: ${JSON.stringify(overflowQuestions)}`);
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const theme of ['light', 'dark']) {
+        for (const tab of ['posts', 'questions']) {
+          await page.goto(`${baseUrl}/club/anuar/screenings/active?tab=${tab}&theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
+          await page.waitForSelector(tab === 'posts' ? '.thread-root' : '.post.question', { timeout: 10000 });
+          const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+          check(size.scroll <= size.inner + 1, `горизонтальная прокрутка ${tab} ${theme} на ${width}: ${JSON.stringify(size)}`);
+        }
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await resetDemo(page);
+  });
+
 }
 
 async function main() {
@@ -3561,6 +3951,34 @@ async function main() {
           } finally {
             await context.close();
           }
+        }
+      }
+    }
+
+    // Снимки вкладок «Обсуждение» и «Вопросы» показа S-09 в обеих темах.
+    if (routes.includes('/club/anuar/screenings/active')) {
+      const shots = [
+        ['posts', 'light', 'club-anuar-screenings-active-posts-mobile.png'],
+        ['posts', 'dark', 'club-anuar-screenings-active-posts-dark-mobile.png'],
+        ['questions', 'light', 'club-anuar-screenings-active-questions-mobile.png'],
+        ['questions', 'dark', 'club-anuar-screenings-active-questions-dark-mobile.png'],
+      ];
+      for (const [tab, theme, filename] of shots) {
+        const shotContext = await browser.newContext({ viewport: { width: 390, height: HEIGHT }, deviceScaleFactor: 1 });
+        const shotPage = await shotContext.newPage();
+        try {
+          await shotPage.goto(`${baseUrl}/club/anuar/screenings/active?tab=${tab}&theme=${theme}`, { waitUntil: 'networkidle', timeout: 30000 });
+          await shotPage.waitForSelector(tab === 'posts' ? '.thread-root' : '.post.question', { timeout: 10000 });
+          await shotPage.evaluate(() => window.scrollTo(0, 0));
+          await shotPage.evaluate(() => document.fonts.ready);
+          const file = path.join(SCREENS_DIR, filename);
+          await shotPage.screenshot({ path: file, fullPage: false });
+          screenshotRoutes.add(path.relative(ROOT, file));
+          console.log(`✓ снимок ${path.relative(ROOT, file)}`);
+        } catch (error) {
+          allViolations.push(`[снимок ${filename}] исключение: ${error instanceof Error ? error.message : String(error)}`);
+        } finally {
+          await shotContext.close();
         }
       }
     }
