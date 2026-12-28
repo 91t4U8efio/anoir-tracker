@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/kino-tracker/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Моя полка · Киноклуб</title>
+  <meta name="theme-color" content="#2A4860">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="/kino-tracker/app-eeb7e6daca74b99d.css" integrity="sha384-LL46Z/NP+qdtIXqaEZW7ntPYNH6H11jyL5IjKPQhyxslvfjepQ7iIaByPPb8DWk2"/>
+  
+  
+  
+  
+  
+  
+<link rel="modulepreload" href="/kino-tracker/anoir-582c230e2e85d81c.js" crossorigin="anonymous" integrity="sha384-MK6hNxrvTI46TicKkaVBIQ9pzSLY+r9MIsdIJhDOgKtQ0qwyxTzIZv4Uz+zQzgYm"><link rel="preload" href="/kino-tracker/anoir-fb553d9a649058f1_bg.wasm" crossorigin="anonymous" integrity="sha384-J6Pbvr/PVPsdpY1q7mCh+XyLPNJ3/xY43VvVtWTYKfd5J8QmHHvS+pVSdkNhRUgC" as="fetch" type="application/wasm"></head>
+<body class="theme-light">
+<script type="module">
+import init, * as bindings from '/kino-tracker/anoir-582c230e2e85d81c.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: '/kino-tracker/anoir-fb553d9a649058f1_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>
